@@ -1,206 +1,1029 @@
-/* Screen 2: Book a court.
-   Spacing: 28px between page sections, 16px between a section's heading and
-   its content, 16px between cards, 10px between time-slot chips. */
 
-.cs-page { display: flex; flex-direction: column; gap: 28px; }
-.cs-page.has-bar { padding-bottom: 104px; } /* room for the bottom bar, so it never covers a row */
+/* Screen 2: Book a court */
 
-/* ---- Lime banner: title, hint and the date picker ---- */
-.cs-hero { background: var(--pear); color: var(--oxford); }
-.cs-hero-inner { position: relative; max-width: 1360px; margin: 0 auto; padding: 0 40px; min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.cs-hero-court { position: absolute; right: 60px; top: 8px; width: 400px; height: 96px; pointer-events: none; }
-.cs-hero-text { position: relative; }
-.cs-hero h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 38px; line-height: 1.15; }
-.cs-hero p { margin: 8px 0 0 2px; font-weight: 600; font-size: 14.5px; }
+.cs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
 
-/* Screen-reader-only text (status words inside the time chips) */
-.cs-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.cs-page.has-bar {
+  padding-bottom: 104px;
+}
 
-/* Pill toggle: "Gallery / Facility map" and "This court / All courts" */
-.cs-view-toggle { display: flex; gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; }
-.cs-view-toggle button { border: 0; background: transparent; color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: background .12s, color .12s; }
-.cs-view-toggle button:hover:not(.on) { background: var(--canvas); }
-.cs-view-toggle button.on { background: var(--oxford); color: #fff; }
-.cs-view-toggle button:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
+/* ---- Lime banner ---- */
+
+.cs-hero {
+  background: var(--pear);
+  color: var(--oxford);
+}
+
+.cs-hero-inner {
+  position: relative;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.cs-hero-court {
+  position: absolute;
+  right: 60px;
+  top: 8px;
+  width: 400px;
+  height: 96px;
+  pointer-events: none;
+}
+
+.cs-hero-text {
+  position: relative;
+}
+
+.cs-hero h1 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.15;
+}
+
+.cs-hero p {
+  margin: 8px 0 0 2px;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+/* Screen-reader-only text */
+
+.cs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- View toggles ---- */
+
+.cs-view-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.cs-view-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+
+.cs-view-toggle button:hover:not(.on) {
+  background: var(--canvas);
+}
+
+.cs-view-toggle button.on {
+  background: var(--oxford);
+  color: #fff;
+}
+
+.cs-view-toggle button:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
 
 /* ---- Explore courts ---- */
-.cs-showcase { display: flex; flex-direction: column; gap: 16px; }
-.cs-showcase-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.cs-showcase-head h2 { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: 20px; color: var(--oxford); }
 
-.cs-empty { margin: 0; padding: 32px; text-align: center; color: var(--gray-600); }
-.cs-error { margin: 0; padding: 12px 16px; border-radius: 10px; background: #FEE2E2; color: #991B1B; }
-.cs-notice { margin: 0; padding: 12px 16px; border-radius: 10px; background: #FEF3C7; color: #92400E; font-weight: 600; }
+.cs-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-/* Compact court cards: picture, name + rate, one button */
-.cs-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.cs-card { box-sizing: border-box; max-width: 360px; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; transition: border-color .12s, box-shadow .12s; }
-.cs-card.picked { border-color: var(--pear); box-shadow: 0 0 0 2px var(--pear); }
-.cs-card-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; border-radius: 10px; background: var(--canvas); }
-.cs-card-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px; }
-.cs-card-row h3 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 17px; color: var(--oxford); }
-.cs-card-row .rate { font-family: var(--font-head); font-weight: 700; font-size: 14px; color: var(--oxford); white-space: nowrap; }
-.cs-card-cta { border: 0; background: var(--canvas); color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 13px; padding: 10px; border-radius: 8px; cursor: pointer; transition: background .12s; }
-.cs-card-cta:hover { background: #E6EBF0; }
-.cs-card-cta:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
-.cs-card.picked .cs-card-cta { background: var(--pear); }
+.cs-showcase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
 
-/* Facility map: the same four courts as a floor plan. Same 16px gaps and
-   padding as the gallery so switching views doesn't make the page jump. */
-.cs-map { display: flex; flex-direction: column; }
-.cs-map-floor { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
-.cs-map-court { position: relative; box-sizing: border-box; min-height: 120px; display: flex; align-items: center; justify-content: center; padding: 10px; border: 2px solid var(--gray-300); border-radius: 12px; cursor: pointer; font-family: var(--font-body);
-  /* kitchen zones either side of the net, like the court picture */
-  background: linear-gradient(90deg, #fff 33%, rgba(0, 62, 147, .09) 33%, rgba(0, 62, 147, .09) 67%, #fff 67%);
-  transition: border-color .12s, box-shadow .12s; }
-.cs-map-court:hover { border-color: var(--marian); }
-.cs-map-court:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
-.cs-map-court.picked { border-color: var(--pear); box-shadow: 0 0 0 2px var(--pear); }
-.cs-map-net { position: absolute; left: 50%; top: 10px; bottom: 10px; width: 3px; margin-left: -1.5px; background: var(--oxford); opacity: .5; }
-.cs-map-court.picked .cs-map-net { bottom: 36px; }
-.cs-map-info { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 12px; background: #fff; border-radius: 8px; }
-.cs-map-info strong { font-family: var(--font-head); font-size: 14px; color: var(--oxford); }
-.cs-map-info small { font-size: 12px; color: var(--gray-600); font-weight: 600; }
-.cs-map-tag { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: var(--pear); color: var(--oxford); font-family: var(--font-head); font-style: normal; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
-.cs-map-hint { margin: 10px 4px 0; font-size: 13px; color: var(--gray-600); }
+.cs-showcase-head h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--oxford);
+}
 
-/* Shown until a court is chosen, so the page never ends in a blank gap */
-.cs-prompt { margin: 0; padding: 18px; text-align: center; border: 1px dashed var(--gray-300); border-radius: 16px; color: var(--gray-600); font-size: 14px; font-weight: 500; }
+.cs-empty {
+  margin: 0;
+  padding: 32px;
+  text-align: center;
+  color: var(--gray-600);
+}
 
-/* ---- Availability: its own container ---- */
-.cs-availability { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 22px 24px 24px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; scroll-margin-top: 20px; }
-.cs-availability-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-.cs-availability-head h2 { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: 22px; color: var(--oxford); }
-.cs-availability-head p { margin: 4px 0 0; color: var(--gray-600); font-size: 14px; }
-.cs-change-court { border: 0; background: transparent; color: var(--marian); font-family: var(--font-head); font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 4px 0; }
-.cs-change-court:hover { text-decoration: underline; }
+.cs-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #FEE2E2;
+  color: #991B1B;
+}
 
-.cs-controls { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; }
-.cs-controls .cs-view-toggle { margin-left: auto; background: var(--canvas); border-color: transparent; }
-.cs-controls .cs-view-toggle button:hover:not(.on) { background: #E6EBF0; }
+.cs-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-weight: 600;
+}
 
-.cs-date { position: relative; flex: none; display: flex; align-items: center; gap: 8px; margin-right: 92px; }
-.cs-date button { box-sizing: border-box; height: 40px; border: 2px solid var(--oxford); border-radius: 12px; background: #fff; color: var(--oxford); font-family: var(--font-head); font-weight: 700; cursor: pointer; transition: background .12s, transform .1s; }
-.cs-date button:hover:not(:disabled) { background: var(--canvas); }
-.cs-date button:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
-.cs-date-arrow { width: 40px; padding: 0; font-size: 22px; line-height: 1; }
-.cs-date-arrow:disabled { opacity: .35; cursor: not-allowed; }
-.cs-date-label { min-width: 160px; padding: 0 16px; font-size: 16px; }
-.cs-date-input { position: absolute; left: 48px; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* ---- Court gallery ---- */
 
-.cs-hide-past { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--oxford); cursor: pointer; user-select: none; }
-.cs-hide-past input { width: 17px; height: 17px; margin: 0; accent-color: var(--oxford); cursor: pointer; }
+.cs-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
 
-/* Legend */
-.cs-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--gray-600); font-weight: 500; }
-.cs-legend li { display: flex; align-items: center; gap: 8px; }
-.sw { width: 15px; height: 15px; border-radius: 4px; border: 1px solid transparent; }
-.sw.available { background: #fff; border-color: var(--gray-300); }
-.sw.pending { background: var(--coral); }
-.sw.reserved { background: var(--marian); }
-.sw.unavailable { background: #E5E7EB; border-color: var(--gray-300); }
-.sw.selected { background: var(--pear); border-color: #9BBA00; }
+.cs-card {
+  box-sizing: border-box;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: border-color .12s, box-shadow .12s;
+}
 
-/* ---- Time-slot grid ("This court") ---- */
-.cs-board { min-width: 0; }
-.cs-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-.cs-slot { position: relative; box-sizing: border-box; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 6px; border: 1px solid transparent; border-radius: 10px; font-family: var(--font-body); font-weight: 600; font-size: 13.5px; text-align: center; white-space: nowrap; }
-.cs-slot.available { background: #fff; color: var(--oxford); border-color: var(--gray-300); cursor: pointer; transition: border-color .12s, box-shadow .12s; }
-.cs-slot.available:hover { border-color: var(--marian); box-shadow: 0 0 0 2px rgba(0, 62, 147, .15); }
-.cs-slot.pending { background: var(--coral); color: var(--oxford); }
-.cs-slot.reserved { background: var(--marian); color: #fff; }
-.cs-slot.unavailable { background: #EEF1F5; color: #94A3B8; font-weight: 500; }
-.cs-slot.selected { background: var(--pear); color: var(--oxford); border-color: #9BBA00; font-weight: 700; cursor: pointer; }
-.cs-slot:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
+.cs-card.picked {
+  border-color: var(--pear);
+  box-shadow: 0 0 0 2px var(--pear);
+}
 
-/* ---- Schedule grid ("All courts"), sits inside the availability container ---- */
-.cs-board:has(.cs-grid) { overflow-x: auto; }
-.cs-grid { min-width: 520px; }
-.cs-row { display: grid; grid-template-columns: 84px repeat(var(--courts), minmax(110px, 1fr)); min-height: 42px; }
+.cs-card-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  border-radius: 10px;
+  background: var(--canvas);
+}
 
-.cs-head { min-height: 0; padding: 0 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 3px; align-items: end; }
-.cs-timehead { font-size: 14px; color: var(--gray-600); font-weight: 600; padding-left: 8px; }
-.cs-courthead { padding: 0 5px; display: flex; flex-direction: column; gap: 2px; }
-.cs-courthead strong { font-family: var(--font-head); font-size: 16px; color: var(--oxford); }
-.cs-courthead .desc { font-size: 13px; color: var(--gray-600); font-weight: 500; }
-.cs-courthead .rate { font-size: 13px; color: var(--oxford); font-weight: 700; }
+.cs-card-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
 
-.cs-time { display: flex; align-items: center; padding-left: 8px; font-weight: 700; font-size: 14px; color: var(--oxford); }
+.cs-card-row h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--oxford);
+}
 
-/* Cells: the wrapper holds the spacing so selected hours can join together */
-.cs-cell-wrap { display: flex; padding: 3px 5px; }
-.cs-cell-wrap.join-up { padding-top: 0; }
-.cs-cell-wrap.join-down { padding-bottom: 0; }
+.cs-card-row .rate {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--oxford);
+  white-space: nowrap;
+}
 
-.cs-cell { flex: 1; min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid transparent; font-family: var(--font-body); font-weight: 600; font-size: 13.5px; }
-.cs-cell.available { background: #fff; color: var(--oxford); border-color: var(--gray-300); cursor: pointer; transition: border-color .12s, box-shadow .12s; }
-.cs-cell.available:hover { border-color: var(--marian); box-shadow: 0 0 0 2px rgba(0, 62, 147, .15); }
-.cs-cell.pending { background: var(--coral); color: var(--oxford); }
-.cs-cell.reserved { background: var(--marian); color: #fff; }
-.cs-cell.unavailable { background: #EEF1F5; color: #94A3B8; font-weight: 500; }
-.cs-cell.selected { background: var(--pear); color: var(--oxford); border-color: #9BBA00; font-weight: 700; cursor: pointer; }
-.cs-cell:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
+.cs-card-cta {
+  border: 0;
+  background: var(--canvas);
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .12s;
+}
 
-.cs-cell-wrap.join-down .cs-cell.selected { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
-.cs-cell-wrap.join-up .cs-cell.selected { border-top-left-radius: 0; border-top-right-radius: 0; border-top-color: transparent; }
+.cs-card-cta:hover {
+  background: #E6EBF0;
+}
 
-/* ---- Compact booking bar (fixed at the bottom of the screen) ---- */
-.cs-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(0, 39, 82, .08); }
-.cs-bar-inner { max-width: 1360px; margin: 0 auto; padding: 12px 40px; display: flex; align-items: center; gap: 28px; }
-.cs-bar-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.cs-bar-info strong { font-family: var(--font-head); font-size: 16px; color: var(--oxford); }
-.cs-bar-info span { font-size: 13px; color: var(--gray-600); }
+.cs-card-cta:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
 
-.cs-bar-dur { display: flex; gap: 6px; }
-.cs-bar-dur button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--gray-300); background: #fff; color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 13px; cursor: pointer; }
-.cs-bar-dur button.on { background: var(--pear); border-color: #9BBA00; }
-.cs-bar-dur button:disabled { opacity: .4; cursor: not-allowed; }
+.cs-card.picked .cs-card-cta {
+  background: var(--pear);
+}
 
-.cs-bar-fee { display: flex; flex-direction: column; align-items: flex-end; }
-.cs-bar-fee small { font-size: 12px; color: var(--gray-600); font-weight: 600; }
-.cs-bar-fee strong { font-family: var(--font-head); font-size: 20px; font-weight: 800; color: var(--oxford); }
+/* ---- Facility map ---- */
 
-.cs-bar-actions { display: flex; align-items: center; gap: 10px; }
-.cs-clear { border: 0; background: transparent; color: var(--gray-600); font-family: var(--font-body); font-weight: 600; font-size: 13px; cursor: pointer; padding: 8px; }
-.cs-clear:hover { color: var(--oxford); text-decoration: underline; }
-.cs-continue { background: var(--oxford); color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; font-family: var(--font-head); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; transition: background .12s; }
-.cs-continue:hover { background: var(--marian); }
+.cs-map {
+  display: flex;
+  flex-direction: column;
+}
 
-/* ---- Smaller screens ---- */
+.cs-map-floor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.cs-map-court {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 2px solid var(--gray-300);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  background: linear-gradient(
+    90deg,
+    #fff 33%,
+    rgba(0, 62, 147, .09) 33%,
+    rgba(0, 62, 147, .09) 67%,
+    #fff 67%
+  );
+  transition: border-color .12s, box-shadow .12s;
+}
+
+.cs-map-court:hover {
+  border-color: var(--marian);
+}
+
+.cs-map-court:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
+
+.cs-map-court.picked {
+  border-color: var(--pear);
+  box-shadow: 0 0 0 2px var(--pear);
+}
+
+.cs-map-net {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--oxford);
+  opacity: .5;
+}
+
+.cs-map-court.picked .cs-map-net {
+  bottom: 36px;
+}
+
+.cs-map-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.cs-map-info strong {
+  font-family: var(--font-head);
+  font-size: 14px;
+  color: var(--oxford);
+}
+
+.cs-map-info small {
+  font-size: 12px;
+  color: var(--gray-600);
+  font-weight: 600;
+}
+
+.cs-map-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--pear);
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.cs-map-hint {
+  margin: 10px 4px 0;
+  font-size: 13px;
+  color: var(--gray-600);
+}
+
+/* ---- Court selection prompt ---- */
+
+.cs-prompt {
+  margin: 0;
+  padding: 18px;
+  text-align: center;
+  border: 1px dashed var(--gray-300);
+  border-radius: 16px;
+  color: var(--gray-600);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---- Availability container ---- */
+
+.cs-availability {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  scroll-margin-top: 20px;
+}
+
+.cs-availability-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cs-availability-head h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--oxford);
+}
+
+.cs-availability-head p {
+  margin: 4px 0 0;
+  color: var(--gray-600);
+  font-size: 14px;
+}
+
+.cs-change-court {
+  border: 0;
+  background: transparent;
+  color: var(--marian);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.cs-change-court:hover {
+  text-decoration: underline;
+}
+
+/* ---- Availability controls ---- */
+
+.cs-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px 22px;
+  flex-wrap: wrap;
+}
+
+.cs-controls .cs-view-toggle {
+  margin-left: auto;
+  background: var(--canvas);
+  border-color: transparent;
+}
+
+.cs-controls .cs-view-toggle button:hover:not(.on) {
+  background: #E6EBF0;
+}
+
+/* ---- Date picker ---- */
+/* Relocated from the hero banner to availability */
+
+.cs-date {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 0;
+}
+
+.cs-date button {
+  box-sizing: border-box;
+  height: 40px;
+  border: 2px solid var(--oxford);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .12s, transform .1s;
+}
+
+.cs-date button:hover:not(:disabled) {
+  background: var(--canvas);
+}
+
+.cs-date button:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
+
+.cs-date-arrow {
+  width: 40px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.cs-date-arrow:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.cs-date-label {
+  min-width: 160px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.cs-date-input {
+  position: absolute;
+  left: 48px;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Hide past slots ---- */
+
+.cs-hide-past {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--oxford);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cs-hide-past input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--oxford);
+  cursor: pointer;
+}
+
+/* ---- Legend ---- */
+
+.cs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--gray-600);
+  font-weight: 500;
+}
+
+.cs-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sw {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.sw.available {
+  background: #fff;
+  border-color: var(--gray-300);
+}
+
+.sw.pending {
+  background: var(--coral);
+}
+
+.sw.reserved {
+  background: var(--marian);
+}
+
+.sw.unavailable {
+  background: #E5E7EB;
+  border-color: var(--gray-300);
+}
+
+.sw.selected {
+  background: var(--pear);
+  border-color: #9BBA00;
+}
+
+/* ---- Time-slot grid: This court ---- */
+
+.cs-board {
+  min-width: 0;
+}
+
+.cs-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cs-slot {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cs-slot.available {
+  background: #fff;
+  color: var(--oxford);
+  border-color: var(--gray-300);
+  cursor: pointer;
+  transition: border-color .12s, box-shadow .12s;
+}
+
+.cs-slot.available:hover {
+  border-color: var(--marian);
+  box-shadow: 0 0 0 2px rgba(0, 62, 147, .15);
+}
+
+.cs-slot.pending {
+  background: var(--coral);
+  color: var(--oxford);
+}
+
+.cs-slot.reserved {
+  background: var(--marian);
+  color: #fff;
+}
+
+.cs-slot.unavailable {
+  background: #EEF1F5;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.cs-slot.selected {
+  background: var(--pear);
+  color: var(--oxford);
+  border-color: #9BBA00;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-slot:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
+
+/* ---- Schedule grid: All courts ---- */
+
+.cs-board:has(.cs-grid) {
+  overflow-x: auto;
+}
+
+.cs-grid {
+  min-width: 520px;
+}
+
+.cs-row {
+  display: grid;
+  grid-template-columns: 84px repeat(var(--courts), minmax(110px, 1fr));
+  min-height: 42px;
+}
+
+.cs-head {
+  min-height: 0;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3px;
+  align-items: end;
+}
+
+.cs-timehead {
+  font-size: 14px;
+  color: var(--gray-600);
+  font-weight: 600;
+  padding-left: 8px;
+}
+
+.cs-courthead {
+  padding: 0 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cs-courthead strong {
+  font-family: var(--font-head);
+  font-size: 16px;
+  color: var(--oxford);
+}
+
+.cs-courthead .desc {
+  font-size: 13px;
+  color: var(--gray-600);
+  font-weight: 500;
+}
+
+.cs-courthead .rate {
+  font-size: 13px;
+  color: var(--oxford);
+  font-weight: 700;
+}
+
+.cs-time {
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--oxford);
+}
+
+/* ---- Schedule cells ---- */
+
+.cs-cell-wrap {
+  display: flex;
+  padding: 3px 5px;
+}
+
+.cs-cell-wrap.join-up {
+  padding-top: 0;
+}
+
+.cs-cell-wrap.join-down {
+  padding-bottom: 0;
+}
+
+.cs-cell {
+  flex: 1;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.cs-cell.available {
+  background: #fff;
+  color: var(--oxford);
+  border-color: var(--gray-300);
+  cursor: pointer;
+  transition: border-color .12s, box-shadow .12s;
+}
+
+.cs-cell.available:hover {
+  border-color: var(--marian);
+  box-shadow: 0 0 0 2px rgba(0, 62, 147, .15);
+}
+
+.cs-cell.pending {
+  background: var(--coral);
+  color: var(--oxford);
+}
+
+.cs-cell.reserved {
+  background: var(--marian);
+  color: #fff;
+}
+
+.cs-cell.unavailable {
+  background: #EEF1F5;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.cs-cell.selected {
+  background: var(--pear);
+  color: var(--oxford);
+  border-color: #9BBA00;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-cell:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
+
+.cs-cell-wrap.join-down .cs-cell.selected {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.cs-cell-wrap.join-up .cs-cell.selected {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top-color: transparent;
+}
+
+/* ---- Compact booking summary ---- */
+
+.cs-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(0, 39, 82, .08);
+}
+
+.cs-bar-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px 40px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.cs-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cs-bar-info strong {
+  font-family: var(--font-head);
+  font-size: 16px;
+  color: var(--oxford);
+}
+
+.cs-bar-info span {
+  font-size: 13px;
+  color: var(--gray-600);
+}
+
+.cs-bar-dur {
+  display: flex;
+  gap: 6px;
+}
+
+.cs-bar-dur button {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--gray-300);
+  background: #fff;
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cs-bar-dur button.on {
+  background: var(--pear);
+  border-color: #9BBA00;
+}
+
+.cs-bar-dur button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.cs-bar-fee {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.cs-bar-fee small {
+  font-size: 12px;
+  color: var(--gray-600);
+  font-weight: 600;
+}
+
+.cs-bar-fee strong {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--oxford);
+}
+
+.cs-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-clear {
+  border: 0;
+  background: transparent;
+  color: var(--gray-600);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.cs-clear:hover {
+  color: var(--oxford);
+  text-decoration: underline;
+}
+
+.cs-continue {
+  background: var(--oxford);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s;
+}
+
+.cs-continue:hover {
+  background: var(--marian);
+}
+
+/* ---- Responsive layout ---- */
+
 @media (max-width: 1000px) {
-  .cs-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cs-slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
-  .cs-bar-inner { flex-wrap: wrap; gap: 10px 16px; padding: 10px 16px; }
-  .cs-bar-info { flex: 1 1 100%; }
-  .cs-bar-dur { order: 2; }
-  .cs-bar-fee { order: 3; align-items: flex-start; margin-right: auto; }
-  .cs-bar-actions { order: 4; flex: 1 1 100%; }
-  .cs-continue { flex: 1; }
-  .cs-page.has-bar { padding-bottom: 180px; }
-}
+  .cs-bar-inner {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 16px;
+  }
 
-@media (max-width: 1000px) {
-  .cs-date { margin-right: 0; }
+  .cs-bar-info {
+    flex: 1 1 100%;
+  }
+
+  .cs-bar-dur {
+    order: 2;
+  }
+
+  .cs-bar-fee {
+    order: 3;
+    align-items: flex-start;
+    margin-right: auto;
+  }
+
+  .cs-bar-actions {
+    order: 4;
+    flex: 1 1 100%;
+  }
+
+  .cs-continue {
+    flex: 1;
+  }
+
+  .cs-page.has-bar {
+    padding-bottom: 180px;
+  }
 }
 
 @media (max-width: 720px) {
-  .cs-hero-inner { padding: 16px; flex-direction: column; align-items: flex-start; gap: 14px; }
-  .cs-hero-court { display: none; }
-  .cs-hero h1 { font-size: 28px; }
-  .cs-date { width: 100%; }
-  .cs-date-label { flex: 1; min-width: 0; }
-  .cs-page { gap: 22px; }
-  .cs-gallery, .cs-map-floor { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .cs-map-floor { padding: 12px; }
-  .cs-availability { padding: 18px 16px 20px; }
-  .cs-controls { gap: 12px 16px; }
-  .cs-controls .cs-view-toggle { margin-left: 0; }
-  .cs-row { grid-template-columns: 72px repeat(var(--courts), minmax(100px, 1fr)); }
+  .cs-hero-inner {
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .cs-hero-court {
+    display: none;
+  }
+
+  .cs-hero h1 {
+    font-size: 28px;
+  }
+
+  .cs-date {
+    width: 100%;
+  }
+
+  .cs-date-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cs-page {
+    gap: 22px;
+  }
+
+  .cs-gallery,
+  .cs-map-floor {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .cs-map-floor {
+    padding: 12px;
+  }
+
+  .cs-availability {
+    padding: 18px 16px 20px;
+  }
+
+  .cs-controls {
+    gap: 12px 16px;
+  }
+
+  .cs-controls .cs-view-toggle {
+    margin-left: 0;
+  }
+
+  .cs-row {
+    grid-template-columns: 72px repeat(var(--courts), minmax(100px, 1fr));
+  }
 }
 
 @media (max-width: 560px) {
-  .cs-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .cs-slot { font-size: 13px; }
+  .cs-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cs-slot {
+    font-size: 13px;
+  }
 }
+git branch --show-current
