@@ -1,4 +1,3 @@
-
 const apiBaseUrl =
   import.meta.env.VITE_API_URL ||
   `http://${window.location.hostname}:8080`;
@@ -101,27 +100,6 @@ export function deleteItem(itemId) {
   });
 }
 
-export function getActiveCourt() {
-  return request('/api/bookings/court');
-}
-
-export function getBookingTimeSlots() {
-  return request('/api/bookings/time-slots');
-}
-
-export function getBookingAvailability(date) {
-  return request(
-    `/api/bookings/availability?date=${encodeURIComponent(date)}`
-  );
-}
-
-export function createBooking(bookingData) {
-  return request('/api/bookings', {
-    method: 'POST',
-    body: JSON.stringify(bookingData),
-  });
-}
-
 export function getMyBookings() {
   return request('/api/bookings/my-bookings');
 }
@@ -139,6 +117,18 @@ export function getMyCancellations() {
 
 export function getPendingCancellations() {
   return request('/api/admin/cancellations/pending');
+}
+
+export function getPendingPayments() {
+  return request('/api/admin/payments/pending');
+}
+
+export function confirmPayment(paymentId) {
+  return request(`/api/admin/payments/${paymentId}/confirm`, { method: 'PUT' });
+}
+
+export function rejectPayment(paymentId) {
+  return request(`/api/admin/payments/${paymentId}/reject`, { method: 'PUT' });
 }
 
 export function approveCancellation(cancellationId) {

@@ -1,186 +1,129 @@
+/* Screen 5: My Bookings. Sizes follow the wireframe (1440 wide).
+   Colors and fonts come from index.css (--oxford, --marian, --pear, --coral ...). */
 
-.my-booking-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1.25rem;
+/* ---- Hero banner with the Upcoming / History switch ---- */
+.mb-hero { background: var(--pear); color: var(--oxford); }
+.mb-hero-inner { position: relative; max-width: 1360px; margin: 0 auto; padding: 0 40px; min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.mb-hero-court { position: absolute; right: 60px; top: 8px; width: 400px; height: 96px; pointer-events: none; }
+.mb-hero-text { position: relative; }
+.mb-hero h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 38px; line-height: 1.15; }
+.mb-hero p { margin: 8px 0 0 2px; font-weight: 600; font-size: 14.5px; }
+
+.mb-tabs { position: relative; flex: none; display: flex; gap: 0; margin-bottom: 12px; padding: 6px; border-radius: 22px; background: var(--oxford); }
+.mb-tabs button { width: 150px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: transparent; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 13px; cursor: pointer; }
+.mb-tabs button:last-child { width: 148px; }
+.mb-tabs button.active { background: var(--pear); color: var(--oxford); }
+.mb-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---- Page body ---- */
+.mb-body { max-width: 1360px; margin: 0 auto; padding: 24px 40px 56px; font-family: var(--font-body); color: var(--oxford); }
+.mb-list { display: flex; flex-direction: column; gap: 12px; }
+
+.mb-message { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.mb-message.error { background: #FEE2E2; color: #991B1B; }
+.mb-message.success { background: #DCFCE7; color: #166534; }
+.mb-loading { margin: 0; color: var(--gray-600); }
+
+.mb-empty { padding: 40px 32px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); text-align: center; }
+.mb-empty h2 { margin: 0 0 8px; font-family: var(--font-head); font-weight: 700; font-size: 20px; }
+.mb-empty p { margin: 0; color: var(--gray-600); font-weight: 500; }
+.mb-empty-link { display: inline-block; margin-top: 20px; padding: 12px 22px; border: 2px solid var(--oxford); border-radius: 12px; background: var(--pear); color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 14px; text-decoration: none; }
+
+/* ---- One booking per row: 1360 x 84 ---- */
+.mb-row { position: relative; box-sizing: border-box; min-height: 84px; display: grid; grid-template-columns: 60px minmax(175px, 210px) minmax(90px, 160px) 80px 80px 130px 140px minmax(260px, 1fr); column-gap: 20px; align-items: center; padding: 11px 29px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.mb-meta { display: contents; }
+
+/* Status stripe on the left edge */
+.mb-bar { position: absolute; top: -1px; bottom: -1px; left: -1px; width: 10px; border-radius: 5px; background: #94A3B8; }
+.mb-row.is-pending .mb-bar { background: #F59E0B; }
+.mb-row.is-confirmed .mb-bar { background: #22C55E; }
+
+.mb-date { width: 60px; height: 60px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 14px; background: var(--oxford); }
+.mb-date strong { font-family: var(--font-head); font-weight: 700; font-size: 24px; line-height: 1; color: var(--pear); }
+.mb-date span { font-family: var(--font-head); font-weight: 700; font-size: 10.5px; line-height: 1; color: #fff; }
+
+.mb-court { min-width: 0; }
+.mb-court h3 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 17px; line-height: 1.3; color: var(--oxford); }
+.mb-court p { margin: 4px 0 0; white-space: nowrap; font-weight: 600; font-size: 13px; color: var(--gray-600); }
+
+.mb-cell { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.mb-pill-cell { gap: 8px; }
+.mb-label { font-family: var(--font-head); font-weight: 700; font-size: 10px; line-height: 1.2; text-transform: uppercase; color: var(--gray-600); }
+.mb-gear { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; font-size: 13.5px; line-height: 1.3; color: var(--oxford); }
+.mb-total { font-family: var(--font-head); font-weight: 700; font-size: 19px; line-height: 1.2; white-space: nowrap; color: var(--oxford); }
+.mb-id { font-weight: 700; font-size: 13.5px; color: var(--oxford); }
+
+/* Status pills */
+.mb-pill { box-sizing: border-box; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; border: 1px solid transparent; border-radius: 13px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.mb-booking-cell .mb-pill { width: 120px; }
+.mb-payment-cell .mb-pill { width: 140px; }
+
+.mb-pill.pending { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+.mb-pill.confirmed, .mb-pill.paid { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+.mb-pill.cancelled { background: #E2E8F0; border-color: #94A3B8; color: #475569; }
+.mb-pill.submitted { background: #E0F2FE; border-color: #38BDF8; color: #075985; }
+.mb-pill.rejected { background: #FEE2E2; border-color: #F87171; color: #991B1B; }
+.mb-pill.refund { background: #EDE9FE; border-color: #A78BFA; color: #5B21B6; }
+.mb-pill.refunded { background: #F1F5F9; border-color: #94A3B8; color: #334155; }
+.mb-pill.none { background: #FFE6DE; border-color: var(--coral); color: var(--oxford); }
+
+/* Cancel button: white with a blue outline and a hard shadow; grey when locked */
+.mb-cancel { position: relative; justify-self: end; width: 260px; }
+.mb-cancel button { display: block; width: 100%; height: 44px; padding: 0; border: 2px solid var(--marian); border-radius: 12px; background: #fff; color: var(--marian); font-family: var(--font-head); font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 3px 3px 0 var(--marian); transition: transform .1s, box-shadow .1s; }
+.mb-cancel button:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--marian); }
+.mb-cancel button:focus-visible { outline: 3px solid rgba(0, 62, 147, .35); outline-offset: 3px; }
+.mb-cancel button:disabled { border-color: transparent; background: #CBD5E1; color: var(--gray-600); box-shadow: none; cursor: not-allowed; }
+.mb-cancel small { position: absolute; top: calc(100% + 5px); left: 0; right: 0; text-align: center; font-weight: 500; font-size: 10.5px; line-height: 1.2; color: var(--gray-600); }
+
+/* ---- Rule banner and footnote ---- */
+.mb-rule { box-sizing: border-box; min-height: 76px; margin-top: 20px; padding: 16px 28px; border-radius: 16px; background: var(--pear); color: var(--oxford); }
+.mb-rule strong { display: block; font-family: var(--font-head); font-weight: 700; font-size: 13px; }
+.mb-rule p { margin: 8px 0 0; font-weight: 600; font-size: 13px; line-height: 1.5; }
+.mb-legend { margin: 24px 0 0; font-weight: 500; font-size: 12.5px; color: var(--gray-600); }
+
+/* ---- Cancellation request popup ---- */
+.mb-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 39, 82, .55); }
+.mb-modal-card { box-sizing: border-box; width: 100%; max-width: 460px; padding: 28px; border-radius: 20px; background: var(--card); color: var(--oxford); }
+.mb-modal-card h2 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 22px; }
+.mb-modal-card p { margin: 10px 0 0; font-weight: 500; font-size: 14px; line-height: 1.5; color: var(--gray-600); }
+.mb-modal-card p strong { color: var(--oxford); }
+.mb-modal-card label { display: block; margin: 22px 0 8px; font-weight: 600; font-size: 12px; color: var(--gray-600); }
+.mb-modal-card textarea { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid var(--gray-300); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--oxford); resize: vertical; }
+.mb-modal-card textarea:focus { outline: 3px solid rgba(0, 62, 147, .25); border-color: var(--marian); }
+.mb-modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
+.mb-modal-back, .mb-modal-submit { height: 48px; padding: 0 22px; border: 2px solid var(--oxford); border-radius: 12px; font-family: var(--font-head); font-weight: 700; font-size: 14px; cursor: pointer; }
+.mb-modal-back { background: #fff; color: var(--oxford); }
+.mb-modal-submit { background: var(--pear); color: var(--oxford); box-shadow: 4px 4px 0 var(--oxford); transition: transform .1s, box-shadow .1s; }
+.mb-modal-submit:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--oxford); }
+.mb-modal-back:disabled, .mb-modal-submit:disabled { opacity: .6; cursor: not-allowed; box-shadow: none; }
+
+/* ---- Laptop widths: tighter gaps keep every booking on one line ---- */
+@media (max-width: 1420px) {
+  .mb-row { column-gap: 14px; }
 }
 
-.my-cancel-button {
-  padding: 0.7rem 1.1rem;
-  border: 1px solid #b3261e;
-  border-radius: 0.5rem;
-  background: #ffffff;
-  color: #b3261e;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
+/* ---- Not enough room for one line per booking: details move to a second line ---- */
+@media (max-width: 1269px) {
+  .mb-row { grid-template-columns: 60px minmax(0, 1fr) 260px; row-gap: 14px; padding: 14px 29px 16px; }
+  .mb-meta { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 28px; }
+  .mb-gear-cell { max-width: 240px; }
+  .mb-cancel { grid-column: 3; grid-row: 1; align-self: start; }
+  .mb-cancel small { position: static; margin-top: 6px; }
 }
 
-.my-cancel-button:hover {
-  background: #fdebea;
-}
-
-.my-cancellation-info {
-  margin-top: 1.25rem;
-  padding: 1rem;
-  border: 1px solid #e1e6e4;
-  border-radius: 0.5rem;
-  background: #f8faf9;
-}
-
-.my-cancellation-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.my-cancellation-header > strong {
-  color: #1c2321;
-}
-
-.my-cancellation-info p {
-  margin: 0.5rem 0;
-  color: #64716c;
-  font-size: 0.9rem;
-}
-
-.my-cancellation-info p strong {
-  color: #1c2321;
-}
-
-.my-cancellation-status {
-  padding: 0.35rem 0.7rem;
-  border-radius: 2rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.my-cancellation-status.pending {
-  background: #fff3cd;
-  color: #856404;
-}
-
-.my-cancellation-status.approved {
-  background: #e4f1ec;
-  color: #176247;
-}
-
-.my-cancellation-status.rejected {
-  background: #fdebea;
-  color: #b3261e;
-}
-
-.my-bookings-message.success {
-  padding: 1rem;
-  margin-bottom: 1rem;
-  border-radius: 0.5rem;
-  background: #e4f1ec;
-  color: #176247;
-}
-
-.my-cancellation-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.my-cancellation-form {
-  width: 100%;
-  max-width: 450px;
-  padding: 1.75rem;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-}
-
-.my-cancellation-form h2 {
-  margin-top: 0;
-  color: #1c2321;
-}
-
-.my-cancellation-form p {
-  color: #64716c;
-}
-
-.my-cancellation-form label {
-  display: block;
-  margin: 1.25rem 0 0.5rem;
-  color: #1c2321;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.my-cancellation-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.75rem;
-  border: 1px solid #cbd5d1;
-  border-radius: 0.5rem;
-  font: inherit;
-  resize: vertical;
-}
-
-.my-cancellation-form textarea:focus {
-  outline: 2px solid #1f7a5a;
-  border-color: #1f7a5a;
-}
-
-.my-cancellation-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-
-.my-cancel-close-button,
-.my-cancel-submit-button {
-  padding: 0.7rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.my-cancel-close-button {
-  background: #e9eeeb;
-  color: #1c2321;
-}
-
-.my-cancel-submit-button {
-  background: #1f7a5a;
-  color: #ffffff;
-}
-
-.my-cancel-submit-button:hover {
-  background: #176247;
-}
-
-.my-cancel-submit-button:disabled,
-.my-cancel-close-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
-  .my-cancellation-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .my-cancellation-form-actions {
-    flex-direction: column-reverse;
-  }
-
-  .my-cancel-close-button,
-  .my-cancel-submit-button {
-    width: 100%;
-  }
+@media (max-width: 720px) {
+  .mb-hero-inner { padding: 16px; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .mb-hero h1 { font-size: 28px; }
+  .mb-hero-court { display: none; }
+  .mb-tabs { box-sizing: border-box; width: 100%; margin-bottom: 0; }
+  .mb-tabs button, .mb-tabs button:last-child { flex: 1; width: auto; }
+  .mb-body { padding: 16px 16px 40px; }
+  .mb-row { grid-template-columns: 60px minmax(0, 1fr); padding: 14px 16px 16px 22px; }
+  .mb-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .mb-gear-cell { grid-column: 1 / -1; max-width: none; }
+  .mb-booking-cell .mb-pill, .mb-payment-cell .mb-pill { width: 100%; max-width: 140px; }
+  .mb-cancel { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; width: calc(100% - 3px); }
+  .mb-rule { padding: 16px 20px; }
+  .mb-modal-actions { flex-direction: column-reverse; }
+  .mb-modal-back, .mb-modal-submit { width: 100%; }
 }

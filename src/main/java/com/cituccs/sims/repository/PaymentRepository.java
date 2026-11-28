@@ -15,4 +15,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     // Stops the same GCash reference from being used for two bookings
     // (a rejected payment does not count).
     boolean existsByTransactionReferenceAndPaymentStatusNot(String transactionReference, String paymentStatus);
+
+    // Payments the admin still needs to check, oldest first.
+    List<Payment> findByPaymentStatusOrderByCreatedAtAsc(String paymentStatus);
 }

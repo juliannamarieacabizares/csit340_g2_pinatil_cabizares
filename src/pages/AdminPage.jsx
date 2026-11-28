@@ -4,6 +4,9 @@ import {
   getPendingCancellations,
   approveCancellation,
   rejectCancellation,
+  getPendingPayments,
+  confirmPayment,
+  rejectPayment,
 } from '../authApi';
 import './AdminPage.css';
 
@@ -11,6 +14,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [cancellations, setCancellations] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
   const [success, setSuccess] = useState('');
@@ -20,17 +24,24 @@ export default function AdminPage() {
     setCancellations(data);
   }, []);
 
+  const loadPayments = useCallback(async () => {
+    const data = await getPendingPayments();
+    setPayments(data);
+  }, []);
+
   useEffect(() => {
     let active = true;
 
     Promise.all([
       adminPing(),
       getPendingCancellations(),
+      getPendingPayments(),
     ])
-      .then(([adminData, cancellationData]) => {
+      .then(([adminData, cancellationData, paymentData]) => {
         if (active) {
           setMessage(adminData.message);
           setCancellations(cancellationData);
+          setPayments(paymentData);
         }
       })
       .catch((requestError) => {
@@ -57,6 +68,14 @@ export default function AdminPage() {
 
   const formatCurrency = (amount) => {
     return `₱${Number(amount).toFixed(2)}`;
+  };
+
+  const formatBookingDate = (date) => {
+    return new Date(`${date}T00:00:00`).toLocaleDateString('en-PH', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
   };
 
   const handleDecision = async (cancellationId, action) => {
@@ -89,10 +108,40 @@ export default function AdminPage() {
     }
   };
 
+  const handlePaymentDecision = async (paymentId, action) => {
+    const actionLabel = action === 'confirm' ? 'confirm' : 'reject';
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${actionLabel} this payment?`
+    );
+
+    if (!confirmed) return;
+
+    setProcessingId(paymentId);
+    setError('');
+    setSuccess('');
+
+    try {
+      if (action === 'confirm') {
+        await confirmPayment(paymentId);
+        setSuccess('Payment confirmed. The booking is now confirmed.');
+      } else {
+        await rejectPayment(paymentId);
+        setSuccess('Payment rejected. The player has 30 minutes to resubmit.');
+      }
+
+      await loadPayments();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
   return (
     <div className="admin-page">
       <h1>Admin Dashboard</h1>
-      <p>Manage pickleball booking cancellation requests.</p>
+      <p>Manage pickleball bookings, payments and cancellation requests.</p>
 
       {message && <p>Server says: {message}</p>}
 
@@ -107,6 +156,107 @@ export default function AdminPage() {
           {success}
         </p>
       )}
+
+      <section className="admin-cancellations">
+        <div className="admin-section-heading">
+          <div>
+            <h2>Payments to Verify</h2>
+            <p>Confirm or reject GCash references submitted by players.</p>
+          </div>
+
+          <span className="admin-pending-count">
+            {payments.length} Pending
+          </span>
+        </div>
+
+        {loading ? (
+          <p>Loading payments...</p>
+        ) : payments.length === 0 ? (
+          <div className="admin-empty">
+            <h3>No payments to verify</h3>
+            <p>There are currently no submitted payments awaiting review.</p>
+          </div>
+        ) : (
+          <div className="admin-cancellation-list">
+            {payments.map((payment) => (
+              <article
+                className="admin-cancellation-card"
+                key={payment.paymentId}
+              >
+                <div className="admin-cancellation-header">
+                  <div>
+                    <span>BOOKING REFERENCE</span>
+                    <h3>{payment.bookingReference}</h3>
+                  </div>
+
+                  <span className="admin-pending-status">
+                    {payment.paymentStatus}
+                  </span>
+                </div>
+
+                <div className="admin-cancellation-details">
+                  <div>
+                    <span>Player</span>
+                    <strong>{payment.playerName}</strong>
+                  </div>
+
+                  <div>
+                    <span>Court &amp; schedule</span>
+                    <strong>
+                      {payment.courtName} &middot; {formatBookingDate(payment.bookingDate)}
+                      {' '}
+                      ({payment.startTime}&ndash;{payment.endTime})
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>Amount</span>
+                    <strong>{formatCurrency(payment.totalAmount)}</strong>
+                  </div>
+
+                  <div>
+                    <span>Submitted</span>
+                    <strong>{formatDate(payment.submittedAt)}</strong>
+                  </div>
+                </div>
+
+                <div className="admin-cancellation-reason">
+                  <span>GCash reference number</span>
+                  <p>{payment.transactionReference}</p>
+                </div>
+
+                <div className="admin-cancellation-actions">
+                  <button
+                    type="button"
+                    className="admin-reject-button"
+                    onClick={() =>
+                      handlePaymentDecision(payment.paymentId, 'reject')
+                    }
+                    disabled={processingId !== null}
+                  >
+                    {processingId === payment.paymentId
+                      ? 'Processing...'
+                      : 'Reject'}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="admin-approve-button"
+                    onClick={() =>
+                      handlePaymentDecision(payment.paymentId, 'confirm')
+                    }
+                    disabled={processingId !== null}
+                  >
+                    {processingId === payment.paymentId
+                      ? 'Processing...'
+                      : 'Confirm'}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="admin-cancellations">
         <div className="admin-section-heading">

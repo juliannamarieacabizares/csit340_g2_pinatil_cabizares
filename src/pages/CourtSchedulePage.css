@@ -95,3 +95,70 @@
   .cs-header h1 { font-size: 26px; }
   .cs-row { grid-template-columns: 72px repeat(var(--courts), minmax(100px, 1fr)); }
 }
+
+/* ------------------------------------------------------------------ */
+/* Screen 2 enhancement: explore-courts showcase + per-court           */
+/* availability, added below the original schedule board styles.      */
+/* ------------------------------------------------------------------ */
+
+/* Small pill-style toggle, reused for "Gallery / Facility map" and
+   "This court / All courts". */
+.cs-view-toggle { display: flex; gap: 4px; background: var(--canvas); border: 1px solid var(--border); border-radius: 999px; padding: 4px; }
+.cs-view-toggle button { border: 0; background: transparent; color: var(--gray-600); font-family: var(--font-head); font-weight: 700; font-size: 13px; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background .12s, color .12s; }
+.cs-view-toggle button.on { background: var(--oxford); color: #fff; }
+
+/* Explore courts section */
+.cs-showcase { display: flex; flex-direction: column; gap: 14px; }
+.cs-showcase-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.cs-showcase-head h2 { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: 20px; color: var(--oxford); }
+
+/* Gallery of court cards */
+.cs-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.cs-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: border-color .12s, box-shadow .12s; }
+.cs-card.picked { border-color: var(--pear); box-shadow: 0 0 0 3px rgba(191, 232, 0, .35); }
+.cs-card-art { width: 100%; aspect-ratio: 16 / 10; display: block; background: var(--canvas); }
+.cs-card-body { padding: 14px 16px 4px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.cs-card-body h3 { margin: 0; font-family: var(--font-head); font-size: 17px; color: var(--oxford); }
+.cs-card-body p { margin: 0; font-size: 13.5px; color: var(--gray-600); line-height: 1.4; }
+.cs-card-body .rate { margin-top: 4px; font-family: var(--font-head); font-weight: 700; font-size: 14px; color: var(--oxford); }
+.cs-card-cta { margin: 12px 14px 14px; border: 1px solid var(--gray-300); background: #fff; color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 13.5px; padding: 10px; border-radius: 10px; cursor: pointer; transition: background .12s, border-color .12s; }
+.cs-card-cta:hover { border-color: var(--marian); }
+.cs-card.picked .cs-card-cta { background: var(--pear); border-color: #9BBA00; }
+
+/* 2D facility map: a simple floor layout of court "slabs" the player can
+   tap, drawn with CSS only (no real site plan is implied). */
+.cs-map { display: flex; flex-direction: column; gap: 10px; }
+.cs-map-floor { display: flex; flex-wrap: wrap; gap: 16px; padding: 24px; background: var(--canvas); border: 1px solid var(--border); border-radius: 16px; }
+.cs-map-court { position: relative; width: 150px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #fff; border: 2px solid var(--gray-300); border-radius: 10px; cursor: pointer; font-family: var(--font-body); transition: border-color .12s, box-shadow .12s; }
+.cs-map-court:hover { border-color: var(--marian); }
+.cs-map-court.picked { border-color: var(--pear); box-shadow: 0 0 0 3px rgba(191, 232, 0, .35); }
+.cs-map-net { position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; background: var(--oxford); opacity: .5; }
+.cs-map-court strong { font-family: var(--font-head); font-size: 14px; color: var(--oxford); }
+.cs-map-court small { font-size: 12px; color: var(--gray-600); font-weight: 600; }
+.cs-map-hint { margin: 0; font-size: 13px; color: var(--gray-600); }
+
+/* Availability section (appears once a court is picked) */
+.cs-availability { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 20px; }
+.cs-availability-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.cs-availability-head h2 { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: 22px; color: var(--oxford); }
+.cs-availability-head p { margin: 4px 0 0; color: var(--gray-600); font-size: 14px; }
+.cs-change-court { border: 0; background: transparent; color: var(--marian); font-family: var(--font-head); font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 8px 0; }
+.cs-change-court:hover { text-decoration: underline; }
+
+.cs-controls { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.cs-hide-past { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--gray-600); cursor: pointer; user-select: none; }
+.cs-hide-past input { width: 16px; height: 16px; accent-color: var(--marian); cursor: pointer; }
+
+/* Single-court availability list */
+.cs-single-list { display: flex; flex-direction: column; padding: 8px 14px; }
+.cs-single-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+.cs-single-row:last-child { border-bottom: 0; }
+.cs-single-time { font-family: var(--font-head); font-weight: 700; font-size: 14.5px; color: var(--oxford); }
+.cs-single-row .cs-cell { min-width: 112px; flex: none; padding: 0 14px; }
+.cs-single-row.picked .cs-single-time { color: var(--oxford); }
+
+@media (max-width: 720px) {
+  .cs-gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .cs-controls { gap: 12px; }
+  .cs-single-row { flex-wrap: wrap; }
+}

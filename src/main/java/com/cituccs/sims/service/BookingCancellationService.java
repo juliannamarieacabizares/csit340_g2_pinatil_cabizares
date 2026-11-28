@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.entity.*;
@@ -12,6 +11,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -22,20 +22,30 @@ public class BookingCancellationService {
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final CancellationPolicyRepository cancellationPolicyRepository;
+    private final PaymentRepository paymentRepository;
 
     private static final ZoneId PHILIPPINES_ZONE =
             ZoneId.of("Asia/Manila");
+
+    // A payment in one of these statuses means money has actually changed
+    // hands (or is being checked), so a refund estimate makes sense. If
+    // nothing was submitted yet, or the only payment was rejected, there is
+    // nothing to refund.
+    private static final List<String> PAID_OR_PENDING_VERIFICATION =
+            List.of("SUBMITTED", "PAID");
 
     public BookingCancellationService(
             BookingCancellationRepository bookingCancellationRepository,
             BookingRepository bookingRepository,
             UserRepository userRepository,
-            CancellationPolicyRepository cancellationPolicyRepository) {
+            CancellationPolicyRepository cancellationPolicyRepository,
+            PaymentRepository paymentRepository) {
 
         this.bookingCancellationRepository = bookingCancellationRepository;
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.cancellationPolicyRepository = cancellationPolicyRepository;
+        this.paymentRepository = paymentRepository;
     }
 
     public List<BookingCancellation> getAllCancellations() {
@@ -115,9 +125,14 @@ public class BookingCancellationService {
 
         LocalDateTime now = LocalDateTime.now(PHILIPPINES_ZONE);
 
+        // Older bookings only have a single time slot. Newer (1-3 hour)
+        // bookings store their own start time, which is the one to use.
+        LocalTime startTime = booking.getStartTime() != null
+                ? booking.getStartTime() : booking.getTimeSlot().getStartTime();
+
         LocalDateTime bookingStart = LocalDateTime.of(
                 booking.getBookingDate(),
-                booking.getTimeSlot().getStartTime()
+                startTime
         );
 
         if (!bookingStart.isAfter(now)) {
@@ -139,9 +154,19 @@ public class BookingCancellationService {
                         "No applicable cancellation policy was found."
                 ));
 
-        BigDecimal refundAmount = booking.getTotalAmount()
+        // A refund only makes sense if money was actually sent (or is being
+        // checked) via GCash. If the player never paid, or their only
+        // payment was rejected, there is nothing to refund.
+        boolean hasPaidOrPendingPayment = paymentRepository
+                .findByBookingBookingIdOrderByPaymentIdDesc(bookingId)
+                .stream()
+                .anyMatch(payment -> PAID_OR_PENDING_VERIFICATION.contains(payment.getPaymentStatus()));
+
+        BigDecimal refundAmount = hasPaidOrPendingPayment
+                ? booking.getTotalAmount()
                 .multiply(policy.getRefundPercentage())
-                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
 
         booking.setCancellationPolicy(policy);
         booking.setRefundPercentage(policy.getRefundPercentage());
