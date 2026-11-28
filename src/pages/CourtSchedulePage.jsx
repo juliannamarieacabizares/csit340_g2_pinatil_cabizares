@@ -24,6 +24,25 @@ function label(t) {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${ampm}`;
 }
 
+// Short label for a time-slot chip: "8–9 AM", "11 AM–12 PM", "12–1 PM".
+function slotRange(startTime, endTime) {
+  const parse = (t) => {
+    const [h, m] = t.split(':').map(Number);
+    return { h, m, ampm: h % 24 >= 12 ? 'PM' : 'AM' };
+  };
+  const clock = ({ h, m }) => {
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return m ? `${h12}:${String(m).padStart(2, '0')}` : `${h12}`;
+  };
+
+  const a = parse(startTime);
+  const b = parse(endTime);
+
+  return a.ampm === b.ampm
+    ? `${clock(a)}–${clock(b)} ${b.ampm}`
+    : `${clock(a)} ${a.ampm}–${clock(b)} ${b.ampm}`;
+}
+
 function fullDate(dateStr) {
   return new Date(`${dateStr}T00:00:00`).toLocaleDateString('en-US', {
     month: 'short', day: 'numeric', year: 'numeric',
@@ -38,6 +57,11 @@ function shortDate(dateStr) {
 
 function peso(n) {
   return `₱${Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+// "₱300/hr" (the .00 is dropped for the compact court cards)
+function rate(n) {
+  return `${peso(n).replace('.00', '')}/hr`;
 }
 
 const STATUS_TEXT = {
@@ -97,11 +121,12 @@ export default function CourtSchedulePage() {
     return () => { active = false; };
   }, [date]);
 
-  // Once a court is chosen, scroll the availability section into view so
-  // the player sees it even if the showcase runs long.
+  // Once a court is chosen, make sure its availability is on screen. With the
+  // compact gallery it is usually already visible, so "nearest" scrolls only
+  // as far as needed (and not at all when the whole section fits).
   useEffect(() => {
     if (selectedCourtId && availabilityRef.current) {
-      availabilityRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      availabilityRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [selectedCourtId]);
 
@@ -142,6 +167,23 @@ export default function CourtSchedulePage() {
 
   const selectedCourtIndex = courts.findIndex((c) => c.courtId === selectedCourtId);
   const selectedCourt = selectedCourtIndex >= 0 ? courts[selectedCourtIndex] : null;
+
+  // The showcase list loads first, so prefer it for the availability heading.
+  const selectedInfo =
+    courtsList.find((c) => c.courtId === selectedCourtId) ?? selectedCourt;
+
+  let availabilityTitle = 'Availability';
+  let availabilitySub = 'Compare every court for this day.';
+  if (scheduleView === 'all') {
+    availabilityTitle = 'All courts — Availability';
+  } else if (selectedInfo) {
+    availabilityTitle = `${selectedInfo.courtName} — Availability`;
+    availabilitySub = [selectedInfo.description, rate(selectedInfo.hourlyRate)]
+      .filter(Boolean)
+      .join(' · ');
+  } else {
+    availabilitySub = 'Loading…';
+  }
 
   // How many hours in a row are free from the picked slot (max 3)
   let maxHours = 0;
@@ -212,19 +254,66 @@ export default function CourtSchedulePage() {
   const endSlot = pick ? slots[pick.slotIndex + effectiveHours - 1] : null;
   const fee = pickedCourt ? effectiveHours * Number(pickedCourt.hourlyRate) : 0;
 
+  const hasCourts = !courtsLoading && !courtsError && courtsList.length > 0;
+
   return (
     <>
-      <div className={`pl-container cs-page${pick ? ' has-bar' : ''}`}>
-        {/* Heading */}
-        <header className="cs-header">
-          <div>
-            <h1>Book a court</h1>
-            <p>Explore our courts, then check availability for the one you want.</p>
-          </div>
-        </header>
+      {/* Lime banner: title, hint and the date picker (as in the wireframe) */}
+      <section className="cs-hero">
+        <div className="cs-hero-inner">
+          <svg className="cs-hero-court" viewBox="0 0 400 96" aria-hidden="true">
+            <g fill="none" stroke="#002752" strokeOpacity="0.2" strokeWidth="3">
+              <rect x="1.5" y="1.5" width="397" height="93" />
+              <line x1="120" y1="0" x2="120" y2="96" />
+              <line x1="200" y1="0" x2="200" y2="96" />
+              <line x1="280" y1="0" x2="280" y2="96" />
+              <line x1="120" y1="48" x2="280" y2="48" />
+            </g>
+          </svg>
 
-        {/* Explore courts: gallery of courts with photos/description/rate,
-            or a 2D facility map, as an alternative way to browse. */}
+          <div className="cs-hero-text">
+            <h1>PICK YOUR HOUR.</h1>
+            <p>Open slots are white. Tap one to grab it!</p>
+          </div>
+
+          <div className="cs-date">
+            <button
+              type="button"
+              className="cs-date-arrow"
+              aria-label="Previous day"
+              disabled={date <= today}
+              onClick={() => changeDate(addDays(date, -1))}
+            >
+              ‹
+            </button>
+            <button type="button" className="cs-date-label" onClick={openDatePicker}>
+              {fullDate(date)}
+            </button>
+            <input
+              ref={dateInputRef}
+              className="cs-date-input"
+              type="date"
+              tabIndex={-1}
+              aria-hidden="true"
+              value={date}
+              min={today}
+              onChange={(e) => e.target.value && changeDate(e.target.value)}
+            />
+            <button
+              type="button"
+              className="cs-date-arrow"
+              aria-label="Next day"
+              onClick={() => changeDate(addDays(date, 1))}
+            >
+              ›
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className={`pl-container cs-page${pick ? ' has-bar' : ''}`}>
+        {/* Explore courts: compact gallery of courts, or a 2D facility map,
+            as an alternative way to browse. */}
         <section className="cs-showcase" aria-label="Explore courts">
           <div className="cs-showcase-head">
             <h2>Explore courts</h2>
@@ -232,6 +321,7 @@ export default function CourtSchedulePage() {
               <button
                 type="button"
                 className={exploreView === 'gallery' ? 'on' : ''}
+                aria-pressed={exploreView === 'gallery'}
                 onClick={() => setExploreView('gallery')}
               >
                 Gallery
@@ -239,6 +329,7 @@ export default function CourtSchedulePage() {
               <button
                 type="button"
                 className={exploreView === 'map' ? 'on' : ''}
+                aria-pressed={exploreView === 'map'}
                 onClick={() => setExploreView('map')}
               >
                 Facility map
@@ -253,60 +344,76 @@ export default function CourtSchedulePage() {
             <p className="cs-empty">No courts are available right now.</p>
           )}
 
-          {!courtsLoading && !courtsError && courtsList.length > 0 && exploreView === 'gallery' && (
+          {hasCourts && exploreView === 'gallery' && (
             <div className="cs-gallery">
-              {courtsList.map((c, i) => (
-                <article
-                  key={c.courtId}
-                  className={`cs-card${selectedCourtId === c.courtId ? ' picked' : ''}`}
-                >
-                  <CourtArt index={i} className="cs-card-art" />
-                  <div className="cs-card-body">
-                    <h3>{c.courtName}</h3>
-                    {c.description && <p>{c.description}</p>}
-                    <span className="rate">{peso(c.hourlyRate).replace('.00', '')}/hr</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="cs-card-cta"
-                    onClick={() => selectCourt(c.courtId)}
+              {courtsList.map((c, i) => {
+                const isSelected = selectedCourtId === c.courtId;
+
+                return (
+                  <article
+                    key={c.courtId}
+                    className={`cs-card${isSelected ? ' picked' : ''}`}
                   >
-                    {selectedCourtId === c.courtId ? 'Viewing availability ✓' : 'View availability'}
-                  </button>
-                </article>
-              ))}
+                    <CourtArt index={i} className="cs-card-art" />
+                    <div className="cs-card-row">
+                      <h3>{c.courtName}</h3>
+                      <span className="rate">{rate(c.hourlyRate)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="cs-card-cta"
+                      aria-pressed={isSelected}
+                      onClick={() => selectCourt(c.courtId)}
+                    >
+                      {isSelected ? 'Selected ✓' : 'View availability'}
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           )}
 
-          {!courtsLoading && !courtsError && courtsList.length > 0 && exploreView === 'map' && (
+          {hasCourts && exploreView === 'map' && (
             <div className="cs-map">
               <div className="cs-map-floor">
-                {courtsList.map((c) => (
-                  <button
-                    type="button"
-                    key={c.courtId}
-                    className={`cs-map-court${selectedCourtId === c.courtId ? ' picked' : ''}`}
-                    onClick={() => selectCourt(c.courtId)}
-                    aria-pressed={selectedCourtId === c.courtId}
-                  >
-                    <span className="cs-map-net" aria-hidden="true" />
-                    <strong>{c.courtName}</strong>
-                    <small>{peso(c.hourlyRate).replace('.00', '')}/hr</small>
-                  </button>
-                ))}
+                {courtsList.map((c) => {
+                  const isSelected = selectedCourtId === c.courtId;
+
+                  return (
+                    <button
+                      type="button"
+                      key={c.courtId}
+                      className={`cs-map-court${isSelected ? ' picked' : ''}`}
+                      onClick={() => selectCourt(c.courtId)}
+                      aria-pressed={isSelected}
+                    >
+                      <span className="cs-map-net" aria-hidden="true" />
+                      <span className="cs-map-info">
+                        <strong>{c.courtName}</strong>
+                        <small>{rate(c.hourlyRate)}</small>
+                      </span>
+                      {isSelected && <em className="cs-map-tag">Selected ✓</em>}
+                    </button>
+                  );
+                })}
               </div>
               <p className="cs-map-hint">Tap a court on the map to check its availability.</p>
             </div>
           )}
         </section>
 
+        {/* Until a court is picked, say what to do next instead of leaving a gap. */}
+        {hasCourts && !selectedCourtId && (
+          <p className="cs-prompt">Select a court above to see its availability.</p>
+        )}
+
         {/* Availability for the selected court, shown only once one is picked. */}
         {selectedCourtId && (
           <section className="cs-availability" aria-label="Court availability" ref={availabilityRef}>
             <div className="cs-availability-head">
               <div>
-                <h2>{selectedCourt ? selectedCourt.courtName : 'Loading…'}</h2>
-                <p>Check availability, then select a time and duration.</p>
+                <h2>{availabilityTitle}</h2>
+                <p>{availabilitySub}</p>
               </div>
               <button type="button" className="cs-change-court" onClick={changeCourt}>
                 ← Change court
@@ -314,39 +421,6 @@ export default function CourtSchedulePage() {
             </div>
 
             <div className="cs-controls">
-              <div className="cs-date">
-                <button
-                  type="button"
-                  className="cs-date-arrow"
-                  aria-label="Previous day"
-                  disabled={date <= today}
-                  onClick={() => changeDate(addDays(date, -1))}
-                >
-                  ‹
-                </button>
-                <button type="button" className="cs-date-label" onClick={openDatePicker}>
-                  {fullDate(date)}
-                </button>
-                <input
-                  ref={dateInputRef}
-                  className="cs-date-input"
-                  type="date"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  value={date}
-                  min={today}
-                  onChange={(e) => e.target.value && changeDate(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="cs-date-arrow"
-                  aria-label="Next day"
-                  onClick={() => changeDate(addDays(date, 1))}
-                >
-                  ›
-                </button>
-              </div>
-
               <label className="cs-hide-past">
                 <input
                   type="checkbox"
@@ -360,6 +434,7 @@ export default function CourtSchedulePage() {
                 <button
                   type="button"
                   className={scheduleView === 'single' ? 'on' : ''}
+                  aria-pressed={scheduleView === 'single'}
                   onClick={() => setScheduleView('single')}
                 >
                   This court
@@ -367,6 +442,7 @@ export default function CourtSchedulePage() {
                 <button
                   type="button"
                   className={scheduleView === 'all' ? 'on' : ''}
+                  aria-pressed={scheduleView === 'all'}
                   onClick={() => setScheduleView('all')}
                 >
                   All courts
@@ -394,43 +470,52 @@ export default function CourtSchedulePage() {
                 )}
 
                 {!loading && rows.length > 0 && selectedCourtIndex >= 0 && (
-                  <div className="cs-single-list">
+                  <div className="cs-slots">
                     {rows.map(({ slot: s, idx: si }) => {
                       const st = s.statuses[selectedCourtIndex];
                       const picked = isPicked(selectedCourtIndex, si);
+                      const text = slotRange(s.startTime, s.endTime);
+
+                      if (picked) {
+                        return (
+                          <button
+                            key={s.slotId}
+                            type="button"
+                            className="cs-slot selected"
+                            aria-pressed="true"
+                            onClick={() => handleCellClick(selectedCourtIndex, si)}
+                          >
+                            {text}
+                            <span className="cs-sr">, selected</span>
+                          </button>
+                        );
+                      }
+
+                      if (st === 'AVAILABLE') {
+                        return (
+                          <button
+                            key={s.slotId}
+                            type="button"
+                            className="cs-slot available"
+                            aria-pressed="false"
+                            onClick={() => handleCellClick(selectedCourtIndex, si)}
+                          >
+                            {text}
+                            <span className="cs-sr">, available</span>
+                          </button>
+                        );
+                      }
+
+                      const cls = st === 'PENDING_HOLD' ? 'pending' : st === 'RESERVED' ? 'reserved' : 'unavailable';
 
                       return (
-                        <div key={s.slotId} className={`cs-single-row${picked ? ' picked' : ''}`}>
-                          <div className="cs-single-time">
-                            {label(s.startTime)} – {label(s.endTime)}
-                          </div>
-
-                          {picked ? (
-                            <button
-                              type="button"
-                              className="cs-cell selected"
-                              aria-pressed="true"
-                              onClick={() => handleCellClick(selectedCourtIndex, si)}
-                            >
-                              Selected
-                            </button>
-                          ) : st === 'AVAILABLE' ? (
-                            <button
-                              type="button"
-                              className="cs-cell available"
-                              aria-pressed="false"
-                              onClick={() => handleCellClick(selectedCourtIndex, si)}
-                            >
-                              Select
-                            </button>
-                          ) : (
-                            <div
-                              className={`cs-cell ${st === 'PENDING_HOLD' ? 'pending' : st === 'RESERVED' ? 'reserved' : 'unavailable'}`}
-                              title={st === 'PENDING_HOLD' ? 'Held while payment is pending' : undefined}
-                            >
-                              {STATUS_TEXT[st] ?? 'Unavailable'}
-                            </div>
-                          )}
+                        <div
+                          key={s.slotId}
+                          className={`cs-slot ${cls}`}
+                          title={st === 'PENDING_HOLD' ? 'Held while payment is pending' : undefined}
+                        >
+                          {text}
+                          <span className="cs-sr">, {(STATUS_TEXT[st] ?? 'Unavailable').toLowerCase()}</span>
                         </div>
                       );
                     })}
@@ -452,7 +537,7 @@ export default function CourtSchedulePage() {
                         <div key={c.courtId} className="cs-courthead">
                           <strong>{c.courtName}</strong>
                           {c.description && <span className="desc">{c.description}</span>}
-                          <span className="rate">{peso(c.hourlyRate).replace('.00', '')}/hr</span>
+                          <span className="rate">{rate(c.hourlyRate)}</span>
                         </div>
                       ))}
                     </div>
