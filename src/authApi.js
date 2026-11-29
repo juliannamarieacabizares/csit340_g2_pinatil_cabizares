@@ -1,8 +1,9 @@
 const apiBaseUrl =
   import.meta.env.VITE_API_URL ||
-  `http://${window.location.hostname}:8080`;
+  `${window.location.protocol}//${window.location.hostname}:8080`;
 
-async function request(path, options = {}) {
+// Shared by authApi.js and playerApi.js: session cookie + the server's error text.
+export async function request(path, options = {}) {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     credentials: 'include',
@@ -21,7 +22,7 @@ async function request(path, options = {}) {
     throw new Error(
       typeof data === 'string'
         ? data || 'Request failed.'
-        : data.message || data.error || 'Request failed.'
+        : data.detail || data.message || data.error || 'Request failed.'
     );
   }
 
@@ -62,12 +63,8 @@ export function requestPasswordReset(email) {
 export function completePasswordReset(token, newPassword) {
   return request('/api/auth/password-reset/complete', {
     method: 'POST',
-    body: JSON.stringify({ token, newPassword }),
+    body: JSON.stringify({ token, password: newPassword }),
   });
-}
-
-export function adminPing() {
-  return request('/api/admin/ping');
 }
 
 export function listItems(search = '', page = 0, size = 10) {
@@ -166,10 +163,6 @@ export function adminUpdateCourtStatus(courtId, status) {
     method: 'PATCH',
     body: JSON.stringify({ status }),
   });
-}
-
-export function adminDeleteCourt(courtId) {
-  return request(`/api/admin/courts/${courtId}`, { method: 'DELETE' });
 }
 
 export function adminGetEquipment() {

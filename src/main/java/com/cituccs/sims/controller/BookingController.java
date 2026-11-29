@@ -9,6 +9,7 @@ import com.cituccs.sims.repository.BookingEquipmentRepository;
 import com.cituccs.sims.repository.PaymentRepository;
 import com.cituccs.sims.service.BookingService;
 import com.cituccs.sims.service.BookingCancellationService;
+import com.cituccs.sims.service.PlayerBookingService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -128,9 +129,10 @@ public class BookingController {
                 .findByBookingBookingIdOrderByPaymentIdDesc(booking.getBookingId());
         String paymentStatus = payments.isEmpty() ? null : payments.get(0).getPaymentStatus();
 
+        // expiresAt is saved in Philippine time, so compare it with Philippine time.
         boolean expired = "PENDING".equals(booking.getBookingStatus())
                 && booking.getExpiresAt() != null
-                && booking.getExpiresAt().isBefore(LocalDateTime.now());
+                && !booking.getExpiresAt().isAfter(LocalDateTime.now(PlayerBookingService.ZONE));
 
         return new BookingResponse(
                 booking.getBookingId(),

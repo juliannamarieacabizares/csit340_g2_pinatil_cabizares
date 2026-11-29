@@ -140,6 +140,9 @@ function describeBooking(booking, cancellation, now) {
     status,
     payment: paymentPill(booking, cancellation),
     cancel: cancelState(booking, cancellation, start, now),
+    // A live, unpaid-or-unreviewed hold: let the player go back to the payment page.
+    canOpenPayment:
+      booking.bookingStatus === 'PENDING' && !booking.expired && !cancellation,
   };
 }
 
@@ -358,7 +361,16 @@ export default function MyBookings() {
 
                   <div className="mb-cell mb-pill-cell mb-payment-cell">
                     <span className="mb-label">Payment</span>
-                    <span className={`mb-pill ${row.payment.tone}`}>{row.payment.label}</span>
+                    {row.canOpenPayment ? (
+                      <Link
+                        className={`mb-pill mb-pill-link ${row.payment.tone}`}
+                        to={`/payment/${row.booking.bookingId}`}
+                      >
+                        {row.payment.label === 'Submitted' ? 'Submitted' : `${row.payment.label} →`}
+                      </Link>
+                    ) : (
+                      <span className={`mb-pill ${row.payment.tone}`}>{row.payment.label}</span>
+                    )}
                   </div>
                 </div>
 

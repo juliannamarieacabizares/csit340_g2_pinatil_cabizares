@@ -127,3 +127,5 @@
   .mb-modal-actions { flex-direction: column-reverse; }
   .mb-modal-back, .mb-modal-submit { width: 100%; }
 }
+.mb-pill-link { text-decoration: none; cursor: pointer; }
+.mb-pill-link:hover { text-decoration: underline; }

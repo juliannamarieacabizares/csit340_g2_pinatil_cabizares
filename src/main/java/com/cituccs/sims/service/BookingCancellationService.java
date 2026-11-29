@@ -27,6 +27,10 @@ public class BookingCancellationService {
     private static final ZoneId PHILIPPINES_ZONE =
             ZoneId.of("Asia/Manila");
 
+    // Same rule the My Bookings page shows: a player can ask to cancel
+    // until this many hours before the start time.
+    private static final int CANCEL_CUTOFF_HOURS = 24;
+
     // A payment in one of these statuses means money has actually changed
     // hands (or is being checked), so a refund estimate makes sense. If
     // nothing was submitted yet, or the only payment was rejected, there is
@@ -142,6 +146,25 @@ public class BookingCancellationService {
             );
         }
 
+        // An unpaid hold that already ran out has nothing left to cancel.
+        if ("PENDING".equals(booking.getBookingStatus())
+                && booking.getExpiresAt() != null
+                && !booking.getExpiresAt().isAfter(now)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "The hold on this booking has already expired."
+            );
+        }
+
+        // Enforce the cutoff on the server too (the button is only hidden in the UI).
+        if (!now.isBefore(bookingStart.minusHours(CANCEL_CUTOFF_HOURS))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cancellations must be requested at least "
+                            + CANCEL_CUTOFF_HOURS + " hours before the start time."
+            );
+        }
+
         long hoursBeforeBooking =
                 Duration.between(now, bookingStart).toHours();
 
@@ -170,7 +193,7 @@ public class BookingCancellationService {
 
         booking.setCancellationPolicy(policy);
         booking.setRefundPercentage(policy.getRefundPercentage());
-        booking.setCancellationDeadline(bookingStart.minusHours(24));
+        booking.setCancellationDeadline(bookingStart.minusHours(CANCEL_CUTOFF_HOURS));
 
         bookingRepository.save(booking);
 

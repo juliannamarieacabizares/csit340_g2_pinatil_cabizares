@@ -1,27 +1,6 @@
 // API calls for the player pages (schedule and booking).
-// Same fetch style as authApi.js: session cookie + error message from the server.
-
-const apiBaseUrl = import.meta.env.VITE_API_URL
-  || `${window.location.protocol}//${window.location.hostname}:8080`;
-
-async function request(path, options = {}) {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...options.headers,
-    },
-  });
-
-  if (response.status === 204) return null;
-
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(body.detail || body.message || 'The request could not be completed.');
-  }
-  return body;
-}
+// Uses the same request helper as authApi.js (session cookie + error message from the server).
+import { request } from './authApi';
 
 export const getCourts = () => request('/api/player/courts');
 

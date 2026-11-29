@@ -43,8 +43,13 @@ public class AdminPaymentService {
     }
 
     public List<Payment> getPendingPayments() {
+        // Skip payments whose booking was already cancelled: they can no
+        // longer be confirmed, so they would stay in the list forever.
         return paymentRepository
-                .findByPaymentStatusOrderByCreatedAtAsc("SUBMITTED");
+                .findByPaymentStatusOrderByCreatedAtAsc("SUBMITTED")
+                .stream()
+                .filter(payment -> "PENDING".equals(payment.getBooking().getBookingStatus()))
+                .toList();
     }
 
     @Transactional

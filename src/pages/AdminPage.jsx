@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  adminPing,
   getPendingCancellations,
   approveCancellation,
   rejectCancellation,
@@ -11,7 +10,6 @@ import {
 import './AdminPage.css';
 
 export default function AdminPage() {
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [cancellations, setCancellations] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -29,17 +27,22 @@ export default function AdminPage() {
     setPayments(data);
   }, []);
 
+  // Both lists depend on each other (an approved cancellation removes a payment
+  // from the list), so every action reloads both.
+  const loadAll = useCallback(
+    () => Promise.all([loadCancellations(), loadPayments()]),
+    [loadCancellations, loadPayments]
+  );
+
   useEffect(() => {
     let active = true;
 
     Promise.all([
-      adminPing(),
       getPendingCancellations(),
       getPendingPayments(),
     ])
-      .then(([adminData, cancellationData, paymentData]) => {
+      .then(([cancellationData, paymentData]) => {
         if (active) {
-          setMessage(adminData.message);
           setCancellations(cancellationData);
           setPayments(paymentData);
         }
@@ -100,7 +103,7 @@ export default function AdminPage() {
         setSuccess('Cancellation request rejected successfully.');
       }
 
-      await loadCancellations();
+      await loadAll();
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -130,7 +133,7 @@ export default function AdminPage() {
         setSuccess('Payment rejected. The player has 30 minutes to resubmit.');
       }
 
-      await loadPayments();
+      await loadAll();
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -142,8 +145,6 @@ export default function AdminPage() {
     <div className="admin-page">
       <h1>Admin Dashboard</h1>
       <p>Manage pickleball bookings, payments and cancellation requests.</p>
-
-      {message && <p>Server says: {message}</p>}
 
       {error && (
         <p className="app-error" role="alert">

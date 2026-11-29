@@ -5,6 +5,9 @@ import PlayerLayout from './components/PlayerLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicLayout from './components/PublicLayout';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
+import SessionLoading from './components/SessionLoading';
+import { useAuth } from './hooks/useAuth';
+import { homePathFor } from './utils/homePath';
 import AdminCourtsPage from './pages/AdminCourtsPage';
 import AdminEquipmentPage from './pages/AdminEquipmentPage';
 import AdminPage from './pages/AdminPage';
@@ -21,13 +24,16 @@ import RegisterPage from './pages/RegisterPage';
 import './App.css';
 
 // The reset email links to /?resetToken=..., so forward that to the reset page.
+// Otherwise: admins go to their bookings page, players to the court schedule.
 function RootRedirect() {
   const [searchParams] = useSearchParams();
+  const { user, isLoading } = useAuth();
   const token = searchParams.get('resetToken');
   if (token) {
     return <Navigate to={`/reset-password?resetToken=${encodeURIComponent(token)}`} replace />;
   }
-  return <Navigate to="/dashboard" replace />;
+  if (isLoading) return <SessionLoading />;
+  return <Navigate to={user ? homePathFor(user) : '/login'} replace />;
 }
 
 function App() {
