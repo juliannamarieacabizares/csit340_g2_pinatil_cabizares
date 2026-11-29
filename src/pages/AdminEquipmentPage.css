@@ -1,0 +1,37 @@
+/* Page-specific bits only — the hero, card, table, status pill, icon
+   buttons and note banner all come from the shared styles in
+   AdminLayout.css, so every admin management screen looks consistent. */
+
+.adm-equipment-page { display: flex; flex-direction: column; }
+
+.adm-name-cell { display: flex; align-items: center; gap: 12px; }
+.adm-name-cell strong { font-family: var(--font-head); font-weight: 700; }
+
+.qty-cell { font-family: var(--font-head); font-weight: 700; }
+
+/* Small colored initial badge, used in place of a court photo - rental
+   items don't need photographs the way courts do. */
+.adm-gear-badge {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--oxford);
+}
+.adm-gear-badge.c0 { background: color-mix(in srgb, var(--marian) 18%, white); }
+.adm-gear-badge.c1 { background: color-mix(in srgb, var(--coral) 28%, white); }
+.adm-gear-badge.c2 { background: color-mix(in srgb, var(--pear) 35%, white); }
+
+/* Two fields side by side in the add/edit modal (quantity + rental fee) */
+.adm-field-row { display: flex; gap: 14px; }
+.adm-field-row .adm-field { flex: 1; min-width: 0; }
+
+@media (max-width: 480px) {
+  .adm-field-row { flex-direction: column; }
+}

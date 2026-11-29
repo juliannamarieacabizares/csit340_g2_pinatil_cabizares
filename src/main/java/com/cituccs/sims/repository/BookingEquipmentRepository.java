@@ -16,6 +16,10 @@ public interface BookingEquipmentRepository extends JpaRepository<BookingEquipme
 
     List<BookingEquipment> findByBookingBookingId(Long bookingId);
 
+    // Used to block deleting a piece of equipment that has booking history
+    // (same protection AdminCourtController already has for courts).
+    boolean existsByEquipment_EquipmentId(Long equipmentId);
+
     // How many pieces of one equipment are already used by active bookings
     // that overlap the given time window (CONFIRMED, or PENDING with a live hold).
     @Query("""

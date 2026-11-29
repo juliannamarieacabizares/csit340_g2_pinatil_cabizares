@@ -1,9 +1,12 @@
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import AdminLayout from './components/AdminLayout';
 import AppLayout from './components/AppLayout';
 import PlayerLayout from './components/PlayerLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicLayout from './components/PublicLayout';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
+import AdminCourtsPage from './pages/AdminCourtsPage';
+import AdminEquipmentPage from './pages/AdminEquipmentPage';
 import AdminPage from './pages/AdminPage';
 import BookingDetailsPage from './pages/BookingDetailsPage';
 import CourtSchedulePage from './pages/CourtSchedulePage';
@@ -57,10 +60,15 @@ function App() {
               replaces it with multi-hour, multi-court, gear-aware booking.
               Anyone with the old link is sent to the new flow instead. */}
           <Route path="/book-court" element={<Navigate to="/schedule" replace />} />
+        </Route>
 
-          {/* Only for admins */}
-          <Route element={<ProtectedRoute roles={['ADMIN']} />}>
-            <Route path="/admin" element={<AdminPage />} />
+        {/* Admin pages (own sidebar layout, only for admins) */}
+        <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<Navigate to="/admin/bookings" replace />} />
+            <Route path="/admin/courts" element={<AdminCourtsPage />} />
+            <Route path="/admin/equipment" element={<AdminEquipmentPage />} />
+            <Route path="/admin/bookings" element={<AdminPage />} />
           </Route>
         </Route>
 

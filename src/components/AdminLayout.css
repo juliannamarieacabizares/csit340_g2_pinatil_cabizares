@@ -1,0 +1,122 @@
+/* Admin shell (sidebar + content) and the styles shared by every admin
+   management screen: hero banner, note, card, table, status pill, icon
+   buttons and form fields. Page-specific bits live in each page's own css.
+   Colors and fonts come from index.css (--oxford, --marian, --pear, --coral). */
+
+.adm-shell { display: flex; min-height: 100vh; background: var(--canvas); color: var(--oxford); font-family: var(--font-body); }
+
+/* ---- Sidebar ---- */
+.adm-sidebar { position: sticky; top: 0; align-self: flex-start; box-sizing: border-box; width: 264px; height: 100vh; flex: none; display: flex; flex-direction: column; gap: 18px; padding: 24px 16px; background: var(--oxford); color: #fff; overflow-y: auto; }
+.adm-brand { display: flex; align-items: center; gap: 12px; padding: 0 6px; }
+.adm-brand-dot { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--pear); box-shadow: inset 0 0 0 5px var(--pear), inset 0 0 0 7px var(--oxford), 0 0 0 2px var(--pear); }
+.adm-brand strong { display: block; font-family: var(--font-head); font-weight: 700; font-size: 13px; line-height: 1.25; }
+.adm-brand span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #B7C7DA; }
+.adm-badge { align-self: flex-start; margin-left: 6px; padding: 3px 12px; border: 1px solid var(--pear); border-radius: 999px; color: var(--pear); font-family: var(--font-head); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+
+.adm-nav { flex: 1; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.adm-nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; color: #fff; text-decoration: none; font-family: var(--font-head); font-weight: 600; font-size: 13.5px; transition: background .12s, color .12s; }
+.adm-nav-link svg { width: 20px; height: 20px; flex: none; }
+.adm-nav-link:hover { background: rgba(255, 255, 255, .1); }
+.adm-nav-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.adm-nav-link.active { background: var(--pear); color: var(--oxford); }
+.adm-nav-soon { opacity: .55; cursor: default; }
+.adm-nav-soon:hover { background: transparent; }
+.adm-nav-soon small { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 10.5px; font-weight: 700; }
+
+.adm-sidebar-foot { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.adm-sidebar-error { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FEE2E2; color: #991B1B; font-size: 12.5px; }
+.adm-profile { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.adm-avatar { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--coral); color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 13px; }
+.adm-profile-info { min-width: 0; display: flex; flex-direction: column; }
+.adm-profile-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.adm-profile-info span { font-size: 11.5px; font-weight: 600; color: #B7C7DA; }
+.adm-signout { height: 40px; border: 2px solid rgba(255, 255, 255, .7); border-radius: 12px; background: transparent; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 13px; cursor: pointer; transition: background .12s, color .12s; }
+.adm-signout:hover { background: #fff; color: var(--oxford); }
+.adm-signout:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---- Main area ---- */
+.adm-main { flex: 1; min-width: 0; background: var(--canvas); }
+/* The existing Cancellations & Payments page has no banner of its own */
+.adm-main > .admin-page { box-sizing: border-box; padding: 32px 40px 48px; }
+
+/* Lime banner at the top of each management screen */
+.adm-hero { background: var(--pear); color: var(--oxford); }
+.adm-hero-inner { box-sizing: border-box; min-height: 112px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; padding: 0 40px; }
+.adm-hero h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 34px; line-height: 1.15; }
+.adm-hero p { margin: 8px 0 0 2px; font-weight: 600; font-size: 14.5px; }
+
+.adm-content { box-sizing: border-box; max-width: 1240px; display: flex; flex-direction: column; gap: 16px; padding: 24px 40px 56px; }
+
+/* ---- Buttons ---- */
+.adm-btn { box-sizing: border-box; height: 44px; padding: 0 20px; border: 2px solid var(--oxford); border-radius: 12px; background: #fff; color: var(--oxford); font-family: var(--font-head); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; transition: background .12s, transform .1s, box-shadow .1s; }
+.adm-btn:hover:not(:disabled) { background: var(--canvas); }
+.adm-btn:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
+.adm-btn:disabled { opacity: .55; cursor: not-allowed; }
+.adm-btn-primary { background: var(--oxford); color: #fff; }
+.adm-btn-primary:hover:not(:disabled) { background: var(--marian); }
+.adm-btn-save { background: var(--pear); box-shadow: 4px 4px 0 var(--oxford); }
+.adm-btn-save:hover:not(:disabled) { background: var(--pear); transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--oxford); }
+
+/* ---- Messages and note banner ---- */
+.adm-note { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--marian) 22%, white); border-radius: 12px; background: color-mix(in srgb, var(--marian) 8%, white); font-size: 13.5px; font-weight: 500; line-height: 1.45; }
+.adm-note svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--marian); }
+.adm-note p { margin: 0; }
+.adm-message { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
+.adm-message.error { background: #FEE2E2; color: #991B1B; }
+.adm-message.success { background: #DCFCE7; color: #166534; }
+
+/* ---- Card + table ---- */
+.adm-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.adm-table-wrap { overflow-x: auto; }
+.adm-table { width: 100%; min-width: 680px; border-collapse: collapse; }
+.adm-table th { padding: 14px 20px; border-bottom: 1px solid var(--border); text-align: left; font-family: var(--font-head); font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--gray-600); white-space: nowrap; }
+.adm-table td { padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+.adm-table tr:last-child td { border-bottom: 0; }
+.adm-table tbody tr:hover { background: #FAFBFC; }
+.adm-table .adm-muted { color: var(--gray-600); font-weight: 500; }
+.adm-table .adm-actions-head { text-align: right; }
+.adm-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.adm-empty { padding: 48px 24px; text-align: center; color: var(--gray-600); }
+.adm-empty h2 { margin: 0 0 6px; font-family: var(--font-head); font-size: 18px; color: var(--oxford); }
+.adm-empty p { margin: 0 0 18px; }
+.adm-loading { margin: 0; padding: 32px; text-align: center; color: var(--gray-600); }
+
+/* ---- Status pill ---- */
+.adm-pill { display: inline-flex; align-items: center; height: 26px; box-sizing: border-box; padding: 0 12px; border: 1px solid transparent; border-radius: 13px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.adm-pill.active { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+.adm-pill.inactive { background: #E2E8F0; border-color: #94A3B8; color: #475569; }
+.adm-pill.maintenance { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+
+/* ---- Icon buttons (edit / pause / play / delete) ---- */
+.adm-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--oxford); cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.adm-icon-btn svg { width: 18px; height: 18px; }
+.adm-icon-btn:hover:not(:disabled) { background: var(--canvas); border-color: var(--marian); }
+.adm-icon-btn.danger:hover:not(:disabled) { background: #FEF2F2; border-color: #F87171; color: #B3261E; }
+.adm-icon-btn:focus-visible { outline: 3px solid var(--marian); outline-offset: 2px; }
+.adm-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---- Add / edit form (inside the shared Modal) ---- */
+.adm-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.adm-field > label { font-weight: 600; font-size: 12.5px; color: var(--gray-600); }
+.adm-field input, .adm-field textarea, .adm-field select { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--gray-300); border-radius: 8px; background: #fff; color: var(--oxford); font: inherit; font-size: 14px; }
+.adm-field textarea { resize: vertical; }
+.adm-field input:focus, .adm-field textarea:focus, .adm-field select:focus { outline: 3px solid rgba(0, 62, 147, .25); border-color: var(--marian); }
+/* Two fields side by side (quantity + fee, rate + status) */
+.adm-field-row { display: flex; gap: 14px; }
+.adm-field-row .adm-field { flex: 1; min-width: 0; }
+@media (max-width: 480px) { .adm-field-row { flex-direction: column; gap: 0; } }
+.adm-form-error { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #FEE2E2; color: #991B1B; font-size: 13px; }
+.adm-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+/* ---- Smaller screens: sidebar becomes a top block ---- */
+@media (max-width: 900px) {
+  .adm-shell { flex-direction: column; }
+  .adm-sidebar { position: static; width: auto; height: auto; gap: 12px; padding: 16px; overflow: visible; }
+  .adm-nav { flex: none; flex-direction: row; flex-wrap: wrap; }
+  .adm-sidebar-foot { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .adm-signout { padding: 0 20px; }
+  .adm-main > .admin-page { padding: 20px 16px 40px; }
+  .adm-hero-inner { padding: 20px 16px; }
+  .adm-hero h1 { font-size: 28px; }
+  .adm-content { padding: 16px 16px 40px; }
+}

@@ -1,0 +1,13 @@
+/* Page-specific bits only. The hero, note, card, table, status pill, icon
+   buttons and form fields come from the shared styles in AdminLayout.css. */
+
+.adm-courts-page { display: flex; flex-direction: column; }
+
+.adm-court-cell { display: flex; align-items: center; gap: 14px; }
+.adm-court-cell strong { font-family: var(--font-head); font-weight: 700; }
+
+/* Small court picture (the same placeholder drawing the player screens use) */
+.adm-court-art { display: block; width: 88px; height: auto; aspect-ratio: 5 / 2; flex: none; border-radius: 8px; }
+
+.adm-court-desc { max-width: 320px; }
+.rate-cell { font-family: var(--font-head); font-weight: 700; white-space: nowrap; }
