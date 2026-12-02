@@ -11,11 +11,12 @@
   padding-bottom: 104px;
 }
 
-/* ---- Lime banner ---- */
+/* Lime banner */
 
 .cs-hero {
-  background: var(--pear);
-  color: var(--oxford);
+  background:
+    linear-gradient(100deg, rgba(0, 39, 82, 0.98) 0%, rgba(0, 62, 147, 0.94) 58%, rgba(0, 62, 147, 0.72) 100%);
+  color: #fff;
 }
 
 .cs-hero-inner {
@@ -41,6 +42,16 @@
 
 .cs-hero-text {
   position: relative;
+}
+
+.cs-hero-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--pear);
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
 }
 
 .cs-hero h1 {
@@ -71,7 +82,7 @@
   border: 0;
 }
 
-/* ---- View toggles ---- */
+/* View toggles */
 
 .cs-view-toggle {
   display: flex;
@@ -109,12 +120,16 @@
   outline-offset: 2px;
 }
 
-/* ---- Explore courts ---- */
+/* Explore courts */
 
 .cs-showcase {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.cs-page {
+  background: transparent;
 }
 
 .cs-showcase-head {
@@ -157,7 +172,7 @@
   font-weight: 600;
 }
 
-/* ---- Court gallery ---- */
+/* Court gallery */
 
 .cs-gallery {
   display: grid;
@@ -170,26 +185,35 @@
   max-width: 360px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
-  transition: border-color .12s, box-shadow .12s;
+  box-shadow: 0 8px 24px rgba(0, 39, 82, 0.045);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.cs-card:hover {
+  transform: translateY(-3px);
+  border-color: #BCCBDA;
+  box-shadow: 0 14px 30px rgba(0, 39, 82, 0.09);
 }
 
 .cs-card.picked {
-  border-color: var(--pear);
-  box-shadow: 0 0 0 2px var(--pear);
+  border-color: var(--marian);
+  box-shadow: 0 0 0 2px rgba(0, 62, 147, 0.12), 0 14px 30px rgba(0, 39, 82, 0.09);
 }
 
 .cs-card-art {
   display: block;
   width: 100%;
-  height: auto;
+  height: 132px;
   aspect-ratio: 5 / 2;
   border-radius: 10px;
   background: var(--canvas);
+  object-fit: cover;
+  object-position: center 78%;
 }
 
 .cs-card-row {
@@ -240,123 +264,10 @@
 
 .cs-card.picked .cs-card-cta {
   background: var(--pear);
-}
-
-/* ---- Facility map ---- */
-
-.cs-map {
-  display: flex;
-  flex-direction: column;
-}
-
-.cs-map-floor {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  padding: 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
-.cs-map-court {
-  position: relative;
-  box-sizing: border-box;
-  min-height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  border: 2px solid var(--gray-300);
-  border-radius: 12px;
-  cursor: pointer;
-  font-family: var(--font-body);
-  background: linear-gradient(
-    90deg,
-    #fff 33%,
-    rgba(0, 62, 147, .09) 33%,
-    rgba(0, 62, 147, .09) 67%,
-    #fff 67%
-  );
-  transition: border-color .12s, box-shadow .12s;
-}
-
-.cs-map-court:hover {
-  border-color: var(--marian);
-}
-
-.cs-map-court:focus-visible {
-  outline: 3px solid var(--marian);
-  outline-offset: 2px;
-}
-
-.cs-map-court.picked {
-  border-color: var(--pear);
-  box-shadow: 0 0 0 2px var(--pear);
-}
-
-.cs-map-net {
-  position: absolute;
-  left: 50%;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  margin-left: -1.5px;
-  background: var(--oxford);
-  opacity: .5;
-}
-
-.cs-map-court.picked .cs-map-net {
-  bottom: 36px;
-}
-
-.cs-map-info {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 12px;
-  background: #fff;
-  border-radius: 8px;
-}
-
-.cs-map-info strong {
-  font-family: var(--font-head);
-  font-size: 14px;
   color: var(--oxford);
 }
 
-.cs-map-info small {
-  font-size: 12px;
-  color: var(--gray-600);
-  font-weight: 600;
-}
-
-.cs-map-tag {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%);
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--pear);
-  color: var(--oxford);
-  font-family: var(--font-head);
-  font-style: normal;
-  font-weight: 700;
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-
-.cs-map-hint {
-  margin: 10px 4px 0;
-  font-size: 13px;
-  color: var(--gray-600);
-}
-
-/* ---- Court selection prompt ---- */
+/* Court selection prompt */
 
 .cs-prompt {
   margin: 0;
@@ -369,17 +280,18 @@
   font-weight: 500;
 }
 
-/* ---- Availability container ---- */
+/* Availability container */
 
 .cs-availability {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 22px 24px 24px;
+  padding: 26px 28px 28px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 39, 82, 0.05);
   scroll-margin-top: 20px;
 }
 
@@ -420,13 +332,17 @@
   text-decoration: underline;
 }
 
-/* ---- Availability controls ---- */
+/* Availability controls */
 
 .cs-controls {
   display: flex;
   align-items: center;
   gap: 14px 22px;
   flex-wrap: wrap;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #F7F9FB;
 }
 
 .cs-controls .cs-view-toggle {
@@ -439,8 +355,7 @@
   background: #E6EBF0;
 }
 
-/* ---- Date picker ---- */
-/* Relocated from the hero banner to availability */
+/* Date picker */
 
 .cs-date {
   position: relative;
@@ -501,7 +416,7 @@
   pointer-events: none;
 }
 
-/* ---- Hide past slots ---- */
+/* Hide past slots */
 
 .cs-hide-past {
   display: flex;
@@ -522,7 +437,7 @@
   cursor: pointer;
 }
 
-/* ---- Legend ---- */
+/* Legend */
 
 .cs-legend {
   display: flex;
@@ -572,7 +487,7 @@
   border-color: #9BBA00;
 }
 
-/* ---- Time-slot grid: This court ---- */
+/* Time-slot grid: This court */
 
 .cs-board {
   min-width: 0;
@@ -581,19 +496,19 @@
 .cs-slots {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .cs-slot {
   position: relative;
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 13.5px;
@@ -604,7 +519,7 @@
 .cs-slot.available {
   background: #fff;
   color: var(--oxford);
-  border-color: var(--gray-300);
+  border-color: #C6D2DE;
   cursor: pointer;
   transition: border-color .12s, box-shadow .12s;
 }
@@ -643,7 +558,7 @@
   outline-offset: 2px;
 }
 
-/* ---- Schedule grid: All courts ---- */
+/* Schedule grid: All courts */
 
 .cs-board:has(.cs-grid) {
   overflow-x: auto;
@@ -708,7 +623,7 @@
   color: var(--oxford);
 }
 
-/* ---- Schedule cells ---- */
+/* Schedule cells */
 
 .cs-cell-wrap {
   display: flex;
@@ -790,7 +705,7 @@
   border-top-color: transparent;
 }
 
-/* ---- Compact booking summary ---- */
+/* Compact booking summary */
 
 .cs-bar {
   position: fixed;
@@ -917,7 +832,7 @@
   background: var(--marian);
 }
 
-/* ---- Responsive layout ---- */
+/* Responsive layout */
 
 @media (max-width: 1000px) {
   .cs-slots {
@@ -989,14 +904,9 @@
     gap: 22px;
   }
 
-  .cs-gallery,
-  .cs-map-floor {
+  .cs-gallery {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
-  }
-
-  .cs-map-floor {
-    padding: 12px;
   }
 
   .cs-availability {
@@ -1026,4 +936,3 @@
     font-size: 13px;
   }
 }
-git branch --show-current

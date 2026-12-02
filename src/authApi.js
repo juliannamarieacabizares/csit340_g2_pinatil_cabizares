@@ -67,6 +67,20 @@ export function completePasswordReset(token, newPassword) {
   });
 }
 
+export function updateProfile(profileData) {
+  return request('/api/users/profile', {
+    method: 'PUT',
+    body: JSON.stringify(profileData),
+  });
+}
+
+export function changePassword(passwordData) {
+  return request('/api/users/password', {
+    method: 'PUT',
+    body: JSON.stringify(passwordData),
+  });
+}
+
 export function listItems(search = '', page = 0, size = 10) {
   const params = new URLSearchParams({
     search,

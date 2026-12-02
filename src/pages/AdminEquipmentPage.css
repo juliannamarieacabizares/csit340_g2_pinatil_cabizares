@@ -23,10 +23,15 @@
   font-weight: 800;
   font-size: 15px;
   color: var(--oxford);
+  box-shadow: inset 0 0 0 1px rgba(0, 39, 82, 0.06);
 }
 .adm-gear-badge.c0 { background: color-mix(in srgb, var(--marian) 18%, white); }
 .adm-gear-badge.c1 { background: color-mix(in srgb, var(--coral) 28%, white); }
 .adm-gear-badge.c2 { background: color-mix(in srgb, var(--pear) 35%, white); }
+
+.adm-name-cell > div { display: flex; flex-direction: column; gap: 3px; }
+.adm-name-cell strong { color: var(--oxford); font-size: 13.5px; }
+.adm-name-cell .adm-muted { font-size: 12px; line-height: 1.45; }
 
 /* Two fields side by side in the add/edit modal (quantity + rental fee) */
 .adm-field-row { display: flex; gap: 14px; }

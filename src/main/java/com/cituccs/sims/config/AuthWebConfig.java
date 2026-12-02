@@ -1,3 +1,4 @@
+
 package com.cituccs.sims.config;
 
 import org.springframework.context.annotation.Configuration;
@@ -6,6 +7,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class AuthWebConfig implements WebMvcConfigurer {
+
     private final AuthInterceptor authInterceptor;
 
     public AuthWebConfig(AuthInterceptor authInterceptor) {
@@ -16,6 +18,14 @@ public class AuthWebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/auth/**", "/api/users/register");
+                .excludePathPatterns(
+                        "/api/auth/**",
+                        "/api/users/register",
+                        "/api/guest/bookings/**",
+                        "/api/player/courts",
+                        "/api/player/courts/**",
+                        "/api/player/schedule-all",
+                        "/api/player/schedule-all/**"
+                );
     }
 }

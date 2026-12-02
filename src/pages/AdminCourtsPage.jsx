@@ -5,7 +5,6 @@ import {
   adminUpdateCourt,
   adminUpdateCourtStatus,
 } from '../authApi';
-import CourtArt from '../components/CourtArt';
 import Modal from '../components/Modal';
 import './AdminCourtsPage.css';
 
@@ -201,7 +200,8 @@ export default function AdminCourtsPage() {
       <section className="adm-hero">
         <div className="adm-hero-inner">
           <div>
-            <h1>COURT MANAGEMENT.</h1>
+            <span className="adm-hero-eyebrow">FACILITIES</span>
+            <h1>Court management</h1>
             <p>Add courts, set hourly rates, and choose which courts players can book.</p>
           </div>
           <button type="button" className="adm-btn adm-btn-primary" onClick={openCreate}>
@@ -246,7 +246,7 @@ export default function AdminCourtsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {courts.map((court, index) => {
+                  {courts.map((court) => {
                     const status = (court.courtStatus || 'ACTIVE').toUpperCase();
                     const isActive = status === 'ACTIVE';
                     const busy = busyId === court.courtId;
@@ -255,7 +255,12 @@ export default function AdminCourtsPage() {
                       <tr key={court.courtId}>
                         <td>
                           <div className="adm-court-cell">
-                            <CourtArt index={index} className="adm-court-art" />
+                            <img
+                              className="adm-court-art"
+                              src="/pickleball-court.jpg"
+                              alt={`${court.courtName} pickleball court`}
+                              loading="lazy"
+                            />
                             <strong>{court.courtName}</strong>
                           </div>
                         </td>

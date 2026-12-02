@@ -1,3 +1,4 @@
+
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -19,15 +20,25 @@ public class Booking {
     private String bookingReference;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = true)
     private User user;
+
+    @Column(name = "guest_name", length = 255)
+    private String guestName;
+
+    @Column(name = "guest_email", length = 255)
+    private String guestEmail;
+
+    @Column(name = "guest_phone", length = 30)
+    private String guestPhone;
+
+    @Column(name = "guest_access_token_hash", length = 64)
+    private String guestAccessTokenHash;
 
     @ManyToOne
     @JoinColumn(name = "court_id", nullable = false)
     private Court court;
 
-    // The FIRST hourly slot of the booking. For 2 or 3 hour bookings,
-    // the full range is stored in startTime / endTime / hours below.
     @ManyToOne
     @JoinColumn(name = "slot_id", nullable = false)
     private TimeSlot timeSlot;
@@ -39,7 +50,6 @@ public class Booking {
     @Column(name = "booking_date", nullable = false)
     private LocalDate bookingDate;
 
-    // NEW (nullable so older rows stay valid): the whole booked range.
     @Column(name = "start_time")
     private LocalTime startTime;
 
@@ -52,7 +62,6 @@ public class Booking {
     @Column(name = "booking_status", nullable = false, length = 20)
     private String bookingStatus = "PENDING";
 
-    // NEW: a PENDING booking holds the court until this time (30 minutes).
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
 
@@ -100,6 +109,38 @@ public class Booking {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getGuestName() {
+        return guestName;
+    }
+
+    public void setGuestName(String guestName) {
+        this.guestName = guestName;
+    }
+
+    public String getGuestEmail() {
+        return guestEmail;
+    }
+
+    public void setGuestEmail(String guestEmail) {
+        this.guestEmail = guestEmail;
+    }
+
+    public String getGuestPhone() {
+        return guestPhone;
+    }
+
+    public void setGuestPhone(String guestPhone) {
+        this.guestPhone = guestPhone;
+    }
+
+    public String getGuestAccessTokenHash() {
+        return guestAccessTokenHash;
+    }
+
+    public void setGuestAccessTokenHash(String guestAccessTokenHash) {
+        this.guestAccessTokenHash = guestAccessTokenHash;
     }
 
     public Court getCourt() {

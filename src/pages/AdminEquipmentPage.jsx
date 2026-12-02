@@ -229,7 +229,8 @@ export default function AdminEquipmentPage() {
       <section className="adm-hero">
         <div className="adm-hero-inner">
           <div>
-            <h1>RENTAL MANAGEMENT.</h1>
+            <span className="adm-hero-eyebrow">EQUIPMENT</span>
+            <h1>Rental management</h1>
             <p>Gear players can add to a booking: stock, fees and availability.</p>
           </div>
           <button type="button" className="adm-btn adm-btn-primary" onClick={openCreate}>

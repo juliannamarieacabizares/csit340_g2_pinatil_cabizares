@@ -3,17 +3,89 @@
   width: 100%;
 }
 
-.admin-page > h1 {
-  margin-bottom: 0.4rem;
-  color: #1c2321;
+.admin-page-header {
+  position: relative;
+  min-height: 132px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  padding: 26px 32px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 82% 50%, rgba(191, 232, 0, 0.13), transparent 22%),
+    linear-gradient(110deg, var(--oxford), var(--marian));
+  box-shadow: 0 14px 32px rgba(0, 39, 82, 0.14);
 }
 
-.admin-page > p {
-  color: #64716c;
+.admin-page-header > div {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-page-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--pear);
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.35px;
+}
+
+.admin-page-header h1 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.admin-page-header p {
+  margin: 8px 0 0;
+  color: #D3DFEB;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-page-header-mark {
+  position: relative;
+  width: 168px;
+  height: 84px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, transparent 49%, rgba(255, 255, 255, 0.22) 49%, rgba(255, 255, 255, 0.22) 50%, transparent 50%),
+    linear-gradient(0deg, transparent 49%, rgba(255, 255, 255, 0.22) 49%, rgba(255, 255, 255, 0.22) 50%, transparent 50%);
+  opacity: 0.8;
+}
+
+.admin-page-header-mark::before,
+.admin-page-header-mark::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 25%;
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  content: "";
+}
+
+.admin-page-header-mark::before {
+  left: 18%;
+}
+
+.admin-page-header-mark::after {
+  right: 18%;
 }
 
 .admin-cancellations {
-  margin-top: 2rem;
+  margin-top: 1.75rem;
 }
 
 .admin-section-heading {
@@ -25,16 +97,24 @@
 }
 
 .admin-section-heading h2 {
-  margin-bottom: 0.4rem;
-  color: #1c2321;
+  margin: 0 0 0.35rem;
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 .admin-section-heading p {
-  margin-top: 0;
-  color: #64716c;
+  margin: 0;
+  color: var(--gray-600);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .admin-pending-count {
+  display: inline-flex;
+  align-items: center;
   padding: 0.45rem 0.8rem;
   border-radius: 2rem;
   background: #fff3cd;
@@ -44,6 +124,11 @@
   white-space: nowrap;
 }
 
+.admin-pending-count.is-clear {
+  background: #E5F4F7;
+  color: #075985;
+}
+
 .admin-cancellation-list {
   display: grid;
   gap: 1rem;
@@ -51,9 +136,9 @@
 
 .admin-cancellation-card {
   padding: 1.5rem;
-  border: 1px solid #e1e6e4;
-  border-radius: 0.75rem;
-  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
 }
 
 .admin-cancellation-header {
@@ -62,7 +147,7 @@
   align-items: flex-start;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #e1e6e4;
+  border-bottom: 1px solid var(--border);
 }
 
 .admin-cancellation-header > div > span,
@@ -110,7 +195,7 @@
 .admin-cancellation-reason {
   padding: 1rem;
   border-radius: 0.5rem;
-  background: #f8faf9;
+  background: #EDF3F8;
 }
 
 .admin-cancellation-reason p {
@@ -138,12 +223,12 @@
 }
 
 .admin-approve-button {
-  background: #1f7a5a;
-  color: #ffffff;
+  background: var(--oxford);
+  color: #fff;
 }
 
 .admin-approve-button:hover {
-  background: #176247;
+  background: var(--marian);
 }
 
 .admin-reject-button {
@@ -162,29 +247,84 @@
 }
 
 .admin-empty {
-  padding: 3rem 1.5rem;
-  border: 1px solid #e1e6e4;
-  border-radius: 0.75rem;
-  background: #ffffff;
+  min-height: 152px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff, #F7FAFD);
+  box-shadow: 0 8px 24px rgba(0, 39, 82, 0.045);
   text-align: center;
 }
 
+.admin-empty-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border: 1px solid #D4E7F0;
+  border-radius: 50%;
+  background: #EAF4F8;
+  color: var(--marian);
+}
+
+.admin-empty-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
 .admin-empty h3 {
-  color: #1c2321;
+  margin: 0 0 5px;
+  color: var(--oxford);
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .admin-empty p {
-  color: #64716c;
+  margin: 0;
+  color: var(--gray-600);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.admin-loading {
+  margin: 0;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--gray-600);
+  text-align: center;
 }
 
 .admin-success {
   padding: 1rem;
   border-radius: 0.5rem;
-  background: #e4f1ec;
-  color: #176247;
+  background: #DCFCE7;
+  color: #166534;
 }
 
 @media (max-width: 650px) {
+  .admin-page-header {
+    min-height: 120px;
+    padding: 24px 20px;
+  }
+
+  .admin-page-header-mark {
+    width: 90px;
+    height: 64px;
+  }
+
   .admin-section-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -205,5 +345,11 @@
   .admin-approve-button,
   .admin-reject-button {
     width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-page-header-mark {
+    display: none;
   }
 }

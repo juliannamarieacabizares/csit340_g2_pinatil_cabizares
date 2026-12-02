@@ -11,6 +11,9 @@
 .pl-links a.active { background: var(--pear); border-color: var(--pear); color: var(--oxford); }
 
 .pl-user { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.pl-profile-link { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; border-radius: 999px; padding: 2px 4px; transition: opacity .12s; }
+.pl-profile-link:hover { opacity: .88; }
+.pl-profile-link:focus-visible { outline: 2px solid var(--pear); outline-offset: 2px; }
 .pl-name { font-size: 14px; font-weight: 600; white-space: nowrap; }
 .pl-logout { height: 32px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #3A5C8C; background: transparent; color: #fff; font-family: var(--font-body); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .pl-logout:hover { background: rgba(255, 255, 255, .08); }

@@ -30,3 +30,47 @@ export function submitPayment(bookingId, referenceNumber) {
     body: JSON.stringify({ referenceNumber }),
   });
 }
+
+
+// Public schedule and guest booking APIs.
+export const getPublicCourts = () => request('/api/player/courts');
+
+export const getPublicScheduleAll = (date) =>
+  request(`/api/player/schedule-all?date=${date}`);
+
+export function getGuestBookingOptions({ courtId, date, startTime, hours }) {
+  const params = new URLSearchParams({
+    courtId: String(courtId),
+    date,
+    startTime,
+    hours: String(hours),
+  });
+
+  return request(`/api/guest/bookings/options?${params.toString()}`);
+}
+
+export function createGuestBooking(payload) {
+  return request('/api/guest/bookings', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// Guest token is sent only through the Authorization header, never the URL.
+export function getGuestBooking(bookingId, guestAccessToken) {
+  return request(`/api/guest/bookings/${bookingId}`, {
+    headers: {
+      Authorization: `Bearer ${guestAccessToken}`,
+    },
+  });
+}
+
+export function submitGuestPayment(bookingId, guestAccessToken, referenceNumber) {
+  return request(`/api/guest/bookings/${bookingId}/payment`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${guestAccessToken}`,
+    },
+    body: JSON.stringify({ referenceNumber }),
+  });
+}

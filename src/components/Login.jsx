@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { login } from '../authApi';
 
@@ -14,6 +15,7 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
     e.preventDefault();
     setError('');
     setIsSubmitting(true);
+
     try {
       onLogin(await login(credentials));
     } catch (requestError) {
@@ -25,11 +27,38 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
 
   return (
     <main className="auth-panel">
-      <div className="brand"><span className="brand-mark">T</span> Test Account</div>
+      <div className="auth-panel-accent" aria-hidden="true" />
+      <div className="brand">
+        <img
+          className="auth-login-logo"
+          src="/campudinks-logo.webp"
+          alt="CampuDinks Pickleball"
+          style={{
+            width: '88px',
+            height: '88px',
+            objectFit: 'contain',
+            display: 'block',
+            margin: '0 auto',
+            borderRadius: '16px'
+          }}
+        />
+      </div>
+
       <h1 className="auth-heading">Welcome back</h1>
       <p className="auth-description">Sign in to continue to your account.</p>
-      {notice && <p className="form-message form-message-success" role="status">{notice}</p>}
-      {error && <p className="form-message form-message-error" role="alert">{error}</p>}
+
+      {notice && (
+        <p className="form-message form-message-success" role="status">
+          {notice}
+        </p>
+      )}
+
+      {error && (
+        <p className="form-message form-message-error" role="alert">
+          {error}
+        </p>
+      )}
+
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="form-field">
           <label htmlFor="login-email">Email address</label>
@@ -44,6 +73,7 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
             required
           />
         </div>
+
         <div className="form-field">
           <label htmlFor="login-password">Password</label>
           <input
@@ -57,14 +87,27 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
             required
           />
         </div>
-        <button className="auth-inline-action" type="button" onClick={onForgotPassword}>Forgot password?</button>
+
+        <button
+          className="auth-inline-action"
+          type="button"
+          onClick={onForgotPassword}
+        >
+          Forgot password?
+        </button>
+
         <button className="auth-submit" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
+
       <p className="auth-switch-row">
         Don't have an account?{' '}
-        <button className="auth-switch" type="button" onClick={onSwitchToRegister}>
+        <button
+          className="auth-switch"
+          type="button"
+          onClick={onSwitchToRegister}
+        >
           Create one
         </button>
       </p>

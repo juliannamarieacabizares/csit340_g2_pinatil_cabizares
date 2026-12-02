@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import CampuDinksLogo from './CampuDinksLogo';
 import './PlayerLayout.css';
 
 function initials(name) {
@@ -40,19 +41,24 @@ export default function PlayerLayout() {
     <div className="pl-shell">
       <header className="pl-nav">
         <div className="pl-nav-inner">
-          <div className="pl-brand">PICKLEBALL COURT RESERVATION &amp; RENTAL</div>
+          <div className="pl-brand">
+            <CampuDinksLogo subtitle="Court Reservation & Rental" size={34} />
+          </div>
 
           <nav className="pl-links" aria-label="Main">
             <NavLink to="/schedule" className={scheduleClass}>Court Schedule</NavLink>
             <NavLink to="/my-bookings" className={bookingsClass}>My Bookings</NavLink>
+            <NavLink to="/profile">Profile</NavLink>
             {/* Only shown to admins. The real protection is the server (AuthInterceptor). */}
             {user.role === 'ADMIN' && <NavLink to="/admin">Admin</NavLink>}
           </nav>
 
           <div className="pl-user">
-            <span className="pl-name">{user.name}</span>
+            <Link to="/profile" className="pl-profile-link" title="View profile">
+              <span className="pl-name">{user.name}</span>
+              <div className="pl-avatar" aria-hidden="true">{initials(user.name)}</div>
+            </Link>
             <button type="button" className="pl-logout" onClick={handleSignOut}>Log out</button>
-            <div className="pl-avatar" aria-hidden="true">{initials(user.name)}</div>
           </div>
         </div>
       </header>

@@ -6,8 +6,8 @@
 .adm-court-cell { display: flex; align-items: center; gap: 14px; }
 .adm-court-cell strong { font-family: var(--font-head); font-weight: 700; }
 
-/* Small court picture (the same placeholder drawing the player screens use) */
-.adm-court-art { display: block; width: 88px; height: auto; aspect-ratio: 5 / 2; flex: none; border-radius: 8px; }
+/* Thumbnail uses the same court photo as the player-facing gallery. */
+.adm-court-art { display: block; width: 82px; height: 46px; flex: none; border: 1px solid var(--border); border-radius: 9px; object-fit: cover; object-position: center 78%; }
 
 .adm-court-desc { max-width: 320px; }
 .rate-cell { font-family: var(--font-head); font-weight: 700; white-space: nowrap; }

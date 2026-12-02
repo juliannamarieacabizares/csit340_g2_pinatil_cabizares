@@ -5,7 +5,8 @@ export default function Register({ onSwitchToLogin }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    password: ''
+    password: '',
+    confirmPassword: '',
   });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,11 +17,20 @@ export default function Register({ onSwitchToLogin }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setError('');
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('The passwords do not match.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await registerAccount(formData);
+      await registerAccount({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      });
       onSwitchToLogin('Account created. Sign in to continue.');
     } catch (requestError) {
       setError(requestError.message);
@@ -31,9 +41,12 @@ export default function Register({ onSwitchToLogin }) {
 
   return (
     <main className="auth-panel">
-      <div className="brand"><span className="brand-mark">T</span> Test Account</div>
+      <div className="auth-panel-accent" aria-hidden="true" />
+      <span className="auth-badge">New Player</span>
       <h1 className="auth-heading">Create your account</h1>
-      <p className="auth-description">Enter your details to get started.</p>
+      <p className="auth-description">
+        Register to book courts, rent paddles &amp; balls, and track your schedule.
+      </p>
       {error && <p className="form-message form-message-error" role="alert">{error}</p>}
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="form-field">
@@ -43,7 +56,7 @@ export default function Register({ onSwitchToLogin }) {
             type="text"
             name="name"
             autoComplete="name"
-            placeholder="Your name"
+            placeholder="Your full name"
             value={formData.name}
             onChange={handleChange}
             required
@@ -71,8 +84,23 @@ export default function Register({ onSwitchToLogin }) {
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
-            placeholder="Create a password"
+            placeholder="At least 8 characters"
             value={formData.password}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="register-confirm-password">Confirm password</label>
+          <input
+            id="register-confirm-password"
+            type="password"
+            name="confirmPassword"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={72}
+            placeholder="Re-enter your password"
+            value={formData.confirmPassword}
             onChange={handleChange}
             required
           />

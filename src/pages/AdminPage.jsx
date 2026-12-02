@@ -143,8 +143,14 @@ export default function AdminPage() {
 
   return (
     <div className="admin-page">
-      <h1>Admin Dashboard</h1>
-      <p>Manage pickleball bookings, payments and cancellation requests.</p>
+      <header className="admin-page-header">
+        <div>
+          <span className="admin-page-eyebrow">ADMINISTRATION</span>
+          <h1>Admin Dashboard</h1>
+          <p>Manage pickleball bookings, payments and cancellation requests.</p>
+        </div>
+        <span className="admin-page-header-mark" aria-hidden="true" />
+      </header>
 
       {error && (
         <p className="app-error" role="alert">
@@ -165,15 +171,20 @@ export default function AdminPage() {
             <p>Confirm or reject GCash references submitted by players.</p>
           </div>
 
-          <span className="admin-pending-count">
+          <span className={`admin-pending-count${payments.length === 0 ? ' is-clear' : ''}`}>
             {payments.length} Pending
           </span>
         </div>
 
         {loading ? (
-          <p>Loading payments...</p>
+          <p className="admin-loading">Loading payments...</p>
         ) : payments.length === 0 ? (
           <div className="admin-empty">
+            <span className="admin-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="m6 12.5 4 4L18.5 8" />
+              </svg>
+            </span>
             <h3>No payments to verify</h3>
             <p>There are currently no submitted payments awaiting review.</p>
           </div>
@@ -266,15 +277,20 @@ export default function AdminPage() {
             <p>Review and process customer cancellation requests.</p>
           </div>
 
-          <span className="admin-pending-count">
+          <span className={`admin-pending-count${cancellations.length === 0 ? ' is-clear' : ''}`}>
             {cancellations.length} Pending
           </span>
         </div>
 
         {loading ? (
-          <p>Loading cancellation requests...</p>
+          <p className="admin-loading">Loading cancellation requests...</p>
         ) : cancellations.length === 0 ? (
           <div className="admin-empty">
+            <span className="admin-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="m6 12.5 4 4L18.5 8" />
+              </svg>
+            </span>
             <h3>No pending requests</h3>
             <p>There are currently no cancellation requests to review.</p>
           </div>

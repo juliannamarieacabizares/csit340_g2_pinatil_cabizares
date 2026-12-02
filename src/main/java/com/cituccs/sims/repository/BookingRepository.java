@@ -1,3 +1,4 @@
+
 package com.cituccs.sims.repository;
 
 import com.cituccs.sims.entity.Booking;
@@ -26,15 +27,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             Long userId
     );
 
-    // Locks one booking while a payment reference is being submitted,
-    // so a double click cannot create two payments.
+    Optional<Booking> findByBookingIdAndGuestAccessTokenHash(
+            Long bookingId,
+            String guestAccessTokenHash
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Booking b where b.bookingId = :id")
     Optional<Booking> findByIdForUpdate(@Param("id") Long id);
-
-    // "Active" = CONFIRMED, or PENDING and the 30-minute hold has not expired.
-    // Old rows without start/end time fall back to their single time slot.
-    // Overlap rule: existing.start < new.end AND existing.end > new.start
 
     @Query("""
             select count(b) from Booking b
@@ -51,7 +51,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                 @Param("endTime") LocalTime endTime,
                                 @Param("now") LocalDateTime now);
 
-    // One row per active booking on a date: [courtId, startTime, endTime, bookingStatus]
     @Query("""
             select b.court.courtId,
                    coalesce(b.startTime, b.timeSlot.startTime),

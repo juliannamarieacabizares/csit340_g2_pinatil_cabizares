@@ -1,0 +1,202 @@
+.fb-page {
+  min-height: 620px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 64px 24px 80px;
+  background:
+    linear-gradient(115deg, rgba(0, 31, 67, 0.94) 0%, rgba(0, 39, 82, 0.87) 48%, rgba(0, 62, 147, 0.7) 100%),
+    url('/login-court-banner.jpg') center 56% / cover no-repeat;
+}
+
+.fb-container {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  animation: fb-enter 420ms ease-out both;
+}
+
+.fb-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.fb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: var(--pear);
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.fb-eyebrow::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pear);
+  box-shadow: 0 0 0 4px rgba(191, 232, 0, 0.15);
+  content: "";
+}
+
+.fb-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+
+.fb-heading p {
+  max-width: 420px;
+  margin: 14px auto 0;
+  color: #d3dfeb;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.fb-card {
+  padding: 32px;
+  border: 1px solid rgba(191, 232, 0, 0.24);
+  border-radius: 20px;
+  background: rgba(0, 31, 67, 0.9);
+  box-shadow: 0 24px 60px rgba(0, 16, 36, 0.35);
+  backdrop-filter: blur(16px);
+}
+
+.fb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.fb-field label {
+  color: #edf4fb;
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.fb-field input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 15px;
+  border: 1px solid #c9d6e3;
+  border-radius: 10px;
+  outline: none;
+  background: #f0f5fa;
+  color: var(--oxford);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fb-field input:focus {
+  border-color: var(--pear);
+  box-shadow: 0 0 0 3px rgba(191, 232, 0, 0.18);
+}
+
+.fb-field input::placeholder {
+  color: #a0aab7;
+}
+
+.fb-hint {
+  color: #b7c8da;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fb-error {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff1f2;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fb-submit {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--pear);
+  border-radius: 10px;
+  background: var(--pear);
+  color: var(--oxford);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.fb-submit:hover:not(:disabled) {
+  background: #d3f62f;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(191, 232, 0, 0.2);
+}
+
+.fb-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.fb-security {
+  margin: 16px 0 0;
+  color: #b7c8da;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.fb-back {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.fb-back a {
+  color: #e4edf6;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fb-back a:hover {
+  color: var(--pear);
+  text-decoration: underline;
+}
+
+@keyframes fb-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-container {
+    animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .fb-page {
+    min-height: 580px;
+    padding: 44px 18px 60px;
+  }
+
+  .fb-card {
+    padding: 24px 20px;
+  }
+}

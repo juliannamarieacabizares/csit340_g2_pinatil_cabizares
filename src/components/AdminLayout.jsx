@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import CampuDinksLogo from './CampuDinksLogo';
 import './AdminLayout.css';
 
 function initials(name) {
@@ -83,26 +84,34 @@ export default function AdminLayout() {
     <div className="adm-shell">
       <aside className="adm-sidebar">
         <div className="adm-brand">
-          <span className="adm-brand-dot" aria-hidden="true" />
-          <div>
-            <strong>PICKLEBALL COURT</strong>
-            <span>RESERVATION &amp; RENTAL</span>
-          </div>
+          <CampuDinksLogo subtitle="Court Reservation" size={34} tone="light" />
         </div>
         <span className="adm-badge">Admin</span>
 
         <nav className="adm-nav" aria-label="Admin sections">
           {NAV_ITEMS.map(({ to, label, Icon, comingSoon }) =>
             comingSoon ? (
-              <span key={to} className="adm-nav-link adm-nav-soon" aria-disabled="true">
+              <span
+                key={to}
+                className="adm-nav-link adm-nav-soon"
+                aria-disabled="true"
+                aria-label={`${label}, coming soon`}
+                title={`${label}, coming soon`}
+              >
                 <Icon />
-                {label}
+                <span className="adm-nav-label">{label}</span>
                 <small>Soon</small>
               </span>
             ) : (
-              <NavLink key={to} to={to} className="adm-nav-link">
+              <NavLink
+                key={to}
+                to={to}
+                className="adm-nav-link"
+                aria-label={label}
+                title={label}
+              >
                 <Icon />
-                {label}
+                <span className="adm-nav-label">{label}</span>
               </NavLink>
             ),
           )}
@@ -110,15 +119,24 @@ export default function AdminLayout() {
 
         <div className="adm-sidebar-foot">
           {error && <p className="adm-sidebar-error" role="alert">{error}</p>}
-          <div className="adm-profile">
+          <NavLink to="/admin/profile" className="adm-profile adm-profile-link" title="My Profile">
             <div className="adm-avatar" aria-hidden="true">{initials(user.name)}</div>
             <div className="adm-profile-info">
               <strong>{user.name}</strong>
               <span>{user.role}</span>
             </div>
-          </div>
-          <button type="button" className="adm-signout" onClick={handleSignOut}>
-            Log out
+          </NavLink>
+          <button
+            type="button"
+            className="adm-signout"
+            aria-label="Log out"
+            onClick={handleSignOut}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M10 17l5-5-5-5M15 12H3" />
+              <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+            </svg>
+            <span>Log out</span>
           </button>
         </div>
       </aside>

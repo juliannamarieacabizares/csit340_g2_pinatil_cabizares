@@ -1,7 +1,7 @@
 .app-shell {
   min-height: 100vh;
-  background: #f4f6f5;
-  color: #1c2321;
+  background: var(--canvas);
+  color: var(--oxford);
   text-align: left;
 }
 
@@ -11,8 +11,8 @@
   gap: 1.5rem;
   flex-wrap: wrap;
   padding: 0.75rem 1.5rem;
-  background: #ffffff;
-  border-bottom: 1px solid #e1e6e4;
+  background: var(--oxford);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .app-navbar-brand {
@@ -28,8 +28,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 0.5rem;
-  background: #1f7a5a;
-  color: #ffffff;
+  background: var(--pear);
+  color: var(--oxford);
 }
 
 .app-navbar-links {
@@ -39,15 +39,15 @@
 }
 
 .app-navbar-links a {
-  color: #4a5753;
+  color: #D4E0EC;
   text-decoration: none;
   padding: 0.35rem 0.6rem;
   border-radius: 0.4rem;
 }
 
 .app-navbar-links a.active {
-  background: #e4f1ec;
-  color: #1f7a5a;
+  background: var(--pear);
+  color: var(--oxford);
   font-weight: 600;
 }
 
@@ -61,22 +61,22 @@
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  background: #e4f1ec;
-  color: #1f7a5a;
+  background: rgba(191, 232, 0, 0.16);
+  color: var(--pear);
 }
 
 .app-signout {
-  border: 1px solid #1f7a5a;
+  border: 1px solid rgba(255, 255, 255, 0.65);
   background: transparent;
-  color: #1f7a5a;
+  color: #fff;
   padding: 0.4rem 0.9rem;
   border-radius: 0.5rem;
   cursor: pointer;
 }
 
 .app-signout:hover {
-  background: #1f7a5a;
-  color: #ffffff;
+  background: #fff;
+  color: var(--oxford);
 }
 
 .app-content {
@@ -98,10 +98,11 @@
 }
 
 .app-card {
-  background: #ffffff;
-  border: 1px solid #e1e6e4;
-  border-radius: 0.75rem;
-  padding: 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 39, 82, 0.04);
 }
 
 .app-card h2 {

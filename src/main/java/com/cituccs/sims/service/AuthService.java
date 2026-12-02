@@ -124,7 +124,7 @@
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom(mailFrom);
             message.setTo(user.getEmail());
-            message.setSubject("Reset your Test Account password");
+            message.setSubject("Reset your Pickleball Court account password");
             message.setText("Use this link within 30 minutes to set a new password:\n\n" + resetUrl
                     + "\n\nIf you did not request this, you can ignore this email.");
 

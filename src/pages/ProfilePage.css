@@ -1,0 +1,315 @@
+/* Profile screen — uses shared tokens from index.css */
+
+.pf-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Pear hero banner ---- */
+.pf-hero {
+  background: var(--pear);
+  color: var(--oxford);
+}
+
+.pf-hero-inner {
+  position: relative;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.pf-hero-court {
+  position: absolute;
+  right: 60px;
+  top: 8px;
+  width: 400px;
+  height: 96px;
+  pointer-events: none;
+}
+
+.pf-hero-text {
+  position: relative;
+}
+
+.pf-hero h1 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.15;
+}
+
+.pf-hero p {
+  margin: 8px 0 0 2px;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+/* ---- Body ---- */
+.pf-body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 40px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font-body);
+  color: var(--oxford);
+}
+
+/* ---- Summary header card ---- */
+.pf-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.pf-avatar {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--oxford);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.pf-summary-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.pf-summary-info h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--oxford);
+}
+
+.pf-summary-info p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-600);
+}
+
+.pf-role-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pf-role-pill.player {
+  background: #E0F2FE;
+  border: 1px solid #38BDF8;
+  color: #075985;
+}
+
+.pf-role-pill.admin {
+  background: var(--pear);
+  border: 1px solid var(--oxford);
+  color: var(--oxford);
+}
+
+/* ---- Two-column forms grid ---- */
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.pf-card {
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.pf-card-head {
+  margin-bottom: 20px;
+}
+
+.pf-card-head h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--oxford);
+}
+
+.pf-card-head p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gray-600);
+}
+
+.pf-message {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pf-message.success {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.pf-message.error {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.pf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pf-field label {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--oxford);
+}
+
+.pf-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--gray-300);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--oxford);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pf-field input:focus {
+  outline: 3px solid rgba(0, 62, 147, 0.2);
+  border-color: var(--marian);
+}
+
+.pf-field input:disabled {
+  background: var(--canvas);
+  color: var(--gray-600);
+  cursor: not-allowed;
+}
+
+.pf-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.pf-btn {
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 24px;
+  border: 2px solid var(--oxford);
+  border-radius: 12px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background-color 0.12s;
+}
+
+.pf-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.pf-btn:focus-visible {
+  outline: 3px solid var(--marian);
+  outline-offset: 2px;
+}
+
+.pf-btn-save {
+  background: var(--pear);
+  color: var(--oxford);
+  box-shadow: 4px 4px 0 var(--oxford);
+}
+
+.pf-btn-save:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--oxford);
+}
+
+.pf-btn-primary {
+  background: var(--oxford);
+  color: #fff;
+}
+
+.pf-btn-primary:hover:not(:disabled) {
+  background: var(--marian);
+}
+
+@media (max-width: 960px) {
+  .pf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .pf-hero-inner {
+    padding: 16px;
+  }
+
+  .pf-hero h1 {
+    font-size: 28px;
+  }
+
+  .pf-hero-court {
+    display: none;
+  }
+
+  .pf-body {
+    padding: 20px 16px 40px;
+  }
+
+  .pf-summary {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pf-card {
+    padding: 20px;
+  }
+}
