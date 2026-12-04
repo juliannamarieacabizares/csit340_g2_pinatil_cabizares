@@ -39,7 +39,7 @@ export default function CampuDinksLogo({ subtitle = '', size = 38, tone = 'defau
               fontWeight: 600,
               fontSize: '10.5px',
               letterSpacing: '0.03em',
-              color: '#B7C7DA',
+              color: tone === 'light' ? '#B7C7DA' : '#526174',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
             }}

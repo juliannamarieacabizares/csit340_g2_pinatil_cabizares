@@ -83,6 +83,7 @@
 }
 
 .fb-field input {
+  box-sizing: border-box;
   width: 100%;
   min-height: 50px;
   padding: 0 15px;

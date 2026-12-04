@@ -96,7 +96,8 @@ public class BookingCancellationService {
                 ));
 
         Booking booking = bookingRepository
-                .findByBookingIdAndUser_Id(bookingId, userId)
+                .findByIdForUpdate(bookingId)
+                .filter(b -> b.getUser() != null && userId.equals(b.getUser().getId()))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Booking not found."
@@ -214,7 +215,7 @@ public class BookingCancellationService {
             Long adminId) {
 
         BookingCancellation cancellation =
-                getCancellationById(cancellationId);
+                lockBookingAndGetCancellation(cancellationId);
 
         if (!"PENDING".equals(cancellation.getCancellationStatus())) {
             throw new ResponseStatusException(
@@ -240,6 +241,17 @@ public class BookingCancellationService {
             );
         }
 
+        var payments = paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(booking.getBookingId());
+        if (payments.stream().anyMatch(p -> "SUBMITTED".equals(p.getPaymentStatus()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Verify or reject the submitted payment before approving cancellation.");
+        }
+        BigDecimal verifiedAmount = payments.stream()
+                .filter(p -> "PAID".equals(p.getPaymentStatus()))
+                .map(Payment::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal refund = verifiedAmount.multiply(booking.getRefundPercentage())
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        cancellation.setRefundAmount(refund);
         booking.setBookingStatus("CANCELLED");
 
         bookingRepository.save(booking);
@@ -259,7 +271,7 @@ public class BookingCancellationService {
             Long adminId) {
 
         BookingCancellation cancellation =
-                getCancellationById(cancellationId);
+                lockBookingAndGetCancellation(cancellationId);
 
         if (!"PENDING".equals(cancellation.getCancellationStatus())) {
             throw new ResponseStatusException(
@@ -289,5 +301,12 @@ public class BookingCancellationService {
         );
 
         return bookingCancellationRepository.save(cancellation);
+    }
+    private BookingCancellation lockBookingAndGetCancellation(Long cancellationId) {
+        Long bookingId = bookingCancellationRepository.findBookingId(cancellationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cancellation request not found."));
+        bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+        return getCancellationById(cancellationId);
     }
 }

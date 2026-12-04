@@ -1,15 +1,11 @@
 
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import AdminLayout from './components/AdminLayout';
 import AppLayout from './components/AppLayout';
-import PlayerLayout from './components/PlayerLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicLayout from './components/PublicLayout';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
-import SessionLoading from './components/SessionLoading';
 import SiteLayout from './components/SiteLayout';
-import { useAuth } from './hooks/useAuth';
-import { homePathFor } from './utils/homePath';
 import AdminCourtsPage from './pages/AdminCourtsPage';
 import AdminEquipmentPage from './pages/AdminEquipmentPage';
 import AdminPage from './pages/AdminPage';
@@ -19,6 +15,7 @@ import DashboardPage from './pages/DashboardPage';
 import FindBookingPage from './pages/FindBookingPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
 import ItemsPage from './pages/ItemsPage';
 import LoginPage from './pages/LoginPage';
 import MyBookings from './pages/MyBookings';
@@ -30,7 +27,7 @@ import './App.css';
 
 function RootRedirect() {
   const [searchParams] = useSearchParams();
-  const { user, isLoading } = useAuth();
+  const { hash } = useLocation();
   const token = searchParams.get('resetToken');
 
   if (token) {
@@ -42,14 +39,7 @@ function RootRedirect() {
     );
   }
 
-  if (isLoading) {
-    return <SessionLoading />;
-  }
-
-  if (user) {
-    return <Navigate to={homePathFor(user)} replace />;
-  }
-
+  if (hash === "#about") return <Navigate to="/about" replace />;
   return <HomePage />;
 }
 
@@ -58,10 +48,16 @@ function App() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route path="/" element={<RootRedirect />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/book-court" element={<Navigate to="/schedule" replace />} />
         <Route path="/schedule" element={<CourtSchedulePage />} />
         <Route path="/booking" element={<BookingDetailsPage />} />
         <Route path="/payment/:bookingId" element={<PaymentPage />} />
         <Route path="/find-booking" element={<FindBookingPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
       </Route>
 
       <Route element={<PublicOnlyRoute />}>
@@ -81,10 +77,7 @@ function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/items" element={<ItemsPage />} />
 
-          <Route
-            path="/book-court"
-            element={<Navigate to="/schedule" replace />}
-          />
+
         </Route>
 
         <Route element={<ProtectedRoute roles={['ADMIN']} />}>
@@ -100,10 +93,6 @@ function App() {
           </Route>
         </Route>
 
-        <Route element={<PlayerLayout />}>
-          <Route path="/my-bookings" element={<MyBookings />} />
-          <Route path="/profile" element={<ProfilePage />} />
-        </Route>
       </Route>
 
       <Route element={<PublicLayout />}>

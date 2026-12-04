@@ -2,7 +2,7 @@
    Colors and fonts come from index.css (--oxford, --marian, --pear, --coral ...). */
 
 /* ---- Hero banner with the Upcoming / History switch ---- */
-.mb-hero { background: var(--pear); color: var(--oxford); }
+.mb-hero { background: linear-gradient(100deg, var(--oxford), var(--marian)); color: #fff; }
 .mb-hero-inner { position: relative; max-width: 1360px; margin: 0 auto; padding: 0 40px; min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .mb-hero-court { position: absolute; right: 60px; top: 8px; width: 400px; height: 96px; pointer-events: none; }
 .mb-hero-text { position: relative; }
@@ -129,3 +129,6 @@
 }
 .mb-pill-link { text-decoration: none; cursor: pointer; }
 .mb-pill-link:hover { text-decoration: underline; }
+
+.mb-guest-link { margin:0 0 18px; font-size:14px; color:var(--oxford); }
+.mb-guest-link a { color:var(--marian); font-weight:700; }

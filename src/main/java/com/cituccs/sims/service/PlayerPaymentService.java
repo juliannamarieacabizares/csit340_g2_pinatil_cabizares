@@ -33,6 +33,9 @@ public class PlayerPaymentService {
 
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
 
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
     private final BookingRepository bookingRepository;
     private final BookingEquipmentRepository bookingEquipmentRepository;
     private final PaymentRepository paymentRepository;
@@ -126,6 +129,9 @@ public class PlayerPaymentService {
 
         String reference = cleanReference(referenceText);
 
+        // Serialize identical references across bookings and application instances.
+        entityManager.createNativeQuery("select 1 from pg_advisory_xact_lock(hashtextextended(cast(:reference as text), 340))")
+                .setParameter("reference", reference).getSingleResult();
         if (paymentRepository.existsByTransactionReferenceAndPaymentStatusNot(reference, "REJECTED")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This GCash reference was already used. Please check the number.");

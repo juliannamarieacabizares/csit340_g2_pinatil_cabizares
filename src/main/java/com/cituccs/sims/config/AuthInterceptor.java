@@ -33,14 +33,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String path = request.getServletPath();
-
-        System.out.println(
-        "AUTH DEBUG | Method: " + request.getMethod()
-        + " | URI: " + request.getRequestURI()
-        + " | Servlet Path: " + path
-        + " | Context Path: " + request.getContextPath()
-        );
+        String path = request.getRequestURI().substring(request.getContextPath().length());
 
         if ("GET".equalsIgnoreCase(request.getMethod())
                 && ("/api/player/courts".equals(path)

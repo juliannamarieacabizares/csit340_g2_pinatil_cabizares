@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
@@ -14,6 +17,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     // Stops the same GCash reference from being used for two bookings
     // (a rejected payment does not count).
+    @Query("select x.booking.bookingId from Payment x where x.paymentId = :id")
+    Optional<Long> findBookingId(@Param("id") Long id);
+
     boolean existsByTransactionReferenceAndPaymentStatusNot(String transactionReference, String paymentStatus);
 
     // Payments the admin still needs to check, oldest first.

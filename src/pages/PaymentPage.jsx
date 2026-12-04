@@ -70,6 +70,8 @@ export default function PaymentPage() {
   const { user, isLoading: authLoading } = useAuth();
 
   const isAuthenticated = Boolean(user);
+  const hasGuestToken = Boolean(sessionStorage.getItem(`campudinks_guest_token_${bookingId}`));
+  const useAccountPayment = isAuthenticated && !hasGuestToken;
 
   const [details, setDetails] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -91,7 +93,7 @@ export default function PaymentPage() {
   const load = useCallback(() => {
     if (authLoading) return Promise.resolve();
 
-    if (isAuthenticated) {
+    if (useAccountPayment) {
       return getBooking(bookingId)
         .then((data) => {
           setLoadError('');
@@ -123,7 +125,7 @@ export default function PaymentPage() {
       .catch((error) => {
         setLoadError(error.message);
       });
-  }, [bookingId, authLoading, isAuthenticated, applyDetails]);
+  }, [bookingId, authLoading, useAccountPayment, applyDetails]);
 
   useEffect(() => {
     load();
@@ -207,7 +209,7 @@ export default function PaymentPage() {
     try {
       let updated;
 
-      if (isAuthenticated) {
+      if (useAccountPayment) {
         updated = await submitPayment(bookingId, reference);
       } else {
         const token = sessionStorage.getItem(
@@ -378,7 +380,7 @@ export default function PaymentPage() {
             Full amount only. Partial and split payments are not supported.
           </p>
 
-          {!isAuthenticated && guestAccessToken && (
+          {!useAccountPayment && guestAccessToken && (
             <div className="pp-guest-access">
               <div className="pp-guest-heading">
                 <h3>Save your booking access</h3>

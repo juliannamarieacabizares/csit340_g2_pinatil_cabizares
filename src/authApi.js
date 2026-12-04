@@ -19,11 +19,13 @@ export async function request(path, options = {}) {
     : await response.text();
 
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       typeof data === 'string'
         ? data || 'Request failed.'
         : data.detail || data.message || data.error || 'Request failed.'
     );
+    error.status = response.status;
+    throw error;
   }
 
   return data;

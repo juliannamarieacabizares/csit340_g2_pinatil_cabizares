@@ -2,15 +2,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  getScheduleAll,
-  getCourts,
   getPublicCourts,
   getPublicScheduleAll,
 } from '../playerApi';
-import { useAuth } from '../hooks/useAuth';
 import './CourtSchedulePage.css';
 
 const MAX_HOURS = 3;
+
+function availabilityError(error) {
+  if (error.status === 401 || error.status === 403) return "Court availability is temporarily unavailable. Please try again later.";
+  return "Unable to load court availability. Please try again later.";
+}
 
 function toDateString(d) {
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -86,8 +88,6 @@ const STATUS_TEXT = {
 
 export default function CourtSchedulePage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user);
 
   const dateInputRef = useRef(null);
   const availabilityRef = useRef(null);
@@ -116,14 +116,14 @@ export default function CourtSchedulePage() {
     setCourtsLoading(true);
     setCourtsError('');
 
-    const loadCourts = isAuthenticated ? getCourts : getPublicCourts;
+    const loadCourts = getPublicCourts;
 
     loadCourts()
       .then((result) => {
         if (active) setCourtsList(result);
       })
       .catch((e) => {
-        if (active) setCourtsError(e.message);
+        if (active) setCourtsError(availabilityError(e));
       })
       .finally(() => {
         if (active) setCourtsLoading(false);
@@ -132,7 +132,7 @@ export default function CourtSchedulePage() {
     return () => {
       active = false;
     };
-  }, [isAuthenticated]);
+  }, []);
 
   // Load the schedule for the selected date.
   useEffect(() => {
@@ -141,16 +141,14 @@ export default function CourtSchedulePage() {
     setLoading(true);
     setError('');
 
-    const loadSchedule = isAuthenticated
-      ? () => getScheduleAll(date)
-      : () => getPublicScheduleAll(date);
+    const loadSchedule = () => getPublicScheduleAll(date);
 
     loadSchedule()
       .then((result) => {
         if (active) setData(result);
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active) setError(availabilityError(e));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -159,7 +157,7 @@ export default function CourtSchedulePage() {
     return () => {
       active = false;
     };
-  }, [date, isAuthenticated]);
+  }, [date]);
 
   // Scroll to availability when a court is selected.
   useEffect(() => {

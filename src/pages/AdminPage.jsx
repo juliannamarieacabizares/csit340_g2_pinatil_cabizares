@@ -208,8 +208,18 @@ export default function AdminPage() {
 
                 <div className="admin-cancellation-details">
                   <div>
-                    <span>Player</span>
-                    <strong>{payment.playerName}</strong>
+                    <span>Customer</span>
+                    <strong>
+                      {payment.playerName}
+                      {payment.isGuest && (
+                        <span className="admin-guest-badge">Guest</span>
+                      )}
+                    </strong>
+                    {payment.isGuest && (payment.guestEmail || payment.guestPhone) && (
+                      <small className="admin-guest-contact">
+                        {[payment.guestEmail, payment.guestPhone].filter(Boolean).join(' | ')}
+                      </small>
+                    )}
                   </div>
 
                   <div>

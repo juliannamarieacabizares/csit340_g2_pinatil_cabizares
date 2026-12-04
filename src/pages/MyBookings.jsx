@@ -300,6 +300,7 @@ export default function MyBookings() {
       </section>
 
       <div className="mb-body">
+        <p className="mb-guest-link">Booked without an account? <Link to="/find-booking">Find your guest booking</Link>.</p>
         {error && <div className="mb-message error" role="alert">{error}</div>}
         {success && <div className="mb-message success" role="status">{success}</div>}
 
