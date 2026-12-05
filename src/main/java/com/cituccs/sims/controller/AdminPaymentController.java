@@ -40,6 +40,15 @@ public class AdminPaymentController {
                 .toList();
     }
 
+    @GetMapping("/refunds/history")
+    public RefundHistoryResponse getRefundHistory(@RequestParam(defaultValue = "0") int page) {
+        var result = adminPaymentService.getRefundHistory(page);
+        return new RefundHistoryResponse(result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(), result.getTotalPages(), result.getTotalElements());
+    }
+
+    public record RefundHistoryResponse(List<PaymentResponse> content, int page, int totalPages, long totalElements) {}
+
     @PutMapping("/{paymentId}/refund")
     public PaymentResponse completeRefund(
             @PathVariable Long paymentId,
@@ -106,6 +115,7 @@ public class AdminPaymentController {
                 payment.getPaymentStatus(),
                 adminPaymentService.getRefundAmountForBooking(booking.getBookingId()),
                 payment.getRefundedAt(),
+                payment.getRefundedBy() == null ? null : payment.getRefundedBy().getName(),
                 payment.getCreatedAt()
         );
     }
@@ -127,6 +137,7 @@ public class AdminPaymentController {
             String paymentStatus,
             BigDecimal refundAmount,
             LocalDateTime refundedAt,
+            String refundedBy,
             LocalDateTime submittedAt
     ) {
     }

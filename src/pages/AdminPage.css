@@ -386,3 +386,7 @@
 }
 .admin-inline-feedback button { margin: 6px 0 0; }
 .admin-cancellation-card:focus { outline: 2px solid #003E93; outline-offset: 3px; }
+
+.admin-refunded-status { padding: .4rem .75rem; border-radius: 2rem; background: #DCFCE7; color: #166534; font-size: .75rem; font-weight: 700; }
+.admin-history-pagination { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+.admin-history-pagination button { width: auto; }

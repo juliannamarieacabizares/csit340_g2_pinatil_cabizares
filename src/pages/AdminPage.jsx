@@ -5,6 +5,7 @@ import {
   rejectCancellation,
   getPendingPayments,
   getPendingRefunds,
+  getRefundHistory,
   completeRefund,
   confirmPayment,
   rejectPayment,
@@ -14,6 +15,26 @@ import './AdminPage.css';
 export default function AdminPage() {
   const [cancellations, setCancellations] = useState([]);
   const [refunds, setRefunds] = useState([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyPage, setHistoryPage] = useState(0);
+  const [history, setHistory] = useState({ content: [], totalPages: 0 });
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [historyRevision, setHistoryRevision] = useState(0);
+  useEffect(() => {
+    if (!historyOpen) return;
+    let current = true;
+    setHistoryLoading(true);
+    setHistoryError('');
+    getRefundHistory(historyPage).then(data => {
+      if (current) setHistory(data);
+    }).catch(error => {
+      if (current) setHistoryError(error.message);
+    }).finally(() => {
+      if (current) setHistoryLoading(false);
+    });
+    return () => { current = false; };
+  }, [historyOpen, historyPage, historyRevision]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState({ refunds: true, payments: true, cancellations: true });
   const [loadErrors, setLoadErrors] = useState({});
@@ -65,6 +86,7 @@ export default function AdminPage() {
       await operation();
       if (active.current) {
         setSuccess(old => ({ ...old, [section]: message }));
+        if (section === 'refunds') { setHistoryPage(0); setHistoryRevision(v => v + 1); }
         await loadAll();
       }
     } catch (error) {
@@ -236,6 +258,31 @@ export default function AdminPage() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="admin-cancellations admin-refund-history">
+        <div className="admin-section-heading">
+          <div><h2>Refund History</h2><p>Review previously completed refunds.</p></div>
+          <button type="button" className="admin-approve-button" aria-expanded={historyOpen} aria-controls="refund-history-content" onClick={() => setHistoryOpen(v => !v)}>{historyOpen ? 'Hide history' : 'View history'}</button>
+        </div>
+        {historyOpen && <div id="refund-history-content">
+          {historyLoading ? <p className="admin-loading">Loading refund history...</p> : historyError ? <div className="admin-inline-feedback" role="alert">{historyError} <button type="button" className="admin-reject-button" onClick={() => setHistoryRevision(v => v + 1)}>Retry</button></div> : history.content.length === 0 ? <div className="admin-empty"><h3>No completed refunds</h3></div> : <>
+            <div className="admin-cancellation-list">
+              {history.content.map(refund => <article className="admin-cancellation-card" key={refund.paymentId}>
+                <div className="admin-cancellation-header"><div><span>BOOKING REFERENCE</span><h3>{refund.bookingReference}</h3></div><span className="admin-refunded-status">REFUNDED</span></div>
+                <div className="admin-cancellation-details">
+                  <div><span>Customer</span><strong>{refund.playerName}{refund.isGuest && <span className="admin-guest-badge">Guest</span>}</strong></div>
+                  <div><span>Refund amount</span><strong>{formatCurrency(refund.refundAmount)}</strong></div>
+                  <div><span>Refunded at</span><strong>{refund.refundedAt ? formatDate(refund.refundedAt) : 'Not recorded'}</strong></div>
+                  <div><span>Processed by</span><strong>{refund.refundedBy || 'Not recorded'}</strong></div>
+                  <div><span>Court &amp; schedule</span><strong>{refund.courtName} &middot; {formatBookingDate(refund.bookingDate)} ({refund.startTime}&ndash;{refund.endTime})</strong></div>
+                </div>
+                <div className="admin-cancellation-reason"><span>Original GCash reference</span><p>{refund.transactionReference || 'Not recorded'}</p></div>
+              </article>)}
+            </div>
+            <div className="admin-history-pagination"><button type="button" className="admin-approve-button" disabled={historyPage === 0} onClick={() => setHistoryPage(p => p - 1)}>Previous</button><span>Page {historyPage + 1} of {history.totalPages}</span><button type="button" className="admin-approve-button" disabled={historyPage + 1 >= history.totalPages} onClick={() => setHistoryPage(p => p + 1)}>Next</button></div>
+          </>}
+        </div>}
       </section>
 
       <section className="admin-cancellations">

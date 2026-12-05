@@ -12,6 +12,9 @@ import org.springframework.data.repository.query.Param;
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
+    @Query("select p from Payment p where p.paymentStatus = 'REFUNDED' order by case when p.refundedAt is null then 1 else 0 end, p.refundedAt desc, p.paymentId desc")
+    org.springframework.data.domain.Page<Payment> findRefundHistory(org.springframework.data.domain.Pageable pageable);
+
     // Newest payment first
     List<Payment> findByBookingBookingIdOrderByPaymentIdDesc(Long bookingId);
 

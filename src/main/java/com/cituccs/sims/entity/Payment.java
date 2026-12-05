@@ -43,6 +43,13 @@ public class Payment {
     @Column(name = "refunded_at")
     private LocalDateTime refundedAt;
 
+    @ManyToOne
+    @JoinColumn(name = "refunded_by")
+    private User refundedBy;
+
+    public User getRefundedBy() { return refundedBy; }
+    public void setRefundedBy(User value) { refundedBy = value; }
+
     public LocalDateTime getRefundedAt() { return refundedAt; }
     public void setRefundedAt(LocalDateTime value) { refundedAt = value; }
 

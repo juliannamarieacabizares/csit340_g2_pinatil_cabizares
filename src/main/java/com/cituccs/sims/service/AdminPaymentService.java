@@ -99,6 +99,13 @@ public class AdminPaymentService {
         return payment;
     }
 
+    public org.springframework.data.domain.Page<Payment> getRefundHistory(int page) {
+        if (page < 0 || page > 100000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page.");
+        }
+        return paymentRepository.findRefundHistory(org.springframework.data.domain.PageRequest.of(page, 10));
+    }
+
     public List<Payment> getPendingRefunds() {
         return paymentRepository.findByPaymentStatusOrderByCreatedAtAsc("REFUND_NEEDED");
     }
@@ -116,7 +123,7 @@ public class AdminPaymentService {
 
     @Transactional
     public Payment completeRefund(Long paymentId, Long adminId) {
-        getAdmin(adminId);
+        User admin = getAdmin(adminId);
 
         Long bookingId = paymentRepository.findBookingId(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -138,6 +145,7 @@ public class AdminPaymentService {
 
         payment.setPaymentStatus("REFUNDED");
         payment.setRefundedAt(LocalDateTime.now(ZONE));
+        payment.setRefundedBy(admin);
         return paymentRepository.save(payment);
     }
 
