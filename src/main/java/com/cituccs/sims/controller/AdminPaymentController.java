@@ -32,6 +32,24 @@ public class AdminPaymentController {
                 .toList();
     }
 
+    @GetMapping("/refunds")
+    public List<PaymentResponse> getRefunds() {
+        return adminPaymentService.getPendingRefunds()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @PutMapping("/{paymentId}/refund")
+    public PaymentResponse completeRefund(
+            @PathVariable Long paymentId,
+            HttpServletRequest request) {
+
+        Long adminId = getAuthenticatedUserId(request);
+        Payment payment = adminPaymentService.completeRefund(paymentId, adminId);
+        return toResponse(payment);
+    }
+
     @PutMapping("/{paymentId}/confirm")
     public PaymentResponse confirmPayment(
             @PathVariable Long paymentId,
@@ -86,6 +104,8 @@ public class AdminPaymentController {
                 booking.getTotalAmount(),
                 payment.getTransactionReference(),
                 payment.getPaymentStatus(),
+                adminPaymentService.getRefundAmountForBooking(booking.getBookingId()),
+                payment.getRefundedAt(),
                 payment.getCreatedAt()
         );
     }
@@ -105,6 +125,8 @@ public class AdminPaymentController {
             BigDecimal totalAmount,
             String transactionReference,
             String paymentStatus,
+            BigDecimal refundAmount,
+            LocalDateTime refundedAt,
             LocalDateTime submittedAt
     ) {
     }

@@ -52,6 +52,23 @@ public class BookingCancellationService {
         this.paymentRepository = paymentRepository;
     }
 
+    // Read-only preview; approval still recalculates under the booking lock.
+    public record RefundPreview(boolean paymentVerificationPending, BigDecimal amount) {}
+
+    public RefundPreview getRefundPreview(BookingCancellation cancellation) {
+        if (!"PENDING".equals(cancellation.getCancellationStatus())) {
+            return new RefundPreview(false, cancellation.getRefundAmount());
+        }
+        var booking = cancellation.getBooking();
+        var payments = paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(booking.getBookingId());
+        boolean pending = payments.stream().anyMatch(p -> "SUBMITTED".equals(p.getPaymentStatus()));
+        BigDecimal amount = payments.stream()
+                .filter(p -> PAID_OR_PENDING_VERIFICATION.contains(p.getPaymentStatus()))
+                .map(Payment::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new RefundPreview(pending, amount.multiply(booking.getRefundPercentage())
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+    }
+
     public List<BookingCancellation> getAllCancellations() {
         return bookingCancellationRepository.findAll();
     }
@@ -252,6 +269,10 @@ public class BookingCancellationService {
         BigDecimal refund = verifiedAmount.multiply(booking.getRefundPercentage())
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         cancellation.setRefundAmount(refund);
+        if (refund.signum() > 0) {
+            payments.stream().filter(p -> "PAID".equals(p.getPaymentStatus()))
+                    .forEach(p -> { p.setPaymentStatus("REFUND_NEEDED"); paymentRepository.save(p); });
+        }
         booking.setBookingStatus("CANCELLED");
 
         bookingRepository.save(booking);

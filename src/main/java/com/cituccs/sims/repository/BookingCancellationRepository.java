@@ -16,6 +16,8 @@ public interface BookingCancellationRepository extends JpaRepository<BookingCanc
     @Query("select x.booking.bookingId from BookingCancellation x where x.cancellationId = :id")
     Optional<Long> findBookingId(@Param("id") Long id);
 
+    Optional<BookingCancellation> findByBooking_BookingId(Long bookingId);
+
     boolean existsByBooking_BookingId(Long bookingId);
 
     List<BookingCancellation> findByCancellationStatusOrderByRequestedAtAsc(

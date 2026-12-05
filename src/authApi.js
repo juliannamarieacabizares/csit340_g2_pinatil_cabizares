@@ -132,6 +132,9 @@ export function getPendingCancellations() {
   return request('/api/admin/cancellations/pending');
 }
 
+export function getPendingRefunds() { return request('/api/admin/payments/refunds'); }
+export function completeRefund(id) { return request(`/api/admin/payments/${id}/refund`, { method: 'PUT' }); }
+
 export function getPendingPayments() {
   return request('/api/admin/payments/pending');
 }

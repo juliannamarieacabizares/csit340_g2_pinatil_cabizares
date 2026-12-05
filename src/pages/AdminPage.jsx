@@ -1,63 +1,89 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getPendingCancellations,
   approveCancellation,
   rejectCancellation,
   getPendingPayments,
+  getPendingRefunds,
+  completeRefund,
   confirmPayment,
   rejectPayment,
 } from '../authApi';
 import './AdminPage.css';
 
 export default function AdminPage() {
-  const [error, setError] = useState('');
   const [cancellations, setCancellations] = useState([]);
+  const [refunds, setRefunds] = useState([]);
   const [payments, setPayments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [processingId, setProcessingId] = useState(null);
-  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState({ refunds: true, payments: true, cancellations: true });
+  const [loadErrors, setLoadErrors] = useState({});
+  const [processing, setProcessing] = useState({});
+  const [errors, setErrors] = useState({});
+  const [success, setSuccess] = useState({});
+  const versions = useRef({});
+  const active = useRef(false);
+  const busy = useRef({});
 
-  const loadCancellations = useCallback(async () => {
-    const data = await getPendingCancellations();
-    setCancellations(data);
+  const loadSection = useCallback(async (section) => {
+    const version = (versions.current[section] || 0) + 1;
+    versions.current[section] = version;
+    const current = () => active.current && versions.current[section] === version;
+    const [fetchList, setList] = {
+      refunds: [getPendingRefunds, setRefunds],
+      payments: [getPendingPayments, setPayments],
+      cancellations: [getPendingCancellations, setCancellations],
+    }[section];
+    setLoading(old => ({ ...old, [section]: true }));
+    setLoadErrors(old => ({ ...old, [section]: '' }));
+    try {
+      const data = await fetchList();
+      if (current()) setList(data);
+    } catch (error) {
+      if (current()) setLoadErrors(old => ({ ...old, [section]: error.message }));
+    } finally {
+      if (current()) setLoading(old => ({ ...old, [section]: false }));
+    }
   }, []);
 
-  const loadPayments = useCallback(async () => {
-    const data = await getPendingPayments();
-    setPayments(data);
-  }, []);
-
-  // Both lists depend on each other (an approved cancellation removes a payment
-  // from the list), so every action reloads both.
-  const loadAll = useCallback(
-    () => Promise.all([loadCancellations(), loadPayments()]),
-    [loadCancellations, loadPayments]
-  );
+  const loadAll = useCallback(() => Promise.allSettled(
+    ['refunds', 'payments', 'cancellations'].map(loadSection)
+  ), [loadSection]);
 
   useEffect(() => {
-    let active = true;
+    active.current = true;
+    loadAll();
+    return () => { active.current = false; };
+  }, [loadAll]);
 
-    Promise.all([
-      getPendingCancellations(),
-      getPendingPayments(),
-    ])
-      .then(([cancellationData, paymentData]) => {
-        if (active) {
-          setCancellations(cancellationData);
-          setPayments(paymentData);
-        }
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+  const runAction = async (section, id, operation, message) => {
+    if (busy.current[section]) return;
+    busy.current[section] = true;
+    setProcessing(old => ({ ...old, [section]: id }));
+    setErrors(old => ({ ...old, [section]: {} }));
+    setSuccess(old => ({ ...old, [section]: '' }));
+    try {
+      await operation();
+      if (active.current) {
+        setSuccess(old => ({ ...old, [section]: message }));
+        await loadAll();
+      }
+    } catch (error) {
+      if (active.current) setErrors(old => ({ ...old, [section]: { [id]: error.message } }));
+    } finally {
+      busy.current[section] = false;
+      if (active.current) setProcessing(old => ({ ...old, [section]: null }));
+    }
+  };
 
-    return () => {
-      active = false;
-    };
-  }, []);
+  const sectionFeedback = section => <>
+    {success[section] && <p className="admin-success" role="status">{success[section]}</p>}
+    {loadErrors[section] && <div className="admin-inline-feedback" role="alert">
+      Could not refresh this section: {loadErrors[section]}{' '}
+      <button type="button" className="admin-reject-button" onClick={() => loadSection(section)}>Retry</button>
+    </div>}
+  </>;
+  const cardError = (section, id) => errors[section]?.[id] &&
+    <p className="admin-inline-feedback" role="alert">{errors[section][id]}</p>;
 
   const formatDate = (date) => {
     return new Date(date).toLocaleString('en-PH', {
@@ -81,64 +107,24 @@ export default function AdminPage() {
     });
   };
 
-  const handleDecision = async (cancellationId, action) => {
-    const actionLabel = action === 'approve' ? 'approve' : 'reject';
-
-    const confirmed = window.confirm(
-      `Are you sure you want to ${actionLabel} this cancellation request?`
-    );
-
-    if (!confirmed) return;
-
-    setProcessingId(cancellationId);
-    setError('');
-    setSuccess('');
-
-    try {
-      if (action === 'approve') {
-        await approveCancellation(cancellationId);
-        setSuccess('Cancellation request approved successfully.');
-      } else {
-        await rejectCancellation(cancellationId);
-        setSuccess('Cancellation request rejected successfully.');
-      }
-
-      await loadAll();
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setProcessingId(null);
-    }
+  const handleDecision = (id, action) => {
+    if (!window.confirm(`Are you sure you want to ${action} this cancellation request?`)) return;
+    return runAction('cancellations', id,
+      () => action === 'approve' ? approveCancellation(id) : rejectCancellation(id),
+      `Cancellation request ${action === 'approve' ? 'approved' : 'rejected'} successfully.`);
   };
 
-  const handlePaymentDecision = async (paymentId, action) => {
-    const actionLabel = action === 'confirm' ? 'confirm' : 'reject';
+  const handlePaymentDecision = (id, action) => {
+    if (!window.confirm(`Are you sure you want to ${action} this payment?`)) return;
+    return runAction('payments', id,
+      () => action === 'confirm' ? confirmPayment(id) : rejectPayment(id),
+      action === 'confirm' ? 'Payment confirmed. The booking is now confirmed.'
+        : 'Payment rejected. The player has 30 minutes to resubmit.');
+  };
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${actionLabel} this payment?`
-    );
-
-    if (!confirmed) return;
-
-    setProcessingId(paymentId);
-    setError('');
-    setSuccess('');
-
-    try {
-      if (action === 'confirm') {
-        await confirmPayment(paymentId);
-        setSuccess('Payment confirmed. The booking is now confirmed.');
-      } else {
-        await rejectPayment(paymentId);
-        setSuccess('Payment rejected. The player has 30 minutes to resubmit.');
-      }
-
-      await loadAll();
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setProcessingId(null);
-    }
+  const handleRefundDecision = (id, amount) => {
+    if (!window.confirm(`Confirm that ${formatCurrency(amount)} has already been sent to the customer via GCash? This cannot be undone.`)) return;
+    return runAction('refunds', id, () => completeRefund(id), 'Refund recorded as completed.');
   };
 
   return (
@@ -152,17 +138,105 @@ export default function AdminPage() {
         <span className="admin-page-header-mark" aria-hidden="true" />
       </header>
 
-      {error && (
-        <p className="app-error" role="alert">
-          {error}
-        </p>
-      )}
+      <section className="admin-cancellations">
+        <div className="admin-section-heading">
+          <div>
+            <h2>Pending Refunds</h2>
+            <p>Transfer the approved amount manually via GCash, then record it as done here.</p>
+          </div>
 
-      {success && (
-        <p className="admin-success" role="status">
-          {success}
-        </p>
-      )}
+          <span className={`admin-pending-count${refunds.length === 0 ? ' is-clear' : ''}`}>
+            {refunds.length} Pending
+          </span>
+        </div>
+
+        {sectionFeedback('refunds')}
+        {loading.refunds ? (
+          <p className="admin-loading">Loading refunds...</p>
+        ) : loadErrors.refunds ? null : refunds.length === 0 ? (
+          <div className="admin-empty">
+            <span className="admin-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="m6 12.5 4 4L18.5 8" />
+              </svg>
+            </span>
+            <h3>No pending refunds</h3>
+            <p>There are currently no refunds waiting to be completed.</p>
+          </div>
+        ) : (
+          <div className="admin-cancellation-list">
+            {refunds.map((refund) => (
+              <article
+                className="admin-cancellation-card"
+                key={refund.paymentId}
+              >
+                <div className="admin-cancellation-header">
+                  <div>
+                    <span>BOOKING REFERENCE</span>
+                    <h3>{refund.bookingReference}</h3>
+                  </div>
+
+                  <span className="admin-pending-status">
+                    {refund.paymentStatus}
+                  </span>
+                </div>
+
+                <div className="admin-cancellation-details">
+                  <div>
+                    <span>Player</span>
+                    <strong>
+                      {refund.playerName}
+                      {refund.isGuest && (
+                        <span className="admin-guest-badge">Guest</span>
+                      )}
+                    </strong>
+                    {refund.isGuest && (refund.guestEmail || refund.guestPhone) && (
+                      <small className="admin-guest-contact">
+                        {[refund.guestEmail, refund.guestPhone].filter(Boolean).join(' · ')}
+                      </small>
+                    )}
+                  </div>
+
+                  <div>
+                    <span>Court &amp; schedule</span>
+                    <strong>
+                      {refund.courtName} &middot; {formatBookingDate(refund.bookingDate)}
+                      {' '}
+                      ({refund.startTime}&ndash;{refund.endTime})
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>Refund amount</span>
+                    <strong>{formatCurrency(refund.refundAmount)}</strong>
+                  </div>
+                </div>
+
+                <div className="admin-cancellation-reason">
+                  <span>GCash reference number</span>
+                  <p>{refund.transactionReference}</p>
+                </div>
+
+                {cardError('refunds', refund.paymentId)}
+                <div className="admin-cancellation-actions">
+                  <button
+                    type="button"
+                    className="admin-approve-button"
+                    onClick={() =>
+                      handleRefundDecision(refund.paymentId, refund.refundAmount)
+                    }
+                    disabled={processing.refunds != null}
+                  >
+                    {processing.refunds === refund.paymentId
+                      ? 'Processing...'
+                      : 'Mark as Refunded'}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="admin-cancellations">
         <div className="admin-section-heading">
@@ -176,9 +250,10 @@ export default function AdminPage() {
           </span>
         </div>
 
-        {loading ? (
+        {sectionFeedback('payments')}
+        {loading.payments ? (
           <p className="admin-loading">Loading payments...</p>
-        ) : payments.length === 0 ? (
+        ) : loadErrors.payments ? null : payments.length === 0 ? (
           <div className="admin-empty">
             <span className="admin-empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
@@ -194,6 +269,8 @@ export default function AdminPage() {
               <article
                 className="admin-cancellation-card"
                 key={payment.paymentId}
+                id={`payment-${payment.bookingId}`}
+                tabIndex={-1}
               >
                 <div className="admin-cancellation-header">
                   <div>
@@ -208,7 +285,7 @@ export default function AdminPage() {
 
                 <div className="admin-cancellation-details">
                   <div>
-                    <span>Customer</span>
+                    <span>Player</span>
                     <strong>
                       {payment.playerName}
                       {payment.isGuest && (
@@ -217,7 +294,7 @@ export default function AdminPage() {
                     </strong>
                     {payment.isGuest && (payment.guestEmail || payment.guestPhone) && (
                       <small className="admin-guest-contact">
-                        {[payment.guestEmail, payment.guestPhone].filter(Boolean).join(' | ')}
+                        {[payment.guestEmail, payment.guestPhone].filter(Boolean).join(' · ')}
                       </small>
                     )}
                   </div>
@@ -247,6 +324,7 @@ export default function AdminPage() {
                   <p>{payment.transactionReference}</p>
                 </div>
 
+                {cardError('payments', payment.paymentId)}
                 <div className="admin-cancellation-actions">
                   <button
                     type="button"
@@ -254,9 +332,9 @@ export default function AdminPage() {
                     onClick={() =>
                       handlePaymentDecision(payment.paymentId, 'reject')
                     }
-                    disabled={processingId !== null}
+                    disabled={processing.payments != null}
                   >
-                    {processingId === payment.paymentId
+                    {processing.payments === payment.paymentId
                       ? 'Processing...'
                       : 'Reject'}
                   </button>
@@ -267,9 +345,9 @@ export default function AdminPage() {
                     onClick={() =>
                       handlePaymentDecision(payment.paymentId, 'confirm')
                     }
-                    disabled={processingId !== null}
+                    disabled={processing.payments != null}
                   >
-                    {processingId === payment.paymentId
+                    {processing.payments === payment.paymentId
                       ? 'Processing...'
                       : 'Confirm'}
                   </button>
@@ -292,9 +370,10 @@ export default function AdminPage() {
           </span>
         </div>
 
-        {loading ? (
+        {sectionFeedback('cancellations')}
+        {loading.cancellations ? (
           <p className="admin-loading">Loading cancellation requests...</p>
-        ) : cancellations.length === 0 ? (
+        ) : loadErrors.cancellations ? null : cancellations.length === 0 ? (
           <div className="admin-empty">
             <span className="admin-empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
@@ -336,7 +415,7 @@ export default function AdminPage() {
                   </div>
 
                   <div>
-                    <span>Estimated refund</span>
+                    <span>{cancellation.paymentVerificationPending ? 'Estimated refund (pending verification)' : 'Estimated refund'}</span>
                     <strong>
                       {formatCurrency(cancellation.refundAmount)}
                     </strong>
@@ -348,6 +427,18 @@ export default function AdminPage() {
                   <p>{cancellation.reason}</p>
                 </div>
 
+                {cancellation.paymentVerificationPending && (
+                  <div className="admin-inline-feedback">
+                    Verify or reject the submitted payment before approving cancellation. The estimate is conditional.
+                    {' '}
+                    <button type="button" className="admin-reject-button" onClick={() => {
+                      const target = document.getElementById(`payment-${cancellation.bookingId}`);
+                      if (target) { target.scrollIntoView({ block: 'center' }); target.focus({ preventScroll: true }); }
+                      else loadSection('payments');
+                    }}>Review payment</button>
+                  </div>
+                )}
+                {cardError('cancellations', cancellation.cancellationId)}
                 <div className="admin-cancellation-actions">
                   <button
                     type="button"
@@ -358,9 +449,9 @@ export default function AdminPage() {
                         'reject'
                       )
                     }
-                    disabled={processingId !== null}
+                    disabled={processing.cancellations != null}
                   >
-                    {processingId === cancellation.cancellationId
+                    {processing.cancellations === cancellation.cancellationId
                       ? 'Processing...'
                       : 'Reject'}
                   </button>
@@ -374,9 +465,9 @@ export default function AdminPage() {
                         'approve'
                       )
                     }
-                    disabled={processingId !== null}
+                    disabled={processing.cancellations != null || cancellation.paymentVerificationPending}
                   >
-                    {processingId === cancellation.cancellationId
+                    {processing.cancellations === cancellation.cancellationId
                       ? 'Processing...'
                       : 'Approve'}
                   </button>

@@ -54,20 +54,11 @@ function bookingPill(booking) {
   }
 }
 
-function paymentPill(booking, cancellation) {
+function paymentPill(booking) {
   const status = (booking.paymentStatus || '').toUpperCase();
 
+  if (status === 'REFUND_NEEDED') return { label: 'Refund Needed', tone: 'refund' };
   if (status === 'REFUNDED') return { label: 'Refunded', tone: 'refunded' };
-
-  // Cancelled after money was sent: the admin still has to send it back.
-  if (
-    booking.bookingStatus === 'CANCELLED'
-    && (status === 'PAID' || status === 'SUBMITTED')
-    && cancellation
-    && Number(cancellation.refundAmount) > 0
-  ) {
-    return { label: 'Refund Needed', tone: 'refund' };
-  }
 
   switch (status) {
     case '':
@@ -128,7 +119,7 @@ function describeBooking(booking, cancellation, now) {
   return {
     booking,
     start,
-    upcoming: end > now && !booking.expired,
+    upcoming: end > now && !booking.expired && booking.bookingStatus !== 'CANCELLED',
     barTone: status.tone === 'cancelled' ? 'muted' : status.tone,
     day: start.getDate(),
     month: start.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
@@ -138,7 +129,7 @@ function describeBooking(booking, cancellation, now) {
       ? 'No gear'
       : gear.map((item) => `${item.quantity} × ${item.name}`).join(', '),
     status,
-    payment: paymentPill(booking, cancellation),
+    payment: paymentPill(booking),
     cancel: cancelState(booking, cancellation, start, now),
     // A live, unpaid-or-unreviewed hold: let the player go back to the payment page.
     canOpenPayment:

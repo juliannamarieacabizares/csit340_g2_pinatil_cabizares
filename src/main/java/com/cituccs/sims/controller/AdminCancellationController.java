@@ -88,6 +88,7 @@ public class AdminCancellationController {
     private CancellationResponse toResponse(
             BookingCancellation cancellation) {
 
+        var preview = cancellationService.getRefundPreview(cancellation);
         return new CancellationResponse(
                 cancellation.getCancellationId(),
                 cancellation.getBooking().getBookingId(),
@@ -95,7 +96,8 @@ public class AdminCancellationController {
                 cancellation.getRequestedBy().getName(),
                 cancellation.getReason(),
                 cancellation.getCancellationStatus(),
-                cancellation.getRefundAmount(),
+                preview.amount(),
+                preview.paymentVerificationPending(),
                 cancellation.getRequestedAt(),
                 cancellation.getProcessedAt()
         );
@@ -109,6 +111,7 @@ public class AdminCancellationController {
             String reason,
             String cancellationStatus,
             BigDecimal refundAmount,
+            boolean paymentVerificationPending,
             LocalDateTime requestedAt,
             LocalDateTime processedAt
     ) {
