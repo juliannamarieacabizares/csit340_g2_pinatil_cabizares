@@ -1,5 +1,7 @@
 package com.cituccs.sims.service;
 
+import com.cituccs.sims.policy.BookingExpirationPolicy;
+
 import com.cituccs.sims.entity.*;
 import com.cituccs.sims.repository.*;
 import org.springframework.http.HttpStatus;
@@ -24,8 +26,7 @@ public class BookingCancellationService {
     private final CancellationPolicyRepository cancellationPolicyRepository;
     private final PaymentRepository paymentRepository;
 
-    private static final ZoneId PHILIPPINES_ZONE =
-            ZoneId.of("Asia/Manila");
+    private static final ZoneId PHILIPPINES_ZONE = BookingExpirationPolicy.ZONE;
 
     // Same rule the My Bookings page shows: a player can ask to cancel
     // until this many hours before the start time.
@@ -165,9 +166,7 @@ public class BookingCancellationService {
         }
 
         // An unpaid hold that already ran out has nothing left to cancel.
-        if ("PENDING".equals(booking.getBookingStatus())
-                && booking.getExpiresAt() != null
-                && !booking.getExpiresAt().isAfter(now)) {
+        if (BookingExpirationPolicy.isExpired(booking, now)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "The hold on this booking has already expired."

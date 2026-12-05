@@ -1,5 +1,7 @@
 package com.cituccs.sims.service;
 
+import com.cituccs.sims.policy.BookingExpirationPolicy;
+
 import com.cituccs.sims.entity.Booking;
 import com.cituccs.sims.entity.BookingCancellation;
 import com.cituccs.sims.entity.Payment;
@@ -24,12 +26,12 @@ import java.util.List;
 @Service
 public class AdminPaymentService {
 
-    private static final ZoneId ZONE = ZoneId.of("Asia/Manila");
+    private static final ZoneId ZONE = BookingExpirationPolicy.ZONE;
 
     // Same length as the original 30-minute hold in PlayerBookingService,
     // given back to the player if their payment is rejected so they can
     // try again before the court is released to someone else.
-    private static final int RETRY_HOLD_MINUTES = 30;
+    private static final int RETRY_HOLD_MINUTES = BookingExpirationPolicy.RETRY_HOLD_MINUTES;
 
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;

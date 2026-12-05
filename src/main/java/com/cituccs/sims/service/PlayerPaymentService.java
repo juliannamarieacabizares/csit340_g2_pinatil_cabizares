@@ -1,5 +1,6 @@
-
 package com.cituccs.sims.service;
+
+import com.cituccs.sims.policy.BookingExpirationPolicy;
 
 import com.cituccs.sims.entity.Booking;
 import com.cituccs.sims.entity.BookingEquipment;
@@ -20,7 +21,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -113,9 +113,9 @@ public class PlayerPaymentService {
                             + ", so it cannot take a payment.");
         }
 
-        LocalDateTime now = LocalDateTime.now(PlayerBookingService.ZONE);
+        LocalDateTime now = LocalDateTime.now(BookingExpirationPolicy.ZONE);
 
-        if (booking.getExpiresAt() != null && !booking.getExpiresAt().isAfter(now)) {
+        if (BookingExpirationPolicy.isExpired(booking, now)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The 30-minute hold ran out. Please book the court again.");
         }
@@ -156,16 +156,10 @@ public class PlayerPaymentService {
     // Booking details response
 
     private BookingDetails toDetails(Booking booking) {
-        LocalDateTime now = LocalDateTime.now(PlayerBookingService.ZONE);
+        LocalDateTime now = LocalDateTime.now(BookingExpirationPolicy.ZONE);
 
-        boolean pending = "PENDING".equals(booking.getBookingStatus());
-        LocalDateTime expiresAt = booking.getExpiresAt();
-
-        boolean expired = pending && expiresAt != null && !expiresAt.isAfter(now);
-
-        long secondsLeft = (pending && expiresAt != null && !expired)
-                ? Math.max(0, Duration.between(now, expiresAt).getSeconds())
-                : 0;
+        boolean expired = BookingExpirationPolicy.isExpired(booking, now);
+        long secondsLeft = BookingExpirationPolicy.secondsLeft(booking, now);
 
         LocalTime start = booking.getStartTime() != null
                 ? booking.getStartTime()

@@ -1,5 +1,7 @@
 package com.cituccs.sims.controller;
 
+import com.cituccs.sims.policy.BookingExpirationPolicy;
+
 import com.cituccs.sims.entity.Court;
 import com.cituccs.sims.entity.FacilityHours;
 import com.cituccs.sims.entity.TimeSlot;
@@ -29,7 +31,7 @@ public class PlayerScheduleController {
     private final BookingRepository bookingRepository;
 
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
-    private static final ZoneId ZONE = ZoneId.of("Asia/Manila");
+    private static final ZoneId ZONE = BookingExpirationPolicy.ZONE;
 
     public PlayerScheduleController(BookingRepository bookingRepository) {
         this.bookingRepository = bookingRepository;

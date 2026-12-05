@@ -1,5 +1,6 @@
-
 package com.cituccs.sims.service;
+
+import com.cituccs.sims.policy.BookingExpirationPolicy;
 
 import com.cituccs.sims.entity.Booking;
 import com.cituccs.sims.entity.BookingEquipment;
@@ -49,9 +50,9 @@ import java.util.Map;
 @Service
 public class PlayerBookingService {
 
-    public static final ZoneId ZONE = ZoneId.of("Asia/Manila");
+    public static final ZoneId ZONE = BookingExpirationPolicy.ZONE;
     private static final int MAX_HOURS = 3;
-    private static final int HOLD_MINUTES = 30;
+    private static final int HOLD_MINUTES = BookingExpirationPolicy.INITIAL_HOLD_MINUTES;
     private static final int CANCEL_CUTOFF_HOURS = 24;
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
     private static final String REFERENCE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
