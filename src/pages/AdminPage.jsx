@@ -1,3 +1,4 @@
+import AdminActionDialog from '../components/AdminActionDialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getPendingCancellations,
@@ -127,6 +128,7 @@ function TransactionReview() {
       day: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
+      hour12: true,
     });
   };
 
@@ -134,6 +136,13 @@ function TransactionReview() {
     return `₱${Number(amount).toFixed(2)}`;
   };
 
+  const readableStatus = value => String(value || "").toLowerCase().replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+  const formatTime = value => {
+    const match = /^(\d{1,2}):(\d{2})/.exec(String(value || ""));
+    if (!match) return value || "—";
+    const h = Number(match[1]);
+    return `${h % 12 || 12}:${match[2]} ${h >= 12 ? "PM" : "AM"}`;
+  };
   const formatBookingDate = (date) => {
     return new Date(`${date}T00:00:00`).toLocaleDateString('en-PH', {
       year: 'numeric',
@@ -142,32 +151,17 @@ function TransactionReview() {
     });
   };
 
-  const handleDecision = (id, action) => {
-    if (!window.confirm(`Are you sure you want to ${action} this cancellation request?`)) return;
-    return runAction('cancellations', id,
-      () => action === 'approve' ? approveCancellation(id) : rejectCancellation(id),
-      `Cancellation request ${action === 'approve' ? 'approved' : 'rejected'} successfully.`);
-  };
-
-  const handlePaymentDecision = (id, action) => {
-    if (!window.confirm(`Are you sure you want to ${action} this payment?`)) return;
-    return runAction('payments', id,
-      () => action === 'confirm' ? confirmPayment(id) : rejectPayment(id),
-      action === 'confirm' ? 'Payment confirmed. The booking is now confirmed.'
-        : 'Payment rejected. The player has 30 minutes to resubmit.');
-  };
-
-  const handleRefundDecision = (id, amount) => {
-    if (!window.confirm(`Confirm that ${formatCurrency(amount)} has already been sent to the customer via GCash? This cannot be undone.`)) return;
-    return runAction('refunds', id, () => completeRefund(id), 'Refund recorded as completed.');
-  };
-
+  const [decision,setDecision]=useState(null);
+  const handleDecision=(id,action)=>setDecision({title:`${action} cancellation request`,message:`Are you sure you want to ${action} this cancellation request?`,run:()=>runAction('cancellations',id,()=>action==='approve'?approveCancellation(id):rejectCancellation(id),`Cancellation request ${action==='approve'?'approved':'rejected'} successfully.`)});
+  const handlePaymentDecision=(id,action)=>setDecision({title:`${action} payment`,message:`Are you sure you want to ${action} this payment?`,run:()=>runAction('payments',id,()=>action==='confirm'?confirmPayment(id):rejectPayment(id),action==='confirm'?'Payment confirmed. The booking is now confirmed.':'Payment rejected. The player has 30 minutes to resubmit.')});
+  const handleRefundDecision=(id,amount)=>setDecision({title:'Record completed refund',message:`Confirm that ${formatCurrency(amount)} has already been returned to the customer. This cannot be undone.`,run:()=>runAction('refunds',id,()=>completeRefund(id),'Refund recorded as completed.')});
   return (
     <div className="admin-page">
+      {decision&&<AdminActionDialog title={decision.title} message={decision.message} onClose={()=>setDecision(null)} onConfirm={()=>{const run=decision.run;setDecision(null);run();}}/>}
       <header className="admin-page-header">
         <div>
           <span className="admin-page-eyebrow">ADMINISTRATION</span>
-          <h1>Admin Dashboard</h1>
+          <h1>Transaction Review</h1>
           <p>Manage pickleball bookings, payments and cancellation requests.</p>
         </div>
         <span className="admin-page-header-mark" aria-hidden="true" />
@@ -177,7 +171,7 @@ function TransactionReview() {
         <div className="admin-section-heading">
           <div>
             <h2>Pending Refunds</h2>
-            <p>Transfer the approved amount manually via GCash, then record it as done here.</p>
+            <p>Return the approved amount manually using the appropriate payment method, then record it as done here.</p>
           </div>
 
           <span className={`admin-pending-count${refunds.length === 0 ? ' is-clear' : ''}`}>
@@ -212,7 +206,7 @@ function TransactionReview() {
                   </div>
 
                   <span className="admin-pending-status">
-                    {refund.paymentStatus}
+                    {readableStatus(refund.paymentStatus)}
                   </span>
                 </div>
 
@@ -237,7 +231,7 @@ function TransactionReview() {
                     <strong>
                       {refund.courtName} &middot; {formatBookingDate(refund.bookingDate)}
                       {' '}
-                      ({refund.startTime}&ndash;{refund.endTime})
+                      ({formatTime(refund.startTime)}&ndash;{formatTime(refund.endTime)})
                     </strong>
                   </div>
 
@@ -282,13 +276,13 @@ function TransactionReview() {
           {historyLoading ? <p className="admin-loading">Loading refund history...</p> : historyError ? <div className="admin-inline-feedback" role="alert">{historyError} <button type="button" className="admin-reject-button" onClick={() => setHistoryRevision(v => v + 1)}>Retry</button></div> : history.content.length === 0 ? <div className="admin-empty"><h3>No completed refunds</h3></div> : <>
             <div className="admin-cancellation-list">
               {history.content.map(refund => <article className="admin-cancellation-card" key={refund.paymentId}>
-                <div className="admin-cancellation-header"><div><span>BOOKING REFERENCE</span><h3>{refund.bookingReference}</h3></div><span className="admin-refunded-status">REFUNDED</span></div>
+                <div className="admin-cancellation-header"><div><span>BOOKING REFERENCE</span><h3>{refund.bookingReference}</h3></div><span className="admin-refunded-status">Refunded</span></div>
                 <div className="admin-cancellation-details">
                   <div><span>Customer</span><strong>{refund.playerName}{refund.isGuest && <span className="admin-guest-badge">Guest</span>}</strong></div>
                   <div><span>Refund amount</span><strong>{formatCurrency(refund.refundAmount)}</strong></div>
                   <div><span>Refunded at</span><strong>{refund.refundedAt ? formatDate(refund.refundedAt) : 'Not recorded'}</strong></div>
                   <div><span>Processed by</span><strong>{refund.refundedBy || 'Not recorded'}</strong></div>
-                  <div><span>Court &amp; schedule</span><strong>{refund.courtName} &middot; {formatBookingDate(refund.bookingDate)} ({refund.startTime}&ndash;{refund.endTime})</strong></div>
+                  <div><span>Court &amp; schedule</span><strong>{refund.courtName} &middot; {formatBookingDate(refund.bookingDate)} ({formatTime(refund.startTime)}&ndash;{formatTime(refund.endTime)})</strong></div>
                 </div>
                 <div className="admin-cancellation-reason"><span>Original payment reference</span><p>{refund.transactionReference || 'Not recorded'}</p></div>
               </article>)}
@@ -339,7 +333,7 @@ function TransactionReview() {
                   </div>
 
                   <span className="admin-pending-status">
-                    {payment.paymentStatus}
+                    {readableStatus(payment.paymentStatus)}
                   </span>
                 </div>
 
@@ -364,7 +358,7 @@ function TransactionReview() {
                     <strong>
                       {payment.courtName} &middot; {formatBookingDate(payment.bookingDate)}
                       {' '}
-                      ({payment.startTime}&ndash;{payment.endTime})
+                      ({formatTime(payment.startTime)}&ndash;{formatTime(payment.endTime)})
                     </strong>
                   </div>
 
@@ -457,7 +451,7 @@ function TransactionReview() {
                   </div>
 
                   <span className="admin-pending-status">
-                    {cancellation.cancellationStatus}
+                    {readableStatus(cancellation.cancellationStatus)}
                   </span>
                 </div>
 

@@ -63,8 +63,7 @@ const NAV_ITEMS = [
   { to: '/admin/reports', label: 'Weekly Reports', Icon: ReportsIcon },
   { to: '/admin/courts', label: 'Court Management', Icon: CourtsIcon },
   { to: '/admin/equipment', label: 'Rental Management', Icon: RentalIcon },
-  { to: '/admin/facility-hours', label: 'Facility Management', Icon: ClockIcon, comingSoon: true },
-  { to: '/admin/bookings', label: 'Cancellations & Payments', Icon: BookingsIcon },
+  { to: '/admin/bookings', label: 'Booking Management', Icon: BookingsIcon },
 ];
 
 export default function AdminLayout() {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { adminGetCourts, getAdminReservations, recordCash, cancelByFacility } from '../adminApi';
 import './AdminReservations.css';
+import AdminActionDialog from './AdminActionDialog';
 import WalkIn from './WalkIn';
 const empty = { search: '', from: '', to: '', courtId: '', status: '', payment: '' };
 const label = value => value.toLowerCase().replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
@@ -11,8 +12,9 @@ export default function AdminReservations() {
   const [walk,setWalk]=useState(false);
   const [cashBusy,setCashBusy]=useState(false);
   const [cashError,setCashError]=useState('');
-  const settle=async b=>{if(cashBusy||!window.confirm(`Confirm cash received in full: ${money(b.totalAmount)}?`))return;setCashBusy(true);setCashError('');try{await recordCash(b.bookingId,b.totalAmount);setRevision(r=>r+1)}catch(e){setCashError(e.message)}finally{setCashBusy(false)}};
-  const cancel = async b => { const reason = window.prompt("Facility cancellation reason (verified payments will require a full refund):"); if (!reason?.trim() || cashBusy) return; setCashBusy(true); setCashError(''); try { await cancelByFacility(b.bookingId, reason); setRevision(r=>r+1); } catch(e) { setCashError(e.message); } finally { setCashBusy(false); } };
+  const [action,setAction]=useState(null);
+  const execute=async reason=>{if(cashBusy||!action)return;setCashBusy(true);setCashError('');try{const b=action.booking;if(action.type==='cash')await recordCash(b.bookingId,b.totalAmount);else await cancelByFacility(b.bookingId,reason);setAction(null);setRevision(r=>r+1);}catch(e){setCashError(e.message)}finally{setCashBusy(false)}};
+  const openAction=(type,booking)=>{setCashError('');setAction({type,booking});};
   const [draft, setDraft] = useState(empty);
   const [filters, setFilters] = useState(empty);
   const [page, setPage] = useState(0);
@@ -33,9 +35,9 @@ export default function AdminReservations() {
   return <>
     <header className="admin-page-header"><div><span className="admin-page-eyebrow">ADMINISTRATION</span><h1>Booking Management</h1><p>View registered and guest reservations.</p></div></header>
     <section className="reservation-panel">
-      <button onClick={()=>setWalk(true)}>+ Walk-in</button>
+      <div className="reservation-heading"><div><h2>All reservations</h2><p>Registered and guest bookings</p></div><button className="walk-primary" onClick={()=>setWalk(true)}>+ New walk-in</button></div>
       {walk&&<WalkIn onClose={()=>setWalk(false)} onSaved={()=>setRevision(r=>r+1)}/>}
-      {cashError&&<p role="alert">{cashError}</p>}
+      {action&&<AdminActionDialog title={action.type==='cash'?'Record cash payment':'Cancel reservation'} message={action.type==='cash'?`Confirm cash received in full: ${money(action.booking.totalAmount)}.`:`Cancel ${action.booking.bookingReference}? Verified payments will require a full refund.`} reasonRequired={action.type==='cancel'} confirmLabel={action.type==='cash'?'Record cash':'Cancel reservation'} busy={cashBusy} error={cashError} onConfirm={execute} onClose={()=>setAction(null)}/>}
       <form className="reservation-filters" onSubmit={e => { e.preventDefault(); setPage(0); setFilters({...draft}); }}>
         <label>Search<input {...field('search')} maxLength={200} placeholder="Customer name or reference" /></label>
         <label>From date<input type="date" {...field('from')} max={draft.to || undefined}/></label>
@@ -48,8 +50,8 @@ export default function AdminReservations() {
       {courtError && <p role="alert">Court filter unavailable: {courtError}</p>}
       {loading && <p role="status">Loading reservations…</p>}
       {error && <p role="alert">{error} <button onClick={() => setRevision(r => r+1)}>Retry</button></p>}
-      {data && <><div className="reservation-scroll"><table><thead><tr><th>Reservation</th><th>Customer</th><th>Court / Schedule</th><th>Total</th><th>Booking</th><th>Payment</th></tr></thead><tbody>
-        {data.content.map(b => <tr key={b.bookingId}><td>{b.bookingReference}</td><td>{b.customerName || '—'}<small>{b.guest ? 'Guest' : 'Registered'}</small><small>{b.email}</small>{b.guestPhone && <small>{b.guestPhone}</small>}</td><td>{b.courtName}<small>{dateLabel(b.bookingDate)}</small><small>{timeLabel(b.startTime)} – {timeLabel(b.endTime)}</small></td><td>{money(b.totalAmount)}</td><td>{label(b.bookingStatus)}{["PENDING","CONFIRMED"].includes(b.bookingStatus)&&<div><button disabled={cashBusy} onClick={()=>cancel(b)}>Cancel reservation</button></div>}</td><td>{label(b.paymentStatus)}{b.bookingStatus==='PENDING'&&['UNPAID','REJECTED'].includes(b.paymentStatus)&&<button disabled={cashBusy} onClick={()=>settle(b)}>Record cash</button>}</td></tr>)}
+      {data && <><div className="reservation-scroll"><table><thead><tr><th>Reservation</th><th>Customer</th><th>Court / Schedule</th><th>Total</th><th>Booking</th><th>Payment</th><th>Actions</th></tr></thead><tbody>
+        {data.content.map(b => <tr key={b.bookingId}><td>{b.bookingReference}</td><td>{b.customerName || '—'}<small>{b.guest ? 'Guest' : 'Registered'}</small><small>{b.email}</small>{b.guestPhone && <small>{b.guestPhone}</small>}</td><td>{b.courtName}<small>{dateLabel(b.bookingDate)}</small><small>{timeLabel(b.startTime)} – {timeLabel(b.endTime)}</small></td><td>{money(b.totalAmount)}</td><td><span className={`reservation-status status-${b.bookingStatus.toLowerCase()}`}>{label(b.bookingStatus)}</span></td><td><span className={`reservation-status status-${b.paymentStatus.toLowerCase()}`}>{label(b.paymentStatus)}</span></td><td><div className="reservation-row-actions">{b.bookingStatus==='PENDING'&&['UNPAID','REJECTED'].includes(b.paymentStatus)&&<button disabled={cashBusy} onClick={()=>openAction('cash',b)}>Record cash</button>}{['PENDING','CONFIRMED'].includes(b.bookingStatus)&&<button className="reservation-danger" disabled={cashBusy} onClick={()=>openAction('cancel',b)}>Cancel reservation</button>}</div></td></tr>)}
       </tbody></table></div>{!data.content.length && <p>No matching reservations.</p>}
       <div className="reservation-pagination"><span>{data.totalElements} reservations · Page {data.totalPages ? page+1 : 0} of {data.totalPages}</span><button disabled={page===0} onClick={() => setPage(p=>p-1)}>Previous</button><button disabled={page+1>=data.totalPages} onClick={() => setPage(p=>p+1)}>Next</button></div></>}
     </section>
