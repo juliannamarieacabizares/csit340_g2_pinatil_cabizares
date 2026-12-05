@@ -24,7 +24,7 @@ public interface BookingCancellationRepository extends JpaRepository<BookingCanc
             String cancellationStatus
     );
 
-    List<BookingCancellation> findByRequestedBy_IdOrderByRequestedAtDesc(
+    List<BookingCancellation> findByBooking_User_IdOrderByRequestedAtDesc(
             Long userId
     );
 }

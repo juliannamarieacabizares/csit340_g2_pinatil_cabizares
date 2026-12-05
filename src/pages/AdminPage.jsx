@@ -248,8 +248,8 @@ function TransactionReview() {
                 </div>
 
                 <div className="admin-cancellation-reason">
-                  <span>GCash reference number</span>
-                  <p>{refund.transactionReference}</p>
+                  <span>Original payment reference (if applicable)</span>
+                  <p>{refund.transactionReference || "Not applicable"}</p>
                 </div>
 
                 {cardError('refunds', refund.paymentId)}
@@ -290,7 +290,7 @@ function TransactionReview() {
                   <div><span>Processed by</span><strong>{refund.refundedBy || 'Not recorded'}</strong></div>
                   <div><span>Court &amp; schedule</span><strong>{refund.courtName} &middot; {formatBookingDate(refund.bookingDate)} ({refund.startTime}&ndash;{refund.endTime})</strong></div>
                 </div>
-                <div className="admin-cancellation-reason"><span>Original GCash reference</span><p>{refund.transactionReference || 'Not recorded'}</p></div>
+                <div className="admin-cancellation-reason"><span>Original payment reference</span><p>{refund.transactionReference || 'Not recorded'}</p></div>
               </article>)}
             </div>
             <div className="admin-history-pagination"><button type="button" className="admin-approve-button" disabled={historyPage === 0} onClick={() => setHistoryPage(p => p - 1)}>Previous</button><span>Page {historyPage + 1} of {history.totalPages}</span><button type="button" className="admin-approve-button" disabled={historyPage + 1 >= history.totalPages} onClick={() => setHistoryPage(p => p + 1)}>Next</button></div>

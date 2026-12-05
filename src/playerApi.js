@@ -89,3 +89,6 @@ export function requestBookingCancellation(bookingId, reason) {
 export function getMyCancellations() {
   return request('/api/bookings/my-cancellations');
 }
+
+export const getGuestCancellation = (id, token) => request(`/api/guest/bookings/${id}/cancellation`, {headers:{Authorization:`Bearer ${token}`}});
+export const requestGuestCancellation = (id, token, reason) => request(`/api/guest/bookings/${id}/cancellation`, {method:'POST',headers:{Authorization:`Bearer ${token}`},body:JSON.stringify({reason})});

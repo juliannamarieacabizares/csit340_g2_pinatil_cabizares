@@ -89,7 +89,7 @@ public class BookingCancellationService {
 
     public List<BookingCancellation> getCancellationsByUser(Long userId) {
         return bookingCancellationRepository
-                .findByRequestedBy_IdOrderByRequestedAtDesc(userId);
+                .findByBooking_User_IdOrderByRequestedAtDesc(userId);
     }
 
     public BookingCancellation saveCancellation(
@@ -121,6 +121,27 @@ public class BookingCancellationService {
                         "Booking not found."
                 ));
 
+        return requestForBooking(booking, user, reason);
+    }
+
+    @Transactional
+    public BookingCancellation requestGuestCancellation(Long bookingId, String token, String reason) {
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+        PlayerPaymentService.requireGuestAccess(booking, token);
+        return requestForBooking(booking, null, reason);
+    }
+
+    @Transactional(readOnly = true)
+    public BookingCancellation getGuestCancellation(Long bookingId, String token) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+        PlayerPaymentService.requireGuestAccess(booking, token);
+        return bookingCancellationRepository.findByBooking_BookingId(bookingId).orElse(null);
+    }
+
+    private BookingCancellation requestForBooking(Booking booking, User user, String reason) {
+        Long bookingId = booking.getBookingId();
         if (!List.of("PENDING", "CONFIRMED")
                 .contains(booking.getBookingStatus())) {
 
@@ -246,6 +267,34 @@ public class BookingCancellationService {
                         "Admin account not found."
                 ));
 
+        return approveLocked(cancellation, admin);
+    }
+
+    @Transactional
+    public BookingCancellation cancelByFacility(Long bookingId, Long adminId, String reason) {
+        if (reason == null || reason.isBlank() || reason.length() > 2000)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide a cancellation reason (max 2000 characters).");
+        User admin = userRepository.findById(adminId).filter(u -> u.getRole() == Role.ADMIN)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Admins only."));
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+        LocalDateTime now = LocalDateTime.now(PHILIPPINES_ZONE);
+        LocalTime start = booking.getStartTime() != null ? booking.getStartTime() : booking.getTimeSlot().getStartTime();
+        if (!LocalDateTime.of(booking.getBookingDate(), start).isAfter(now) || BookingExpirationPolicy.isExpired(booking, now))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Booking has started or expired.");
+        BookingCancellation cancellation = bookingCancellationRepository.findByBooking_BookingId(bookingId).orElseGet(() -> {
+            BookingCancellation c = new BookingCancellation();
+            c.setBooking(booking); c.setRequestedBy(admin); c.setReason(reason.trim()); return c;
+        });
+        if ("APPROVED".equals(cancellation.getCancellationStatus()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already cancelled.");
+        cancellation.setFacilityReason(reason.trim());
+        booking.setCancellationPolicy(null);
+        booking.setRefundPercentage(BigDecimal.valueOf(100));
+        return approveLocked(cancellation, admin);
+    }
+
+    private BookingCancellation approveLocked(BookingCancellation cancellation, User admin) {
         Booking booking = cancellation.getBooking();
 
         if (!List.of("PENDING", "CONFIRMED")

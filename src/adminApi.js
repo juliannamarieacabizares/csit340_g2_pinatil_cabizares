@@ -99,3 +99,5 @@ export function getAdminReservations(filters = {}, page = 0) {
 
 export const createWalkIn = (booking, expectedAmount) => request('/api/admin/bookings/walk-in',{method:'POST',body:JSON.stringify({booking,expectedAmount})});
 export const recordCash = (id, expectedAmount) => request(`/api/admin/bookings/${id}/cash`,{method:'POST',body:JSON.stringify({expectedAmount})});
+
+export const cancelByFacility = (id, reason) => request(`/api/admin/cancellations/booking/${id}`, {method:"POST",body:JSON.stringify({reason})});

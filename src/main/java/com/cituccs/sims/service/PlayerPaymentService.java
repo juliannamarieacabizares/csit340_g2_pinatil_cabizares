@@ -226,7 +226,7 @@ public class PlayerPaymentService {
 
     // Guest-token verification
 
-    private void requireGuestAccess(Booking booking, String guestAccessToken) {
+    public static void requireGuestAccess(Booking booking, String guestAccessToken) {
         if (booking.getUser() != null
                 || booking.getGuestAccessTokenHash() == null
                 || guestAccessToken == null
@@ -246,7 +246,7 @@ public class PlayerPaymentService {
         }
     }
 
-    private String hashGuestAccessToken(String token) {
+    private static String hashGuestAccessToken(String token) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));

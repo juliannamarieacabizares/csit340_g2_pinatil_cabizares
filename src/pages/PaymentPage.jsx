@@ -1,3 +1,4 @@
+import GuestCancellation from "../components/GuestCancellation";
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -440,6 +441,7 @@ export default function PaymentPage() {
         </section>
 
         <section className="pp-card">
+          {!useAccountPayment && guestAccessToken && <GuestCancellation id={bookingId} token={guestAccessToken} eligible={!details.expired && ["PENDING","CONFIRMED"].includes(details.status)}/>}
           <h2 className="pp-title">Pay with GCash</h2>
 
           {state === 'awaiting' && (

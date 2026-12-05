@@ -19,8 +19,14 @@ public class BookingCancellation {
     private Booking booking;
 
     @ManyToOne
-    @JoinColumn(name = "requested_by", nullable = false)
+    @JoinColumn(name = "requested_by")
     private User requestedBy;
+
+    @Column(name = "facility_reason", columnDefinition = "TEXT")
+    private String facilityReason;
+
+    public String getFacilityReason() { return facilityReason; }
+    public void setFacilityReason(String value) { facilityReason = value; }
 
     @Column(columnDefinition = "TEXT")
     private String reason;

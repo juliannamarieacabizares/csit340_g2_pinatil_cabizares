@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { adminGetCourts, getAdminReservations, recordCash } from '../adminApi';
+import { adminGetCourts, getAdminReservations, recordCash, cancelByFacility } from '../adminApi';
 import './AdminReservations.css';
 import WalkIn from './WalkIn';
 const empty = { search: '', from: '', to: '', courtId: '', status: '', payment: '' };
@@ -12,6 +12,7 @@ export default function AdminReservations() {
   const [cashBusy,setCashBusy]=useState(false);
   const [cashError,setCashError]=useState('');
   const settle=async b=>{if(cashBusy||!window.confirm(`Confirm cash received in full: ${money(b.totalAmount)}?`))return;setCashBusy(true);setCashError('');try{await recordCash(b.bookingId,b.totalAmount);setRevision(r=>r+1)}catch(e){setCashError(e.message)}finally{setCashBusy(false)}};
+  const cancel = async b => { const reason = window.prompt("Facility cancellation reason (verified payments will require a full refund):"); if (!reason?.trim() || cashBusy) return; setCashBusy(true); setCashError(''); try { await cancelByFacility(b.bookingId, reason); setRevision(r=>r+1); } catch(e) { setCashError(e.message); } finally { setCashBusy(false); } };
   const [draft, setDraft] = useState(empty);
   const [filters, setFilters] = useState(empty);
   const [page, setPage] = useState(0);
@@ -48,7 +49,7 @@ export default function AdminReservations() {
       {loading && <p role="status">Loading reservations…</p>}
       {error && <p role="alert">{error} <button onClick={() => setRevision(r => r+1)}>Retry</button></p>}
       {data && <><div className="reservation-scroll"><table><thead><tr><th>Reservation</th><th>Customer</th><th>Court / Schedule</th><th>Total</th><th>Booking</th><th>Payment</th></tr></thead><tbody>
-        {data.content.map(b => <tr key={b.bookingId}><td>{b.bookingReference}</td><td>{b.customerName || '—'}<small>{b.guest ? 'Guest' : 'Registered'}</small><small>{b.email}</small>{b.guestPhone && <small>{b.guestPhone}</small>}</td><td>{b.courtName}<small>{dateLabel(b.bookingDate)}</small><small>{timeLabel(b.startTime)} – {timeLabel(b.endTime)}</small></td><td>{money(b.totalAmount)}</td><td>{label(b.bookingStatus)}</td><td>{label(b.paymentStatus)}{b.bookingStatus==='PENDING'&&['UNPAID','REJECTED'].includes(b.paymentStatus)&&<button disabled={cashBusy} onClick={()=>settle(b)}>Record cash</button>}</td></tr>)}
+        {data.content.map(b => <tr key={b.bookingId}><td>{b.bookingReference}</td><td>{b.customerName || '—'}<small>{b.guest ? 'Guest' : 'Registered'}</small><small>{b.email}</small>{b.guestPhone && <small>{b.guestPhone}</small>}</td><td>{b.courtName}<small>{dateLabel(b.bookingDate)}</small><small>{timeLabel(b.startTime)} – {timeLabel(b.endTime)}</small></td><td>{money(b.totalAmount)}</td><td>{label(b.bookingStatus)}{["PENDING","CONFIRMED"].includes(b.bookingStatus)&&<div><button disabled={cashBusy} onClick={()=>cancel(b)}>Cancel reservation</button></div>}</td><td>{label(b.paymentStatus)}{b.bookingStatus==='PENDING'&&['UNPAID','REJECTED'].includes(b.paymentStatus)&&<button disabled={cashBusy} onClick={()=>settle(b)}>Record cash</button>}</td></tr>)}
       </tbody></table></div>{!data.content.length && <p>No matching reservations.</p>}
       <div className="reservation-pagination"><span>{data.totalElements} reservations · Page {data.totalPages ? page+1 : 0} of {data.totalPages}</span><button disabled={page===0} onClick={() => setPage(p=>p-1)}>Previous</button><button disabled={page+1>=data.totalPages} onClick={() => setPage(p=>p+1)}>Next</button></div></>}
     </section>
