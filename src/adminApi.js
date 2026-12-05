@@ -90,3 +90,9 @@ export function adminDeleteEquipment(equipmentId) {
 export const getCourtClosures = () => request('/api/admin/court-closures');
 export const saveCourtClosure = (id, data) => request('/api/admin/court-closures'+(id==null?'':`/${id}`), {method:id==null?'POST':'PUT',body:JSON.stringify(data)});
 export const deleteCourtClosure = id => request(`/api/admin/court-closures/${id}`,{method:'DELETE'});
+
+export function getAdminReservations(filters = {}, page = 0) {
+  const params = new URLSearchParams({ page: String(page) });
+  for (const [key, value] of Object.entries(filters)) if (value !== '' && value != null) params.set(key, value);
+  return request(`/api/admin/bookings?${params}`);
+}

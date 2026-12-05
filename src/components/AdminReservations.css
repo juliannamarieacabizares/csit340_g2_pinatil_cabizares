@@ -1,0 +1,16 @@
+ .reservation-tabs,.reservation-actions,.reservation-pagination {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px;}
+.reservation-tabs button,.reservation-panel button {border:1px solid #002752;border-radius:9px;padding:10px 15px;background:white;color:#002752;font:inherit;font-weight:600;cursor:pointer;}
+.reservation-tabs button[aria-pressed=true],.reservation-actions button[type=submit] {background:#002752;color:white;}
+.reservation-panel button:disabled {opacity:.45;cursor:not-allowed;}
+.reservation-panel {background:white;border:1px solid #E2E8F0;border-radius:14px;padding:24px;margin-top:24px;color:#002752;}
+.reservation-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;align-items:end;}
+.reservation-filters label {display:grid;gap:6px;font-size:13px;font-weight:600;}
+.reservation-filters input,.reservation-filters select {width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:8px;padding:10px;color:#002752;background:white;font:inherit;}
+.reservation-actions {grid-column:1/-1;margin:0 0 12px;}
+.reservation-scroll {overflow-x:auto;}
+.reservation-panel table {width:100%;border-collapse:collapse;font-size:13px;text-align:left;}
+.reservation-panel th,.reservation-panel td {padding:14px 10px;border-bottom:1px solid #E2E8F0;vertical-align:top;}
+.reservation-panel th {background:#F3F5F7;white-space:nowrap;}
+.reservation-panel small {display:block;color:#52647a;overflow-wrap:anywhere;}
+.reservation-pagination {justify-content:flex-end;margin:16px 0 0;}
+.reservation-pagination span {margin-right:auto;}

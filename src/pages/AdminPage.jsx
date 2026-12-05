@@ -12,7 +12,20 @@ import {
 } from '../adminApi';
 import './AdminPage.css';
 
+import AdminReservations from '../components/AdminReservations';
+
 export default function AdminPage() {
+  const [tab, setTab] = useState('reservations');
+  return <div className="admin-page">
+    <div className="reservation-tabs" aria-label="Booking management views">
+      <button type="button" aria-pressed={tab === 'reservations'} onClick={() => setTab('reservations')}>All reservations</button>
+      <button type="button" aria-pressed={tab === 'transactions'} onClick={() => setTab('transactions')}>Transaction review</button>
+    </div>
+    {tab === 'reservations' ? <AdminReservations /> : <TransactionReview />}
+  </div>;
+}
+
+function TransactionReview() {
   const [cancellations, setCancellations] = useState([]);
   const [refunds, setRefunds] = useState([]);
   const [historyOpen, setHistoryOpen] = useState(false);
