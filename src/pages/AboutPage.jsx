@@ -15,7 +15,7 @@ export default function AboutPage() {
         </section>
         <section>
           <h2>Booking your game</h2>
-          <p>Book as a guest or sign in to manage your reservations in one place. Guests can retrieve a reservation using their booking ID and access token.</p>
+          <p>Book as a guest or sign in to manage your reservations in one place. Guests can retrieve a reservation using their booking ID and access code.</p>
         </section>
         <section>
           <h2>Our purpose</h2>

@@ -702,3 +702,19 @@
     height: 38px;
   }
 }
+
+/* Guest cancellation uses the same card language as payment details. */
+.pp-guest-cancellation { margin-top: 24px; padding: 20px; border: 1px solid #dce3eb; border-radius: 13px; background: #f8fafc; min-width: 0; }
+.pp-cancel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.pp-cancel-heading h3 { margin: 0; color: var(--oxford); font: 700 16px 'Sora', sans-serif; }
+.pp-guest-cancellation p { font-size: 13px; line-height: 1.6; margin: 12px 0; overflow-wrap: anywhere; }
+.pp-guest-cancellation label { display: block; margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: var(--oxford); }
+.pp-guest-cancellation textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 14px; resize: vertical; background: white; color: var(--oxford); }
+.pp-cancel-note { background: #eaf1ff; padding: 12px; border-radius: 8px; }
+.pp-cancel-submit, .pp-cancel-retry { border: 1px solid #b91c1c; border-radius: 8px; padding: 11px 16px; background: white; color: #991b1b; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.pp-cancel-submit:disabled { opacity: .55; cursor: not-allowed; }
+.pp-cancel-retry { color: var(--oxford); border-color: #cbd5e1; }
+.pp-guest-cancellation :focus-visible, .pp-credential-control button:focus-visible { outline: 3px solid #003e93; outline-offset: 2px; }
+.pp-cancel-amount { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid #dce3eb; margin-top: 14px; padding-top: 14px; color: var(--oxford); font-size: 14px; }
+.pp-cancel-amount strong { font-size: 18px; }
+@media (max-width: 480px) { .pp-guest-cancellation { padding: 14px; } .pp-cancel-submit { width: 100%; } }

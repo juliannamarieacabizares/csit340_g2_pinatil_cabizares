@@ -111,7 +111,7 @@ export default function PaymentPage() {
 
     if (!guestAccessToken) {
       setLoadError(
-        'The secure guest access token is missing from this browser session. Please use Find Booking with your booking ID and access token.'
+        'The secure guest access code is missing from this browser session. Please use Find Booking with your booking ID and access code.'
       );
       return Promise.resolve();
     }
@@ -182,6 +182,7 @@ export default function PaymentPage() {
   }
 
   const payment = details.payment;
+  const paymentHeading = state === 'cancelled' && payment?.status === 'REFUND_NEEDED' ? 'Refund pending' : state === 'cancelled' && payment?.status === 'REFUNDED' ? 'Refund completed' : ({ awaiting: 'Pay with GCash', submitted: 'Payment under review', confirmed: payment?.method === 'CASH' ? 'Payment received' : 'Reservation confirmed', expired: 'Reservation expired', cancelled: 'Reservation cancelled' })[state];
   const hasLiveHold = state === 'awaiting' && details.secondsLeft > 0;
 
   const courtLabel = `${details.courtName}${
@@ -219,7 +220,7 @@ export default function PaymentPage() {
 
         if (!token) {
           throw new Error(
-            'Your secure guest access token is missing. Please use Find Booking to access your reservation again.'
+            'Your secure guest access code is missing. Please use Find Booking to access your reservation again.'
           );
         }
 
@@ -258,7 +259,7 @@ export default function PaymentPage() {
       paymentChip = { text: 'Rejected', cls: 'rejected' };
     } else {
       paymentChip = {
-        text: payment.status,
+        text: ({ REFUND_NEEDED: 'Refund needed', REFUNDED: 'Refunded' })[payment.status] || String(payment.status || 'Unknown').toLowerCase().replace(/_/g, ' '),
         cls: 'submitted',
       };
     }
@@ -277,7 +278,7 @@ export default function PaymentPage() {
       <section className="pp-hero">
         <div className="pp-hero-inner">
           <div>
-            <h1>ONE LAST STEP.</h1>
+            <h1>{state === 'awaiting' ? 'ONE LAST STEP.' : paymentHeading.toUpperCase()}</h1>
             <p>{HERO_TEXT[state]}</p>
           </div>
 
@@ -409,7 +410,7 @@ export default function PaymentPage() {
               </div>
 
               <div className="pp-credential">
-                <label htmlFor="pp-guest-token">GUEST ACCESS TOKEN</label>
+                <label htmlFor="pp-guest-token">GUEST ACCESS CODE</label>
                 <div className="pp-credential-control">
                   <input
                     id="pp-guest-token"
@@ -433,16 +434,15 @@ export default function PaymentPage() {
               </div>
 
               <p className="pp-guest-warning">
-                Keep your access token private. Anyone with your booking ID
-                and token can view your reservation.
+                Keep your access code private. Anyone with your booking ID
+                and access code can access your reservation.
               </p>
             </div>
           )}
         </section>
 
         <section className="pp-card">
-          {!useAccountPayment && guestAccessToken && <GuestCancellation id={bookingId} token={guestAccessToken} eligible={!details.expired && ["PENDING","CONFIRMED"].includes(details.status)}/>}
-          <h2 className="pp-title">Pay with GCash</h2>
+          <h2 className="pp-title">{paymentHeading}</h2>
 
           {state === 'awaiting' && (
             <>
@@ -549,7 +549,7 @@ export default function PaymentPage() {
             </div>
           )}
 
-          <div className="pp-how">
+          {state === 'awaiting' && <div className="pp-how">
             <h4>HOW IT WORKS</h4>
             <p><span>1</span>Send the full amount by GCash.</p>
             <p><span>2</span>Enter the reference number here.</p>
@@ -558,7 +558,8 @@ export default function PaymentPage() {
               Cash? Walk-in bookings are paid at the counter and recorded by
               staff.
             </p>
-          </div>
+          </div>}
+          {!useAccountPayment && guestAccessToken && <GuestCancellation id={bookingId} token={guestAccessToken} eligible={!details.expired && ["PENDING","CONFIRMED"].includes(details.status)}/>}
         </section>
       </div>
     </>

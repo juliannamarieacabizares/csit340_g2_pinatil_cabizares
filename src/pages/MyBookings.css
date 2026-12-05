@@ -132,3 +132,6 @@
 
 .mb-guest-link { margin:0 0 18px; font-size:14px; color:var(--oxford); }
 .mb-guest-link a { color:var(--marian); font-weight:700; }
+
+.mb-modal-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+.mb-modal-card button:focus-visible { outline: 3px solid #003e93; outline-offset: 3px; }
