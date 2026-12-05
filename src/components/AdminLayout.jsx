@@ -58,7 +58,9 @@ function BookingsIcon() {
 // the existing cancellations/payments review that used to be "/admin").
 // Facility Management is shown but marked "Soon" until that screen is
 // built in a later phase.
+function ReportsIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 3v17h17M8 16v-5M13 16V7M18 16V4"/></svg>; }
 const NAV_ITEMS = [
+  { to: '/admin/reports', label: 'Weekly Reports', Icon: ReportsIcon },
   { to: '/admin/courts', label: 'Court Management', Icon: CourtsIcon },
   { to: '/admin/equipment', label: 'Rental Management', Icon: RentalIcon },
   { to: '/admin/facility-hours', label: 'Facility Management', Icon: ClockIcon, comingSoon: true },

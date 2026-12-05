@@ -9,6 +9,7 @@ import SiteLayout from './components/SiteLayout';
 import AdminCourtsPage from './pages/AdminCourtsPage';
 import AdminEquipmentPage from './pages/AdminEquipmentPage';
 import AdminPage from './pages/AdminPage';
+import WeeklyReportsPage from './pages/WeeklyReportsPage';
 import BookingDetailsPage from './pages/BookingDetailsPage';
 import CourtSchedulePage from './pages/CourtSchedulePage';
 import DashboardPage from './pages/DashboardPage';
@@ -89,6 +90,7 @@ function App() {
             <Route path="/admin/courts" element={<AdminCourtsPage />} />
             <Route path="/admin/equipment" element={<AdminEquipmentPage />} />
             <Route path="/admin/bookings" element={<AdminPage />} />
+            <Route path="/admin/reports" element={<WeeklyReportsPage />} />
             <Route path="/admin/profile" element={<ProfilePage />} />
           </Route>
         </Route>
