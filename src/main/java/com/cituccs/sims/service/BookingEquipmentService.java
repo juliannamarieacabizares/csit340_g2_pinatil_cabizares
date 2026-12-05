@@ -195,4 +195,7 @@ public class BookingEquipmentService {
     private static ResponseStatusException bad(String message) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
+    public List<BookingEquipment> getRentalsForBooking(Long bookingId) {
+        return bookingEquipmentRepository.findByBookingBookingId(bookingId);
+    }
 }

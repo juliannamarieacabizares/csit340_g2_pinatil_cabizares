@@ -5,7 +5,6 @@ import com.cituccs.sims.policy.BookingExpirationPolicy;
 import com.cituccs.sims.entity.Booking;
 import com.cituccs.sims.entity.BookingEquipment;
 import com.cituccs.sims.entity.Payment;
-import com.cituccs.sims.repository.BookingEquipmentRepository;
 import com.cituccs.sims.repository.BookingRepository;
 import com.cituccs.sims.repository.PaymentRepository;
 import com.cituccs.sims.web.PlayerBookingModels.BookingDetails;
@@ -37,19 +36,22 @@ public class PlayerPaymentService {
     private jakarta.persistence.EntityManager entityManager;
 
     private final BookingRepository bookingRepository;
-    private final BookingEquipmentRepository bookingEquipmentRepository;
+    private final BookingEquipmentService bookingEquipmentService;
     private final PaymentRepository paymentRepository;
+    private final PaymentService paymentService;
     private final String gcashAccountName;
     private final String gcashNumber;
 
     public PlayerPaymentService(BookingRepository bookingRepository,
-                                BookingEquipmentRepository bookingEquipmentRepository,
+                                BookingEquipmentService bookingEquipmentService,
                                 PaymentRepository paymentRepository,
+                                PaymentService paymentService,
                                 @Value("${app.gcash.account-name:Smash Point Pickleball Center}") String gcashAccountName,
                                 @Value("${app.gcash.number:0917 123 4567}") String gcashNumber) {
         this.bookingRepository = bookingRepository;
-        this.bookingEquipmentRepository = bookingEquipmentRepository;
+        this.bookingEquipmentService = bookingEquipmentService;
         this.paymentRepository = paymentRepository;
+        this.paymentService = paymentService;
         this.gcashAccountName = gcashAccountName;
         this.gcashNumber = gcashNumber;
     }
@@ -120,7 +122,7 @@ public class PlayerPaymentService {
                     "The 30-minute hold ran out. Please book the court again.");
         }
 
-        Payment latest = latestPayment(booking.getBookingId());
+        Payment latest = paymentService.getLatestPayment(booking.getBookingId());
 
         if (latest != null && !"REJECTED".equals(latest.getPaymentStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -174,7 +176,7 @@ public class PlayerPaymentService {
         List<GearLine> gear = new ArrayList<>();
 
         for (BookingEquipment row :
-                bookingEquipmentRepository.findByBookingBookingId(booking.getBookingId())) {
+                bookingEquipmentService.getRentalsForBooking(booking.getBookingId())) {
             gear.add(new GearLine(
                     row.getEquipment().getEquipmentName(),
                     row.getQuantity(),
@@ -182,7 +184,7 @@ public class PlayerPaymentService {
             ));
         }
 
-        Payment latest = latestPayment(booking.getBookingId());
+        Payment latest = paymentService.getLatestPayment(booking.getBookingId());
 
         PaymentInfo payment = latest == null ? null : new PaymentInfo(
                 latest.getPaymentStatus(),
@@ -210,13 +212,6 @@ public class PlayerPaymentService {
                 payment,
                 new GcashInfo(gcashAccountName, gcashNumber)
         );
-    }
-
-    private Payment latestPayment(Long bookingId) {
-        List<Payment> payments =
-                paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(bookingId);
-
-        return payments.isEmpty() ? null : payments.get(0);
     }
 
     // Registered-player ownership verification
