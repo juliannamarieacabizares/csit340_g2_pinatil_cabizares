@@ -19,7 +19,7 @@ class ModuleIndependenceTest {
     final EquipmentRepository equipment = mock(EquipmentRepository.class);
     final BookingEquipmentRepository rows = mock(BookingEquipmentRepository.class);
     final BookingEquipmentService rental = new BookingEquipmentService(rows, equipment);
-    final PlayerBookingService service = new PlayerBookingService(courts, slots, hours, bookings, rental, users);
+    final PlayerBookingService service = new PlayerBookingService(courts, slots, hours, bookings, rental, users, mock(CourtClosureService.class));
     final LocalDate date = LocalDate.now(PlayerBookingService.ZONE).plusDays(2);
 
     void availableCourt() {

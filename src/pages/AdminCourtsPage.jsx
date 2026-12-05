@@ -6,6 +6,7 @@ import {
   adminUpdateCourtStatus,
 } from '../adminApi';
 import Modal from '../components/Modal';
+import CourtClosures from '../components/CourtClosures';
 import './AdminCourtsPage.css';
 
 const EMPTY_FORM = { courtName: '', description: '', hourlyRate: '', courtStatus: 'ACTIVE' };
@@ -301,6 +302,7 @@ export default function AdminCourtsPage() {
             </div>
           )}
         </section>
+        <CourtClosures courts={courts} />
       </div>
 
       {modalOpen && (

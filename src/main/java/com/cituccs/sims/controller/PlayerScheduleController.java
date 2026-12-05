@@ -29,11 +29,13 @@ public class PlayerScheduleController {
     private EntityManager em;
 
     private final BookingRepository bookingRepository;
+    private final com.cituccs.sims.service.CourtClosureService closureService;
 
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
     private static final ZoneId ZONE = BookingExpirationPolicy.ZONE;
 
-    public PlayerScheduleController(BookingRepository bookingRepository) {
+    public PlayerScheduleController(BookingRepository bookingRepository, com.cituccs.sims.service.CourtClosureService closureService) {
+        this.closureService = closureService;
         this.bookingRepository = bookingRepository;
     }
 
@@ -108,6 +110,7 @@ public class PlayerScheduleController {
                 "select t from TimeSlot t where t.active = true order by t.startTime",
                 TimeSlot.class).getResultList();
 
+        Set<Long> closedCourts = closureService.closedCourts(date);
         List<Map<String, Object>> slotList = new ArrayList<>();
 
         for (TimeSlot t : slots) {
@@ -121,6 +124,7 @@ public class PlayerScheduleController {
                 String status;
                 if (outside) status = "CLOSED";
                 else if (past) status = "PAST";
+                else if (closedCourts.contains(c.getCourtId())) status = "CLOSED";
                 else status = bookingStatusFor(windowsByCourt.get(c.getCourtId()), t);
                 statuses.add(status);
             }

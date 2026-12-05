@@ -18,6 +18,9 @@ import java.util.Optional;
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
+    @Query("select count(b) from Booking b where b.court.courtId=:court and b.bookingDate between :start and :end and (b.bookingStatus='CONFIRMED' or (b.bookingStatus='PENDING' and (b.expiresAt is null or b.expiresAt>:now)))")
+    long countActiveForClosure(@Param("court") Long court,@Param("start") LocalDate start,@Param("end") LocalDate end,@Param("now") LocalDateTime now);
+
     boolean existsByBookingReference(String bookingReference);
 
     List<Booking> findByUser_IdOrderByCreatedAtDesc(Long userId);

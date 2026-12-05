@@ -86,3 +86,7 @@ export function adminUpdateEquipmentStatus(equipmentId, status) {
 export function adminDeleteEquipment(equipmentId) {
   return request(`/api/admin/equipment/${equipmentId}`, { method: 'DELETE' });
 }
+
+export const getCourtClosures = () => request('/api/admin/court-closures');
+export const saveCourtClosure = (id, data) => request('/api/admin/court-closures'+(id==null?'':`/${id}`), {method:id==null?'POST':'PUT',body:JSON.stringify(data)});
+export const deleteCourtClosure = id => request(`/api/admin/court-closures/${id}`,{method:'DELETE'});

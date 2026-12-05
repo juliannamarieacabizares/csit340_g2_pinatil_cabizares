@@ -56,6 +56,7 @@ public class PlayerBookingService {
     private final BookingRepository bookingRepository;
     private final BookingEquipmentService bookingEquipmentService;
     private final UserRepository userRepository;
+    private final CourtClosureService closureService;
     private final SecureRandom random = new SecureRandom();
 
     public PlayerBookingService(CourtRepository courtRepository,
@@ -63,7 +64,8 @@ public class PlayerBookingService {
                                 FacilityHoursRepository facilityHoursRepository,
                                 BookingRepository bookingRepository,
                                 BookingEquipmentService bookingEquipmentService,
-                                UserRepository userRepository) {
+                                UserRepository userRepository, CourtClosureService closureService) {
+        this.closureService = closureService;
         this.courtRepository = courtRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.facilityHoursRepository = facilityHoursRepository;
@@ -377,6 +379,7 @@ public class PlayerBookingService {
             LocalTime start,
             LocalDateTime now) {
 
+        closureService.requireOpen(court.getCourtId(), date);
         List<TimeSlot> slots =
                 timeSlotRepository.findByActiveTrueOrderByStartTimeAsc();
 
