@@ -1,0 +1,88 @@
+import { request } from './apiClient.js';
+
+export function getPendingCancellations() {
+  return request('/api/admin/cancellations/pending');
+}
+
+export function getRefundHistory(page = 0) { return request(`/api/admin/payments/refunds/history?page=${page}`); }
+
+export function getPendingRefunds() { return request('/api/admin/payments/refunds'); }
+export function completeRefund(id) { return request(`/api/admin/payments/${id}/refund`, { method: 'PUT' }); }
+
+export function getPendingPayments() {
+  return request('/api/admin/payments/pending');
+}
+
+export function confirmPayment(paymentId) {
+  return request(`/api/admin/payments/${paymentId}/confirm`, { method: 'PUT' });
+}
+
+export function rejectPayment(paymentId) {
+  return request(`/api/admin/payments/${paymentId}/reject`, { method: 'PUT' });
+}
+
+export function approveCancellation(cancellationId) {
+  return request(`/api/admin/cancellations/${cancellationId}/approve`, {
+    method: 'PUT',
+  });
+}
+
+export function rejectCancellation(cancellationId) {
+  return request(`/api/admin/cancellations/${cancellationId}/reject`, {
+    method: 'PUT',
+  });
+}
+
+export function adminGetCourts() {
+  return request('/api/admin/courts');
+}
+
+export function adminCreateCourt(courtData) {
+  return request('/api/admin/courts', {
+    method: 'POST',
+    body: JSON.stringify(courtData),
+  });
+}
+
+export function adminUpdateCourt(courtId, courtData) {
+  return request(`/api/admin/courts/${courtId}`, {
+    method: 'PUT',
+    body: JSON.stringify(courtData),
+  });
+}
+
+export function adminUpdateCourtStatus(courtId, status) {
+  return request(`/api/admin/courts/${courtId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function adminGetEquipment() {
+  return request('/api/admin/equipment');
+}
+
+export function adminCreateEquipment(equipmentData) {
+  return request('/api/admin/equipment', {
+    method: 'POST',
+    body: JSON.stringify(equipmentData),
+  });
+}
+
+export function adminUpdateEquipment(equipmentId, equipmentData) {
+  return request(`/api/admin/equipment/${equipmentId}`, {
+    method: 'PUT',
+    body: JSON.stringify(equipmentData),
+  });
+}
+
+export function adminUpdateEquipmentStatus(equipmentId, status) {
+  return request(`/api/admin/equipment/${equipmentId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function adminDeleteEquipment(equipmentId) {
+  return request(`/api/admin/equipment/${equipmentId}`, { method: 'DELETE' });
+}

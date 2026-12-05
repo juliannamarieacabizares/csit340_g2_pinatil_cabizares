@@ -9,7 +9,7 @@ import {
   completeRefund,
   confirmPayment,
   rejectPayment,
-} from '../authApi';
+} from '../adminApi';
 import './AdminPage.css';
 
 export default function AdminPage() {

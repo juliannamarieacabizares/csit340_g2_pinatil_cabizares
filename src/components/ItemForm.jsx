@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createItem, updateItem } from '../authApi';
+import { createItem, updateItem } from '../itemApi';
 
 // Used for both "Add item" (item is null) and "Edit item" (item is the row to edit).
 export default function ItemForm({ item, onSaved, onCancel }) {

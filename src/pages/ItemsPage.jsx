@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { deleteItem, listItems } from '../authApi';
+import { deleteItem, listItems } from '../itemApi';
 import ItemForm from '../components/ItemForm';
 import Modal from '../components/Modal';
 import './ItemsPage.css';

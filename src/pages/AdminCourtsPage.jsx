@@ -4,7 +4,7 @@ import {
   adminCreateCourt,
   adminUpdateCourt,
   adminUpdateCourtStatus,
-} from '../authApi';
+} from '../adminApi';
 import Modal from '../components/Modal';
 import './AdminCourtsPage.css';
 

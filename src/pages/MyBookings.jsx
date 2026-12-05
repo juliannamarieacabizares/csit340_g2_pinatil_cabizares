@@ -4,7 +4,7 @@ import {
   getMyBookings,
   getMyCancellations,
   requestBookingCancellation,
-} from '../authApi';
+} from '../playerApi';
 import './MyBookings.css';
 
 // Screen 5: My Bookings (wireframe 05_Player_My_Bookings).
