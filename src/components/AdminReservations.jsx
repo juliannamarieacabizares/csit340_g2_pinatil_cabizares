@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { adminGetCourts, getAdminReservations } from '../adminApi';
+import { adminGetCourts, getAdminReservations, recordCash } from '../adminApi';
 import './AdminReservations.css';
+import WalkIn from './WalkIn';
 const empty = { search: '', from: '', to: '', courtId: '', status: '', payment: '' };
 const label = value => value.toLowerCase().replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
 const money = value => Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
 const dateLabel = value => new Date(value + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 const timeLabel = value => value ? new Date('2000-01-01T' + value).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }) : '—';
 export default function AdminReservations() {
+  const [walk,setWalk]=useState(false);
+  const [cashBusy,setCashBusy]=useState(false);
+  const [cashError,setCashError]=useState('');
+  const settle=async b=>{if(cashBusy||!window.confirm(`Confirm cash received in full: ${money(b.totalAmount)}?`))return;setCashBusy(true);setCashError('');try{await recordCash(b.bookingId,b.totalAmount);setRevision(r=>r+1)}catch(e){setCashError(e.message)}finally{setCashBusy(false)}};
   const [draft, setDraft] = useState(empty);
   const [filters, setFilters] = useState(empty);
   const [page, setPage] = useState(0);
@@ -27,6 +32,9 @@ export default function AdminReservations() {
   return <>
     <header className="admin-page-header"><div><span className="admin-page-eyebrow">ADMINISTRATION</span><h1>Booking Management</h1><p>View registered and guest reservations.</p></div></header>
     <section className="reservation-panel">
+      <button onClick={()=>setWalk(true)}>+ Walk-in</button>
+      {walk&&<WalkIn onClose={()=>setWalk(false)} onSaved={()=>setRevision(r=>r+1)}/>}
+      {cashError&&<p role="alert">{cashError}</p>}
       <form className="reservation-filters" onSubmit={e => { e.preventDefault(); setPage(0); setFilters({...draft}); }}>
         <label>Search<input {...field('search')} maxLength={200} placeholder="Customer name or reference" /></label>
         <label>From date<input type="date" {...field('from')} max={draft.to || undefined}/></label>
@@ -40,7 +48,7 @@ export default function AdminReservations() {
       {loading && <p role="status">Loading reservations…</p>}
       {error && <p role="alert">{error} <button onClick={() => setRevision(r => r+1)}>Retry</button></p>}
       {data && <><div className="reservation-scroll"><table><thead><tr><th>Reservation</th><th>Customer</th><th>Court / Schedule</th><th>Total</th><th>Booking</th><th>Payment</th></tr></thead><tbody>
-        {data.content.map(b => <tr key={b.bookingId}><td>{b.bookingReference}</td><td>{b.customerName || '—'}<small>{b.guest ? 'Guest' : 'Registered'}</small><small>{b.email}</small>{b.guestPhone && <small>{b.guestPhone}</small>}</td><td>{b.courtName}<small>{dateLabel(b.bookingDate)}</small><small>{timeLabel(b.startTime)} – {timeLabel(b.endTime)}</small></td><td>{money(b.totalAmount)}</td><td>{label(b.bookingStatus)}</td><td>{label(b.paymentStatus)}</td></tr>)}
+        {data.content.map(b => <tr key={b.bookingId}><td>{b.bookingReference}</td><td>{b.customerName || '—'}<small>{b.guest ? 'Guest' : 'Registered'}</small><small>{b.email}</small>{b.guestPhone && <small>{b.guestPhone}</small>}</td><td>{b.courtName}<small>{dateLabel(b.bookingDate)}</small><small>{timeLabel(b.startTime)} – {timeLabel(b.endTime)}</small></td><td>{money(b.totalAmount)}</td><td>{label(b.bookingStatus)}</td><td>{label(b.paymentStatus)}{b.bookingStatus==='PENDING'&&['UNPAID','REJECTED'].includes(b.paymentStatus)&&<button disabled={cashBusy} onClick={()=>settle(b)}>Record cash</button>}</td></tr>)}
       </tbody></table></div>{!data.content.length && <p>No matching reservations.</p>}
       <div className="reservation-pagination"><span>{data.totalElements} reservations · Page {data.totalPages ? page+1 : 0} of {data.totalPages}</span><button disabled={page===0} onClick={() => setPage(p=>p-1)}>Previous</button><button disabled={page+1>=data.totalPages} onClick={() => setPage(p=>p+1)}>Next</button></div></>}
     </section>

@@ -14,3 +14,5 @@
 .reservation-panel small {display:block;color:#52647a;overflow-wrap:anywhere;}
 .reservation-pagination {justify-content:flex-end;margin:16px 0 0;}
 .reservation-pagination span {margin-right:auto;}
+
+.walk-overlay{position:fixed;inset:0;background:#00275280;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}.walk-modal{width:min(720px,100%);max-height:90vh;overflow:auto;margin:0}.walk-modal input[readonly]{width:100%;box-sizing:border-box}
