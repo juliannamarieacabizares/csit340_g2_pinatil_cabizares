@@ -3,16 +3,12 @@ package com.cituccs.sims.service;
 import com.cituccs.sims.policy.BookingExpirationPolicy;
 
 import com.cituccs.sims.entity.Booking;
-import com.cituccs.sims.entity.BookingEquipment;
 import com.cituccs.sims.entity.Court;
-import com.cituccs.sims.entity.Equipment;
 import com.cituccs.sims.entity.FacilityHours;
 import com.cituccs.sims.entity.TimeSlot;
 import com.cituccs.sims.entity.User;
-import com.cituccs.sims.repository.BookingEquipmentRepository;
 import com.cituccs.sims.repository.BookingRepository;
 import com.cituccs.sims.repository.CourtRepository;
-import com.cituccs.sims.repository.EquipmentRepository;
 import com.cituccs.sims.repository.FacilityHoursRepository;
 import com.cituccs.sims.repository.TimeSlotRepository;
 import com.cituccs.sims.repository.UserRepository;
@@ -20,7 +16,6 @@ import com.cituccs.sims.web.PlayerBookingModels.BookingCreated;
 import com.cituccs.sims.web.PlayerBookingModels.BookingOptions;
 import com.cituccs.sims.web.PlayerBookingModels.BookingRequest;
 import com.cituccs.sims.web.PlayerBookingModels.CourtInfo;
-import com.cituccs.sims.web.PlayerBookingModels.EquipmentLine;
 import com.cituccs.sims.web.PlayerBookingModels.EquipmentOption;
 import com.cituccs.sims.web.PlayerBookingModels.GuestBookingCreated;
 import com.cituccs.sims.web.PlayerBookingModels.GuestBookingRequest;
@@ -43,9 +38,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class PlayerBookingService {
@@ -61,8 +54,7 @@ public class PlayerBookingService {
     private final TimeSlotRepository timeSlotRepository;
     private final FacilityHoursRepository facilityHoursRepository;
     private final BookingRepository bookingRepository;
-    private final BookingEquipmentRepository bookingEquipmentRepository;
-    private final EquipmentRepository equipmentRepository;
+    private final BookingEquipmentService bookingEquipmentService;
     private final UserRepository userRepository;
     private final SecureRandom random = new SecureRandom();
 
@@ -70,15 +62,13 @@ public class PlayerBookingService {
                                 TimeSlotRepository timeSlotRepository,
                                 FacilityHoursRepository facilityHoursRepository,
                                 BookingRepository bookingRepository,
-                                BookingEquipmentRepository bookingEquipmentRepository,
-                                EquipmentRepository equipmentRepository,
+                                BookingEquipmentService bookingEquipmentService,
                                 UserRepository userRepository) {
         this.courtRepository = courtRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.facilityHoursRepository = facilityHoursRepository;
         this.bookingRepository = bookingRepository;
-        this.bookingEquipmentRepository = bookingEquipmentRepository;
-        this.equipmentRepository = equipmentRepository;
+        this.bookingEquipmentService = bookingEquipmentService;
         this.userRepository = userRepository;
     }
 
@@ -105,17 +95,7 @@ public class PlayerBookingService {
         LocalTime windowStart = chosen.get(0).getStartTime();
         LocalTime windowEnd = chosen.get(hours - 1).getEndTime();
 
-        List<EquipmentOption> options = new ArrayList<>();
-
-        for (Equipment e : equipmentRepository.findByEquipmentStatusOrderByEquipmentIdAsc("ACTIVE")) {
-            options.add(new EquipmentOption(
-                    e.getEquipmentId(),
-                    e.getEquipmentName(),
-                    e.getDescription(),
-                    e.getRentalFee(),
-                    availableQuantity(e, date, windowStart, windowEnd, now)
-            ));
-        }
+        List<EquipmentOption> options = bookingEquipmentService.getOptions(date, windowStart, windowEnd, now);
 
         return new BookingOptions(
                 new CourtInfo(
@@ -296,88 +276,9 @@ public class PlayerBookingService {
         LocalTime windowStart = chosen.get(0).getStartTime();
         LocalTime windowEnd = chosen.get(hours - 1).getEndTime();
 
-        // Merge equipment lines and ignore zero quantities.
-        Map<Long, Integer> wanted = new LinkedHashMap<>();
-
-        if (request.equipment() != null) {
-            for (EquipmentLine line : request.equipment()) {
-
-                if (line == null
-                        || line.equipmentId() == null
-                        || line.quantity() == null) {
-
-                    throw bad("Equipment details are not valid.");
-                }
-
-                if (line.quantity() < 0) {
-                    throw bad("Equipment quantity cannot be negative.");
-                }
-
-                if (line.quantity() > 0) {
-                    wanted.merge(
-                            line.equipmentId(),
-                            line.quantity(),
-                            Integer::sum
-                    );
-                }
-            }
-        }
-
-        // Check equipment stock and calculate prices on the server.
-        BigDecimal equipmentAmount = BigDecimal.ZERO;
-        List<BookingEquipment> equipmentRows = new ArrayList<>();
-
         Booking booking = new Booking();
-
-        if (!wanted.isEmpty()) {
-
-            List<Equipment> locked =
-                    equipmentRepository.findAllByIdForUpdate(wanted.keySet());
-
-            if (locked.size() != wanted.size()) {
-                throw bad("One of the equipment items does not exist.");
-            }
-
-            for (Equipment e : locked) {
-
-                int qty = wanted.get(e.getEquipmentId());
-
-                if (!"ACTIVE".equals(e.getEquipmentStatus())) {
-                    throw bad(e.getEquipmentName() + " is not available for rent.");
-                }
-
-                int available = availableQuantity(
-                        e,
-                        date,
-                        windowStart,
-                        windowEnd,
-                        now
-                );
-
-                if (qty > available) {
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            "Only " + available + " " + e.getEquipmentName()
-                                    + " left for your hours."
-                    );
-                }
-
-                BigDecimal subtotal = money(
-                        e.getRentalFee().multiply(BigDecimal.valueOf(qty))
-                );
-
-                equipmentAmount = equipmentAmount.add(subtotal);
-
-                BookingEquipment row = new BookingEquipment();
-                row.setBooking(booking);
-                row.setEquipment(e);
-                row.setQuantity(qty);
-                row.setUnitFee(e.getRentalFee());
-                row.setSubtotal(subtotal);
-
-                equipmentRows.add(row);
-            }
-        }
+        var rental = bookingEquipmentService.prepareRental(booking, request.equipment(), date, windowStart, windowEnd, now);
+        BigDecimal equipmentAmount = rental.amount();
 
         BigDecimal courtAmount = money(
                 court.getHourlyRate().multiply(BigDecimal.valueOf(hours))
@@ -411,7 +312,7 @@ public class PlayerBookingService {
 
         Booking saved = bookingRepository.save(booking);
 
-        bookingEquipmentRepository.saveAll(equipmentRows);
+        bookingEquipmentService.saveRental(rental);
 
         return new BookingCreated(
                 saved.getBookingId(),
@@ -564,29 +465,6 @@ public class PlayerBookingService {
         }
 
         return null;
-    }
-
-    // Total pieces - pieces used by active bookings that overlap the window.
-    private int availableQuantity(
-            Equipment e,
-            LocalDate date,
-            LocalTime start,
-            LocalTime end,
-            LocalDateTime now) {
-
-        Long used = bookingEquipmentRepository.sumBookedQuantity(
-                e.getEquipmentId(),
-                date,
-                start,
-                end,
-                now
-        );
-
-        int total = e.getTotalQuantity() == null
-                ? 0
-                : e.getTotalQuantity();
-
-        return Math.max(0, total - (used == null ? 0 : used.intValue()));
     }
 
     private void requireActiveCourt(Court court) {
