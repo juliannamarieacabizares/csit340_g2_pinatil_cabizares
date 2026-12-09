@@ -11,3 +11,19 @@
 
 .adm-court-desc { max-width: 320px; }
 .rate-cell { font-family: var(--font-head); font-weight: 700; white-space: nowrap; }
+
+.adm-courts-page>.adm-hero{margin:24px clamp(20px,3vw,40px) 0;border-radius:16px}
+.adm-courts-page>.adm-hero .adm-hero-inner{padding:24px 32px;min-height:136px}
+.adm-courts-page .adm-pill{border-color:transparent;font-weight:600;height:24px}
+.adm-courts-page .adm-pill.active{background:#e1f3e8}
+.adm-courts-page .adm-pill.maintenance{background:#fff0dc}
+.closure-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+.closure-heading h2{margin:0;font-size:20px;color:#002752}
+.closure-heading p{margin:5px 0 0;color:#52647a;font-size:13px}
+.closure-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:24px;text-align:center;color:#52647a;font-size:13px}
+.closure-empty strong{color:#002752;font-size:15px}.closure-empty p{margin:0}
+.closure-card .adm-btn{height:36px;border-width:1px;border-radius:9px;font-size:13px;padding:0 14px}
+.closure-card .closure-remove{color:#991b1b;border-color:#e7baba}
+.closure-form .adm-modal-actions .adm-btn{height:40px;border-width:1px;border-radius:9px;box-shadow:none}
+.closure-form>p{font-size:13px;color:#52647a}
+@media(max-width:700px){.adm-courts-page>.adm-hero{margin:16px 16px 0}.adm-courts-page>.adm-hero .adm-hero-inner{padding:20px}.closure-heading{padding:16px}}

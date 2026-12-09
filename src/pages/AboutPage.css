@@ -1,0 +1,9 @@
+.about-intro { background: linear-gradient(100deg,var(--oxford),var(--marian)); color:white; padding:64px max(24px,calc((100% - 1160px)/2)); }
+.about-intro span { color:var(--pear); font-weight:800; letter-spacing:1.5px; font-size:12px; }
+.about-intro h1 { font-family:var(--font-head); font-size:clamp(32px,5vw,52px); margin:14px 0; }
+.about-intro p { max-width:680px; line-height:1.7; }
+.about-content { max-width:1240px; margin:auto; padding:40px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.about-content section { background:white; border:1px solid var(--border); border-radius:14px; padding:24px; }
+.about-content h2 { font-family:var(--font-head); font-size:20px; margin:0 0 12px; }
+.about-content p { line-height:1.7; margin:0; }
+@media(max-width:760px) { .about-content { grid-template-columns:1fr; padding:24px 16px; } }

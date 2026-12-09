@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.entity.Payment;
@@ -30,5 +29,9 @@ public class PaymentService {
 
     public void deletePayment(Long id) {
         paymentRepository.deleteById(id);
+    }
+    public Payment getLatestPayment(Long bookingId) {
+        List<Payment> payments = paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(bookingId);
+        return payments.isEmpty() ? null : payments.get(0);
     }
 }

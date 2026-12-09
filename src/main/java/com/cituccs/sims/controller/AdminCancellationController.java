@@ -70,6 +70,12 @@ public class AdminCancellationController {
         return toResponse(cancellation);
     }
 
+    @PostMapping("/booking/{bookingId}")
+    public CancellationResponse cancelBooking(@PathVariable Long bookingId, @RequestBody Reason body, HttpServletRequest request) {
+        return toResponse(cancellationService.cancelByFacility(bookingId, getAuthenticatedUserId(request), body.reason()));
+    }
+    public record Reason(String reason) {}
+
     private Long getAuthenticatedUserId(HttpServletRequest request) {
         Object userId = request.getAttribute(
                 AuthInterceptor.USER_ID_ATTRIBUTE
@@ -88,14 +94,16 @@ public class AdminCancellationController {
     private CancellationResponse toResponse(
             BookingCancellation cancellation) {
 
+        var preview = cancellationService.getRefundPreview(cancellation);
         return new CancellationResponse(
                 cancellation.getCancellationId(),
                 cancellation.getBooking().getBookingId(),
                 cancellation.getBooking().getBookingReference(),
-                cancellation.getRequestedBy().getName(),
-                cancellation.getReason(),
+                cancellation.getRequestedBy() == null ? cancellation.getBooking().getGuestName() : cancellation.getRequestedBy().getName(),
+                cancellation.getFacilityReason() == null ? cancellation.getReason() : cancellation.getFacilityReason(),
                 cancellation.getCancellationStatus(),
-                cancellation.getRefundAmount(),
+                preview.amount(),
+                preview.paymentVerificationPending(),
                 cancellation.getRequestedAt(),
                 cancellation.getProcessedAt()
         );
@@ -109,6 +117,7 @@ public class AdminCancellationController {
             String reason,
             String cancellationStatus,
             BigDecimal refundAmount,
+            boolean paymentVerificationPending,
             LocalDateTime requestedAt,
             LocalDateTime processedAt
     ) {

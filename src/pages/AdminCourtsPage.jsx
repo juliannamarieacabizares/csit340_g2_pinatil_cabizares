@@ -4,8 +4,9 @@ import {
   adminCreateCourt,
   adminUpdateCourt,
   adminUpdateCourtStatus,
-} from '../authApi';
+} from '../adminApi';
 import Modal from '../components/Modal';
+import CourtClosures from '../components/CourtClosures';
 import './AdminCourtsPage.css';
 
 const EMPTY_FORM = { courtName: '', description: '', hourlyRate: '', courtStatus: 'ACTIVE' };
@@ -195,6 +196,7 @@ export default function AdminCourtsPage() {
     }
   }
 
+  const orderedCourts = [...courts].sort((a,b) => a.courtName.localeCompare(b.courtName, "en", {numeric:true, sensitivity:"base"}));
   return (
     <div className="adm-courts-page">
       <section className="adm-hero">
@@ -246,7 +248,7 @@ export default function AdminCourtsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {courts.map((court) => {
+                  {orderedCourts.map((court) => {
                     const status = (court.courtStatus || 'ACTIVE').toUpperCase();
                     const isActive = status === 'ACTIVE';
                     const busy = busyId === court.courtId;
@@ -301,6 +303,7 @@ export default function AdminCourtsPage() {
             </div>
           )}
         </section>
+        <CourtClosures courts={orderedCourts} />
       </div>
 
       {modalOpen && (

@@ -4,7 +4,7 @@ import {
   getMyBookings,
   getMyCancellations,
   requestBookingCancellation,
-} from '../authApi';
+} from '../playerApi';
 import './MyBookings.css';
 
 // Screen 5: My Bookings (wireframe 05_Player_My_Bookings).
@@ -54,20 +54,11 @@ function bookingPill(booking) {
   }
 }
 
-function paymentPill(booking, cancellation) {
+function paymentPill(booking) {
   const status = (booking.paymentStatus || '').toUpperCase();
 
+  if (status === 'REFUND_NEEDED') return { label: 'Refund Needed', tone: 'refund' };
   if (status === 'REFUNDED') return { label: 'Refunded', tone: 'refunded' };
-
-  // Cancelled after money was sent: the admin still has to send it back.
-  if (
-    booking.bookingStatus === 'CANCELLED'
-    && (status === 'PAID' || status === 'SUBMITTED')
-    && cancellation
-    && Number(cancellation.refundAmount) > 0
-  ) {
-    return { label: 'Refund Needed', tone: 'refund' };
-  }
 
   switch (status) {
     case '':
@@ -112,7 +103,7 @@ function cancelState(booking, cancellation, start, now) {
 
   return {
     enabled: true,
-    note: `Free to cancel until ${cutoff.toLocaleDateString('en-US', {
+    note: `Request cancellation before ${cutoff.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
     })}`,
@@ -128,7 +119,7 @@ function describeBooking(booking, cancellation, now) {
   return {
     booking,
     start,
-    upcoming: end > now && !booking.expired,
+    upcoming: end > now && !booking.expired && booking.bookingStatus !== 'CANCELLED',
     barTone: status.tone === 'cancelled' ? 'muted' : status.tone,
     day: start.getDate(),
     month: start.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
@@ -138,7 +129,7 @@ function describeBooking(booking, cancellation, now) {
       ? 'No gear'
       : gear.map((item) => `${item.quantity} × ${item.name}`).join(', '),
     status,
-    payment: paymentPill(booking, cancellation),
+    payment: paymentPill(booking),
     cancel: cancelState(booking, cancellation, start, now),
     // A live, unpaid-or-unreviewed hold: let the player go back to the payment page.
     canOpenPayment:
@@ -157,6 +148,15 @@ export default function MyBookings() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!selectedBooking) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event) => { if (event.key === 'Escape' && !submitting) { setSelectedBooking(null); setReason(''); } };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); };
+  }, [selectedBooking, submitting]);
 
   // Pure fetch, no state-setting here: the effect and the cancellation
   // handler below each apply the result to state themselves.
@@ -300,6 +300,7 @@ export default function MyBookings() {
       </section>
 
       <div className="mb-body">
+        <p className="mb-guest-link">Booked without an account? <Link to="/find-booking">Find your guest booking</Link>.</p>
         {error && <div className="mb-message error" role="alert">{error}</div>}
         {success && <div className="mb-message success" role="status">{success}</div>}
 
@@ -380,7 +381,7 @@ export default function MyBookings() {
                     disabled={!row.cancel.enabled}
                     onClick={() => openCancellation(row.booking)}
                   >
-                    Cancel Booking
+                    Request cancellation
                   </button>
                   {row.cancel.note && <small>{row.cancel.note}</small>}
                 </div>
@@ -392,9 +393,7 @@ export default function MyBookings() {
         <aside className="mb-rule">
           <strong>CANCELLATION RULE</strong>
           <p>
-            Cancel up to 24 hours before start time. After that the button is
-            locked and only the admin can cancel. Refunds after the cutoff need
-            an admin decision.
+            Request cancellation more than 24 hours before start time. Your request does not cancel the reservation until approved. Refunds follow the cancellation policy.
           </p>
         </aside>
 
@@ -413,12 +412,12 @@ export default function MyBookings() {
             aria-labelledby="mb-modal-title"
             onSubmit={handleCancellation}
           >
-            <h2 id="mb-modal-title">Cancel this booking?</h2>
+            <h2 id="mb-modal-title">Request cancellation?</h2>
 
             <p>
               {selectedBooking.courtName} · booking{' '}
               <strong>{selectedBooking.bookingReference}</strong>. Your request
-              goes to the admin, who approves it.
+              will be reviewed by the administrator. Refunds follow the cancellation policy.
             </p>
 
             <label htmlFor="cancellationReason">Reason for cancellation</label>
@@ -429,9 +428,12 @@ export default function MyBookings() {
               onChange={(event) => setReason(event.target.value)}
               placeholder="Please explain why you want to cancel this booking."
               rows={4}
+              maxLength={2000}
+              autoFocus
               required
             />
 
+            {error && <p className="mb-message error" role="alert">{error}</p>}
             <div className="mb-modal-actions">
               <button
                 type="button"

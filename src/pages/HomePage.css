@@ -564,3 +564,6 @@
     width: 100%;
   }
 }
+
+/* One primary action; keep the original photographic hero. */
+.home-page .home-hero-inner { grid-template-columns: minmax(0, 1fr); }

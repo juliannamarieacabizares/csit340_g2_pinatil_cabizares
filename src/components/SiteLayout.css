@@ -269,3 +269,24 @@
     font-size: 11px;
   }
 }
+
+.site-header-inner { flex-wrap: wrap; gap: 16px; }
+.site-nav { flex-wrap: wrap; gap: 20px; }
+.site-actions { flex-wrap: wrap; }
+.home-page section[id] { scroll-margin-top: 150px; }
+@media (max-width: 620px) { .site-nav { gap: 14px; } .site-brand { max-width: 100%; } }
+
+/* Shared content geometry previously supplied by the retired PlayerLayout. */
+.site-main .pl-container { max-width:1360px; margin:0 auto; padding:28px 40px 48px; }
+.site-main .pl-container.cs-page.has-bar { padding-bottom:104px; }
+.site-header-inner { display:grid; grid-template-columns:1fr auto 1fr; width:min(100% - 48px,1280px); }
+.site-actions { justify-self:end; }
+.site-account { position:relative; }
+.site-account summary { cursor:pointer; font-weight:700; font-size:13px; padding:12px 16px; border:1px solid var(--border); border-radius:9px; }
+.site-account-menu { position:absolute; right:0; top:calc(100% + 8px); min-width:180px; background:white; border:1px solid var(--border); border-radius:10px; padding:6px; box-shadow:0 8px 24px #00275220; }
+.site-account-menu a,.site-account-menu button { display:block; width:100%; text-align:left; padding:10px; color:var(--oxford); background:none; border:0; border-radius:6px; text-decoration:none; font:inherit; font-size:13px; cursor:pointer; }
+.site-account-menu a:hover,.site-account-menu button:hover { background:var(--canvas); }
+.site-session-placeholder { width:80px; }
+.home-page section[id] { scroll-margin-top:100px; }
+@media(max-width:1050px) { .site-header-inner { grid-template-columns:1fr auto; padding:12px 0; } .site-nav { grid-row:2; grid-column:1/-1; padding:8px 0; } .site-actions { grid-row:1; grid-column:2; } .home-page section[id] { scroll-margin-top:160px; } }
+@media(max-width:620px) { .site-main .pl-container { padding:20px 16px 40px; } .site-header-inner { width:calc(100% - 24px); gap:10px; } .site-nav { gap:14px; } }

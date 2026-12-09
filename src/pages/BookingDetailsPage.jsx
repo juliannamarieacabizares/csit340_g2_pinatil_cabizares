@@ -259,7 +259,7 @@ export default function BookingDetailsPage() {
 
         if (!created.guestAccessToken) {
           throw new Error(
-            'The booking was created, but its secure access token was not returned. Please contact the administrator before trying again.'
+            'The booking was created, but its secure access code was not returned. Please contact the administrator before trying again.'
           );
         }
 

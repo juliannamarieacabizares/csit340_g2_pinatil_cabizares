@@ -1,15 +1,16 @@
 package com.cituccs.sims.controller;
 
+import com.cituccs.sims.policy.BookingExpirationPolicy;
+
 import com.cituccs.sims.config.AuthInterceptor;
 import com.cituccs.sims.entity.Booking;
 import com.cituccs.sims.entity.BookingCancellation;
 import com.cituccs.sims.entity.BookingEquipment;
 import com.cituccs.sims.entity.Payment;
-import com.cituccs.sims.repository.BookingEquipmentRepository;
-import com.cituccs.sims.repository.PaymentRepository;
+import com.cituccs.sims.service.BookingEquipmentService;
+import com.cituccs.sims.service.PaymentService;
 import com.cituccs.sims.service.BookingService;
 import com.cituccs.sims.service.BookingCancellationService;
-import com.cituccs.sims.service.PlayerBookingService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,19 +35,19 @@ public class BookingController {
 
     private final BookingService bookingService;
     private final BookingCancellationService cancellationService;
-    private final BookingEquipmentRepository bookingEquipmentRepository;
-    private final PaymentRepository paymentRepository;
+    private final BookingEquipmentService bookingEquipmentService;
+    private final PaymentService paymentService;
 
     public BookingController(
             BookingService bookingService,
             BookingCancellationService cancellationService,
-            BookingEquipmentRepository bookingEquipmentRepository,
-            PaymentRepository paymentRepository) {
+            BookingEquipmentService bookingEquipmentService,
+            PaymentService paymentService) {
 
         this.bookingService = bookingService;
         this.cancellationService = cancellationService;
-        this.bookingEquipmentRepository = bookingEquipmentRepository;
-        this.paymentRepository = paymentRepository;
+        this.bookingEquipmentService = bookingEquipmentService;
+        this.paymentService = paymentService;
     }
 
     @GetMapping("/my-bookings")
@@ -119,20 +120,17 @@ public class BookingController {
                 ? booking.getEndTime() : booking.getTimeSlot().getEndTime();
         int hours = booking.getHours() != null ? booking.getHours() : 1;
 
-        List<GearLine> gear = bookingEquipmentRepository
-                .findByBookingBookingId(booking.getBookingId())
+        List<GearLine> gear = bookingEquipmentService
+                .getRentalsForBooking(booking.getBookingId())
                 .stream()
                 .map(this::toGearLine)
                 .toList();
 
-        List<Payment> payments = paymentRepository
-                .findByBookingBookingIdOrderByPaymentIdDesc(booking.getBookingId());
-        String paymentStatus = payments.isEmpty() ? null : payments.get(0).getPaymentStatus();
+        Payment latest = paymentService.getLatestPayment(booking.getBookingId());
+        String paymentStatus = latest == null ? null : latest.getPaymentStatus();
 
         // expiresAt is saved in Philippine time, so compare it with Philippine time.
-        boolean expired = "PENDING".equals(booking.getBookingStatus())
-                && booking.getExpiresAt() != null
-                && !booking.getExpiresAt().isAfter(LocalDateTime.now(PlayerBookingService.ZONE));
+        boolean expired = BookingExpirationPolicy.isExpired(booking, LocalDateTime.now(BookingExpirationPolicy.ZONE));
 
         return new BookingResponse(
                 booking.getBookingId(),

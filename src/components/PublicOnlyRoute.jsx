@@ -10,6 +10,6 @@ export default function PublicOnlyRoute() {
   const location = useLocation();
 
   if (isLoading) return <SessionLoading />;
-  if (user) return <Navigate to={location.state?.from?.pathname || homePathFor(user)} replace />;
+  if (user) return <Navigate to={location.state?.from || homePathFor(user)} replace />;
   return <Outlet />;
 }

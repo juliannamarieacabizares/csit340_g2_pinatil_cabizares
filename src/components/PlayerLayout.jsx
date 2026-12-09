@@ -42,7 +42,7 @@ export default function PlayerLayout() {
       <header className="pl-nav">
         <div className="pl-nav-inner">
           <div className="pl-brand">
-            <CampuDinksLogo subtitle="Court Reservation & Rental" size={34} />
+            <CampuDinksLogo subtitle="Court Reservation & Rental" size={34} tone="light" />
           </div>
 
           <nav className="pl-links" aria-label="Main">

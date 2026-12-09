@@ -1,10 +1,10 @@
-
 package com.cituccs.sims.service;
+
+import com.cituccs.sims.policy.BookingExpirationPolicy;
 
 import com.cituccs.sims.entity.Booking;
 import com.cituccs.sims.entity.BookingEquipment;
 import com.cituccs.sims.entity.Payment;
-import com.cituccs.sims.repository.BookingEquipmentRepository;
 import com.cituccs.sims.repository.BookingRepository;
 import com.cituccs.sims.repository.PaymentRepository;
 import com.cituccs.sims.web.PlayerBookingModels.BookingDetails;
@@ -20,7 +20,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -33,20 +32,26 @@ public class PlayerPaymentService {
 
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
 
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
     private final BookingRepository bookingRepository;
-    private final BookingEquipmentRepository bookingEquipmentRepository;
+    private final BookingEquipmentService bookingEquipmentService;
     private final PaymentRepository paymentRepository;
+    private final PaymentService paymentService;
     private final String gcashAccountName;
     private final String gcashNumber;
 
     public PlayerPaymentService(BookingRepository bookingRepository,
-                                BookingEquipmentRepository bookingEquipmentRepository,
+                                BookingEquipmentService bookingEquipmentService,
                                 PaymentRepository paymentRepository,
+                                PaymentService paymentService,
                                 @Value("${app.gcash.account-name:Smash Point Pickleball Center}") String gcashAccountName,
                                 @Value("${app.gcash.number:0917 123 4567}") String gcashNumber) {
         this.bookingRepository = bookingRepository;
-        this.bookingEquipmentRepository = bookingEquipmentRepository;
+        this.bookingEquipmentService = bookingEquipmentService;
         this.paymentRepository = paymentRepository;
+        this.paymentService = paymentService;
         this.gcashAccountName = gcashAccountName;
         this.gcashNumber = gcashNumber;
     }
@@ -110,14 +115,14 @@ public class PlayerPaymentService {
                             + ", so it cannot take a payment.");
         }
 
-        LocalDateTime now = LocalDateTime.now(PlayerBookingService.ZONE);
+        LocalDateTime now = LocalDateTime.now(BookingExpirationPolicy.ZONE);
 
-        if (booking.getExpiresAt() != null && !booking.getExpiresAt().isAfter(now)) {
+        if (BookingExpirationPolicy.isExpired(booking, now)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The 30-minute hold ran out. Please book the court again.");
         }
 
-        Payment latest = latestPayment(booking.getBookingId());
+        Payment latest = paymentService.getLatestPayment(booking.getBookingId());
 
         if (latest != null && !"REJECTED".equals(latest.getPaymentStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -126,6 +131,9 @@ public class PlayerPaymentService {
 
         String reference = cleanReference(referenceText);
 
+        // Serialize identical references across bookings and application instances.
+        entityManager.createNativeQuery("select 1 from pg_advisory_xact_lock(hashtextextended(cast(:reference as text), 340))")
+                .setParameter("reference", reference).getSingleResult();
         if (paymentRepository.existsByTransactionReferenceAndPaymentStatusNot(reference, "REJECTED")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This GCash reference was already used. Please check the number.");
@@ -150,16 +158,10 @@ public class PlayerPaymentService {
     // Booking details response
 
     private BookingDetails toDetails(Booking booking) {
-        LocalDateTime now = LocalDateTime.now(PlayerBookingService.ZONE);
+        LocalDateTime now = LocalDateTime.now(BookingExpirationPolicy.ZONE);
 
-        boolean pending = "PENDING".equals(booking.getBookingStatus());
-        LocalDateTime expiresAt = booking.getExpiresAt();
-
-        boolean expired = pending && expiresAt != null && !expiresAt.isAfter(now);
-
-        long secondsLeft = (pending && expiresAt != null && !expired)
-                ? Math.max(0, Duration.between(now, expiresAt).getSeconds())
-                : 0;
+        boolean expired = BookingExpirationPolicy.isExpired(booking, now);
+        long secondsLeft = BookingExpirationPolicy.secondsLeft(booking, now);
 
         LocalTime start = booking.getStartTime() != null
                 ? booking.getStartTime()
@@ -174,7 +176,7 @@ public class PlayerPaymentService {
         List<GearLine> gear = new ArrayList<>();
 
         for (BookingEquipment row :
-                bookingEquipmentRepository.findByBookingBookingId(booking.getBookingId())) {
+                bookingEquipmentService.getRentalsForBooking(booking.getBookingId())) {
             gear.add(new GearLine(
                     row.getEquipment().getEquipmentName(),
                     row.getQuantity(),
@@ -182,7 +184,7 @@ public class PlayerPaymentService {
             ));
         }
 
-        Payment latest = latestPayment(booking.getBookingId());
+        Payment latest = paymentService.getLatestPayment(booking.getBookingId());
 
         PaymentInfo payment = latest == null ? null : new PaymentInfo(
                 latest.getPaymentStatus(),
@@ -212,13 +214,6 @@ public class PlayerPaymentService {
         );
     }
 
-    private Payment latestPayment(Long bookingId) {
-        List<Payment> payments =
-                paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(bookingId);
-
-        return payments.isEmpty() ? null : payments.get(0);
-    }
-
     // Registered-player ownership verification
 
     private void requireOwner(Booking booking, Long userId) {
@@ -231,7 +226,7 @@ public class PlayerPaymentService {
 
     // Guest-token verification
 
-    private void requireGuestAccess(Booking booking, String guestAccessToken) {
+    public static void requireGuestAccess(Booking booking, String guestAccessToken) {
         if (booking.getUser() != null
                 || booking.getGuestAccessTokenHash() == null
                 || guestAccessToken == null
@@ -251,7 +246,7 @@ public class PlayerPaymentService {
         }
     }
 
-    private String hashGuestAccessToken(String token) {
+    private static String hashGuestAccessToken(String token) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));

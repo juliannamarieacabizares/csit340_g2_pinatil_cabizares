@@ -24,7 +24,7 @@ export default function FindBookingPage() {
     }
 
     if (!token) {
-      setError('Please enter your guest access token.');
+      setError('Please enter your guest access code.');
       return;
     }
 
@@ -38,7 +38,7 @@ export default function FindBookingPage() {
       navigate(`/payment/${id}`);
     } catch (requestError) {
       setError(
-        'We could not find your booking using those details. Please check your booking ID and access token.'
+        'We could not find your booking using those details. Please check your booking ID and access code.'
       );
     } finally {
       setLoading(false);
@@ -52,7 +52,7 @@ export default function FindBookingPage() {
           <span className="fb-eyebrow">GUEST BOOKING</span>
           <h1>Find your booking.</h1>
           <p>
-            Enter your booking ID and secure access token to view your
+            Enter your booking ID and secure access code to view your
             reservation and payment status.
           </p>
         </div>
@@ -73,18 +73,18 @@ export default function FindBookingPage() {
           </div>
 
           <div className="fb-field">
-            <label htmlFor="fb-access-token">GUEST ACCESS TOKEN</label>
+            <label htmlFor="fb-access-token">GUEST ACCESS CODE</label>
             <input
               id="fb-access-token"
               type="password"
               autoComplete="off"
-              placeholder="Paste your secure access token"
+              placeholder="Paste your secure access code"
               value={accessToken}
               onChange={(event) => setAccessToken(event.target.value)}
               required
             />
             <span className="fb-hint">
-              Your access token was provided when you created your booking.
+              Your access code was provided when you created your booking.
             </span>
           </div>
 
@@ -99,7 +99,7 @@ export default function FindBookingPage() {
           </button>
 
           <p className="fb-security">
-            Your access token is sent securely and is never added to the URL.
+            Your access code is sent securely and is never added to the URL.
           </p>
         </form>
 

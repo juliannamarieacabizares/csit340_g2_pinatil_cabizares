@@ -1,8 +1,12 @@
 package com.cituccs.sims.service;
 
+import com.cituccs.sims.policy.BookingExpirationPolicy;
+
 import com.cituccs.sims.entity.Booking;
+import com.cituccs.sims.entity.BookingCancellation;
 import com.cituccs.sims.entity.Payment;
 import com.cituccs.sims.entity.User;
+import com.cituccs.sims.repository.BookingCancellationRepository;
 import com.cituccs.sims.repository.BookingRepository;
 import com.cituccs.sims.repository.PaymentRepository;
 import com.cituccs.sims.repository.UserRepository;
@@ -11,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -21,25 +26,28 @@ import java.util.List;
 @Service
 public class AdminPaymentService {
 
-    private static final ZoneId ZONE = ZoneId.of("Asia/Manila");
+    private static final ZoneId ZONE = BookingExpirationPolicy.ZONE;
 
     // Same length as the original 30-minute hold in PlayerBookingService,
     // given back to the player if their payment is rejected so they can
     // try again before the court is released to someone else.
-    private static final int RETRY_HOLD_MINUTES = 30;
+    private static final int RETRY_HOLD_MINUTES = BookingExpirationPolicy.RETRY_HOLD_MINUTES;
 
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
+    private final BookingCancellationRepository bookingCancellationRepository;
 
     public AdminPaymentService(
             PaymentRepository paymentRepository,
             BookingRepository bookingRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            BookingCancellationRepository bookingCancellationRepository) {
 
         this.paymentRepository = paymentRepository;
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
+        this.bookingCancellationRepository = bookingCancellationRepository;
     }
 
     public List<Payment> getPendingPayments() {
@@ -93,7 +101,61 @@ public class AdminPaymentService {
         return payment;
     }
 
+    public org.springframework.data.domain.Page<Payment> getRefundHistory(int page) {
+        if (page < 0 || page > 100000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page.");
+        }
+        return paymentRepository.findRefundHistory(org.springframework.data.domain.PageRequest.of(page, 10));
+    }
+
+    public List<Payment> getPendingRefunds() {
+        return paymentRepository.findByPaymentStatusOrderByCreatedAtAsc("REFUND_NEEDED");
+    }
+
+    // Looked up per payment so the controller never has to reach into the
+    // cancellation module's repository itself. A booking can have at most
+    // one cancellation request (requestCancellation enforces that), so
+    // this is always the one tied to this payment's booking, or zero if
+    // none exists yet.
+    public BigDecimal getRefundAmountForBooking(Long bookingId) {
+        return bookingCancellationRepository.findByBooking_BookingId(bookingId)
+                .map(BookingCancellation::getRefundAmount)
+                .orElse(BigDecimal.ZERO);
+    }
+
+    @Transactional
+    public Payment completeRefund(Long paymentId, Long adminId) {
+        User admin = getAdmin(adminId);
+
+        Long bookingId = paymentRepository.findBookingId(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Payment not found."));
+
+        bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Booking not found."));
+
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Payment not found."));
+
+        if (!"REFUND_NEEDED".equals(payment.getPaymentStatus())
+                || !"CANCELLED".equals(payment.getBooking().getBookingStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Refund is not pending.");
+        }
+
+        payment.setPaymentStatus("REFUNDED");
+        payment.setRefundedAt(LocalDateTime.now(ZONE));
+        payment.setRefundedBy(admin);
+        return paymentRepository.save(payment);
+    }
+
     private Payment getSubmittedPayment(Long paymentId) {
+        Long bookingId = paymentRepository.findBookingId(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found."));
+        bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Payment not found."));

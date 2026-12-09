@@ -1,7 +1,6 @@
 package com.cituccs.sims.controller;
 
 import com.cituccs.sims.entity.Equipment;
-import com.cituccs.sims.repository.BookingEquipmentRepository;
 import com.cituccs.sims.service.EquipmentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,17 +16,14 @@ import java.util.Set;
 public class AdminEquipmentController {
 
     private final EquipmentService equipmentService;
-    private final BookingEquipmentRepository bookingEquipmentRepository;
 
     private static final Set<String> VALID_STATUSES =
             Set.of("ACTIVE", "INACTIVE", "MAINTENANCE");
 
     public AdminEquipmentController(
-            EquipmentService equipmentService,
-            BookingEquipmentRepository bookingEquipmentRepository) {
+            EquipmentService equipmentService) {
 
         this.equipmentService = equipmentService;
-        this.bookingEquipmentRepository = bookingEquipmentRepository;
     }
 
     @GetMapping
@@ -96,17 +92,6 @@ public class AdminEquipmentController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEquipment(@PathVariable Long id) {
-        // Make sure it exists first, so deleting an unknown id reports
-        // 404 instead of a confusing 409.
-        equipmentService.getEquipmentById(id);
-
-        if (bookingEquipmentRepository.existsByEquipment_EquipmentId(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "This equipment has existing bookings and cannot be deleted. Deactivate it instead."
-            );
-        }
-
         equipmentService.deleteEquipment(id);
 
         return ResponseEntity.noContent().build();

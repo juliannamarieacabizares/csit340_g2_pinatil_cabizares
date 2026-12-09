@@ -1,6 +1,6 @@
 // API calls for the player pages (schedule and booking).
-// Uses the same request helper as authApi.js (session cookie + error message from the server).
-import { request } from './authApi';
+// Uses the shared HTTP client.
+import { request } from './apiClient.js';
 
 export const getCourts = () => request('/api/player/courts');
 
@@ -74,3 +74,21 @@ export function submitGuestPayment(bookingId, guestAccessToken, referenceNumber)
     body: JSON.stringify({ referenceNumber }),
   });
 }
+
+export function getMyBookings() {
+  return request('/api/bookings/my-bookings');
+}
+
+export function requestBookingCancellation(bookingId, reason) {
+  return request(`/api/bookings/${bookingId}/cancellation`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function getMyCancellations() {
+  return request('/api/bookings/my-cancellations');
+}
+
+export const getGuestCancellation = (id, token) => request(`/api/guest/bookings/${id}/cancellation`, {headers:{Authorization:`Bearer ${token}`}});
+export const requestGuestCancellation = (id, token, reason) => request(`/api/guest/bookings/${id}/cancellation`, {method:'POST',headers:{Authorization:`Bearer ${token}`},body:JSON.stringify({reason})});

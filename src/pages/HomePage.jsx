@@ -46,9 +46,9 @@ export default function HomePage() {
               <Link to="/schedule" className="home-btn-primary">
                 Book a Court <span aria-hidden="true">→</span>
               </Link>
-              <a href="#how-it-works" className="home-btn-secondary">
+              <Link to="/#how-it-works" className="home-btn-secondary">
                 How it works
-              </a>
+              </Link>
             </div>
 
             <div className="home-hero-note">
@@ -57,29 +57,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <aside className="home-hero-card" aria-label="Court booking summary">
-            <div className="home-hero-card-top">
-              <span>COURTS AVAILABLE</span>
-              <span className="home-live-status"><i /> LIVE</span>
-            </div>
-            <div className="home-hero-card-main">
-              <strong>Pick your</strong>
-              <h2>Perfect court</h2>
-            </div>
-            <div className="home-hero-card-details">
-              <div>
-                <span>WHEN</span>
-                <strong>Choose a date</strong>
-              </div>
-              <div>
-                <span>DURATION</span>
-                <strong>Flexible play time</strong>
-              </div>
-            </div>
-            <Link to="/schedule" className="home-hero-card-link">
-              Check availability <span aria-hidden="true">→</span>
-            </Link>
-          </aside>
+
         </div>
 
         <div className="home-hero-bottom">
@@ -108,35 +86,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-about" id="about">
-        <div className="home-about-mark" aria-hidden="true">
-          <span>C</span>
-        </div>
-
-        <div className="home-about-copy">
-          <span className="home-section-tag">WELCOME TO CAMPUDINKS</span>
-          <h2>MORE THAN A COURT. IT'S YOUR NEXT GREAT GAME.</h2>
-          <p>
-            CampuDinks makes it easier to plan your pickleball sessions.
-            Check court availability, reserve your preferred schedule,
-            and rent the equipment you need—all in one place.
-          </p>
-          <Link to="/schedule" className="home-about-link">
-            Explore available courts <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
-
-      <section className="home-cta">
-        <div>
-          <span className="home-section-tag">YOUR NEXT MATCH IS WAITING</span>
-          <h2>GOT A GAME IN MIND?</h2>
-          <p>Find an available slot and make it happen.</p>
-        </div>
-        <Link to="/schedule" className="home-btn-primary">
-          Find a Court <span aria-hidden="true">→</span>
-        </Link>
-      </section>
     </div>
   );
 }

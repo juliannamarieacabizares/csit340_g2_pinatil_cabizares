@@ -5,7 +5,7 @@ import {
   adminUpdateEquipment,
   adminUpdateEquipmentStatus,
   adminDeleteEquipment,
-} from '../authApi';
+} from '../adminApi';
 import Modal from '../components/Modal';
 import './AdminEquipmentPage.css';
 

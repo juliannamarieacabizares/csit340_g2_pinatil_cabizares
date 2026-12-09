@@ -353,3 +353,40 @@
     display: none;
   }
 }
+
+
+.admin-guest-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #EDF3F8;
+  color: var(--oxford);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.admin-guest-contact {
+  display: block;
+  color: var(--gray-600);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* Local action feedback; retain the existing dashboard palette. */
+.admin-inline-feedback {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #FF8D6D;
+  border-radius: 8px;
+  background: #fff5f1;
+  color: #002752;
+  font-size: 0.875rem;
+}
+.admin-inline-feedback button { margin: 6px 0 0; }
+.admin-cancellation-card:focus { outline: 2px solid #003E93; outline-offset: 3px; }
+
+.admin-refunded-status { padding: .4rem .75rem; border-radius: 2rem; background: #DCFCE7; color: #166534; font-size: .75rem; font-weight: 700; }
+.admin-history-pagination { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+.admin-history-pagination button { width: auto; }

@@ -32,6 +32,33 @@ public class AdminPaymentController {
                 .toList();
     }
 
+    @GetMapping("/refunds")
+    public List<PaymentResponse> getRefunds() {
+        return adminPaymentService.getPendingRefunds()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @GetMapping("/refunds/history")
+    public RefundHistoryResponse getRefundHistory(@RequestParam(defaultValue = "0") int page) {
+        var result = adminPaymentService.getRefundHistory(page);
+        return new RefundHistoryResponse(result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(), result.getTotalPages(), result.getTotalElements());
+    }
+
+    public record RefundHistoryResponse(List<PaymentResponse> content, int page, int totalPages, long totalElements) {}
+
+    @PutMapping("/{paymentId}/refund")
+    public PaymentResponse completeRefund(
+            @PathVariable Long paymentId,
+            HttpServletRequest request) {
+
+        Long adminId = getAuthenticatedUserId(request);
+        Payment payment = adminPaymentService.completeRefund(paymentId, adminId);
+        return toResponse(payment);
+    }
+
     @PutMapping("/{paymentId}/confirm")
     public PaymentResponse confirmPayment(
             @PathVariable Long paymentId,
@@ -75,7 +102,10 @@ public class AdminPaymentController {
                 payment.getPaymentId(),
                 booking.getBookingId(),
                 booking.getBookingReference(),
-                booking.getUser() != null ? booking.getUser().getName() : null,
+                booking.getUser() != null ? booking.getUser().getName() : booking.getGuestName(),
+                booking.getUser() == null,
+                booking.getUser() == null ? booking.getGuestEmail() : null,
+                booking.getUser() == null ? booking.getGuestPhone() : null,
                 booking.getCourt().getCourtName(),
                 booking.getBookingDate(),
                 startTime,
@@ -83,6 +113,9 @@ public class AdminPaymentController {
                 booking.getTotalAmount(),
                 payment.getTransactionReference(),
                 payment.getPaymentStatus(),
+                adminPaymentService.getRefundAmountForBooking(booking.getBookingId()),
+                payment.getRefundedAt(),
+                payment.getRefundedBy() == null ? null : payment.getRefundedBy().getName(),
                 payment.getCreatedAt()
         );
     }
@@ -92,6 +125,9 @@ public class AdminPaymentController {
             Long bookingId,
             String bookingReference,
             String playerName,
+            boolean isGuest,
+            String guestEmail,
+            String guestPhone,
             String courtName,
             LocalDate bookingDate,
             LocalTime startTime,
@@ -99,6 +135,9 @@ public class AdminPaymentController {
             BigDecimal totalAmount,
             String transactionReference,
             String paymentStatus,
+            BigDecimal refundAmount,
+            LocalDateTime refundedAt,
+            String refundedBy,
             LocalDateTime submittedAt
     ) {
     }
