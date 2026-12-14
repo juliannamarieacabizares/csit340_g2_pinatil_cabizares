@@ -1,6 +1,6 @@
-import { request } from './apiClient.js';
+import { request } from "./apiClient.js";
 
-export function listItems(search = '', page = 0, size = 10) {
+export function listItems(search = "", page = 0, size = 10) {
   const params = new URLSearchParams({
     search,
     page: String(page),
@@ -11,21 +11,21 @@ export function listItems(search = '', page = 0, size = 10) {
 }
 
 export function createItem(itemData) {
-  return request('/api/items', {
-    method: 'POST',
+  return request("/api/items", {
+    method: "POST",
     body: JSON.stringify(itemData),
   });
 }
 
 export function updateItem(itemId, itemData) {
   return request(`/api/items/${itemId}`, {
-    method: 'PUT',
+    method: "PUT",
     body: JSON.stringify(itemData),
   });
 }
 
 export function deleteItem(itemId) {
   return request(`/api/items/${itemId}`, {
-    method: 'DELETE',
+    method: "DELETE",
   });
 }

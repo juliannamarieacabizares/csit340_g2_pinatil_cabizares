@@ -18,7 +18,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-    private static final String USER_ID_ATTRIBUTE = com.cituccs.sims.config.AuthInterceptor.USER_ID_ATTRIBUTE;
+    private static final String USER_ID_ATTRIBUTE =
+            com.cituccs.sims.config.AuthInterceptor.USER_ID_ATTRIBUTE;
 
     private final AuthService authService;
 
@@ -28,9 +29,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthModels.UserResponse login(
-            @RequestBody AuthModels.LoginRequest credentials,
-            HttpServletRequest request) {
-        AuthModels.UserResponse user = authService.authenticate(credentials.email(), credentials.password());
+            @RequestBody AuthModels.LoginRequest credentials, HttpServletRequest request) {
+        AuthModels.UserResponse user =
+                authService.authenticate(credentials.email(), credentials.password());
         HttpSession session = request.getSession(true);
         request.changeSessionId();
         session.setAttribute(USER_ID_ATTRIBUTE, user.id());
@@ -56,13 +57,16 @@ public class AuthController {
     }
 
     @PostMapping("/password-reset/request")
-    public Map<String, String> requestPasswordReset(@RequestBody AuthModels.PasswordResetRequest request) {
+    public Map<String, String> requestPasswordReset(
+            @RequestBody AuthModels.PasswordResetRequest request) {
         authService.requestPasswordReset(request.email());
-        return Map.of("message", "If an account exists for that email, reset instructions will be sent.");
+        return Map.of(
+                "message", "If an account exists for that email, reset instructions will be sent.");
     }
 
     @PostMapping("/password-reset/complete")
-    public Map<String, String> completePasswordReset(@RequestBody AuthModels.PasswordUpdateRequest request) {
+    public Map<String, String> completePasswordReset(
+            @RequestBody AuthModels.PasswordUpdateRequest request) {
         authService.completePasswordReset(request.token(), request.password());
         return Map.of("message", "Your password has been updated. You can now sign in.");
     }

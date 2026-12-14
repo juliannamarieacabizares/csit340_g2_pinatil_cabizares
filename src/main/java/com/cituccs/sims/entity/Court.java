@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -34,8 +33,7 @@ public class Court {
         createdAt = LocalDateTime.now();
     }
 
-    public Court() {
-    }
+    public Court() {}
 
     public Long getCourtId() {
         return courtId;

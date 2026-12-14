@@ -1,16 +1,16 @@
-import { useState } from 'react';
-import { changePassword, updateProfile } from '../authApi';
-import CourtArt from '../components/CourtArt';
-import { useAuth } from '../hooks/useAuth';
-import './ProfilePage.css';
+import { useState } from "react";
+import { changePassword, updateProfile } from "../authApi";
+import CourtArt from "../components/CourtArt";
+import { useAuth } from "../hooks/useAuth";
+import "./ProfilePage.css";
 
 function initials(name) {
-  return (name || '')
+  return (name || "")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((word) => word[0])
-    .join('')
+    .join("")
     .toUpperCase();
 }
 
@@ -18,23 +18,23 @@ export default function ProfilePage() {
   const { user, setUser } = useAuth();
 
   const [profileForm, setProfileForm] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
+    name: user?.name || "",
+    email: user?.email || "",
   });
-  const [profileStatus, setProfileStatus] = useState({ type: '', text: '' });
+  const [profileStatus, setProfileStatus] = useState({ type: "", text: "" });
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
-  const [passwordStatus, setPasswordStatus] = useState({ type: '', text: '' });
+  const [passwordStatus, setPasswordStatus] = useState({ type: "", text: "" });
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
-    setProfileStatus({ type: '', text: '' });
+    setProfileStatus({ type: "", text: "" });
     setIsSavingProfile(true);
     try {
       const updated = await updateProfile({
@@ -42,10 +42,10 @@ export default function ProfilePage() {
         email: profileForm.email,
       });
       setUser(updated);
-      setProfileForm({ name: updated.name || '', email: updated.email || '' });
-      setProfileStatus({ type: 'success', text: 'Profile details updated.' });
+      setProfileForm({ name: updated.name || "", email: updated.email || "" });
+      setProfileStatus({ type: "success", text: "Profile details updated." });
     } catch (err) {
-      setProfileStatus({ type: 'error', text: err.message });
+      setProfileStatus({ type: "error", text: err.message });
     } finally {
       setIsSavingProfile(false);
     }
@@ -53,10 +53,10 @@ export default function ProfilePage() {
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    setPasswordStatus({ type: '', text: '' });
+    setPasswordStatus({ type: "", text: "" });
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordStatus({ type: 'error', text: 'New passwords do not match.' });
+      setPasswordStatus({ type: "error", text: "New passwords do not match." });
       return;
     }
 
@@ -66,19 +66,23 @@ export default function ProfilePage() {
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
       setPasswordStatus({
-        type: 'success',
-        text: res.message || 'Your password has been updated.',
+        type: "success",
+        text: res.message || "Your password has been updated.",
       });
     } catch (err) {
-      setPasswordStatus({ type: 'error', text: err.message });
+      setPasswordStatus({ type: "error", text: err.message });
     } finally {
       setIsSavingPassword(false);
     }
   };
 
-  const roleLabel = user?.role === 'ADMIN' ? 'Administrator' : 'Player';
+  const roleLabel = user?.role === "ADMIN" ? "Administrator" : "Player";
 
   return (
     <div className="pf-page">
@@ -101,7 +105,9 @@ export default function ProfilePage() {
             <h2>{user?.name}</h2>
             <p>{user?.email}</p>
           </div>
-          <span className={`pf-role-pill ${user?.role === 'ADMIN' ? 'admin' : 'player'}`}>
+          <span
+            className={`pf-role-pill ${user?.role === "ADMIN" ? "admin" : "player"}`}
+          >
             {roleLabel}
           </span>
         </section>
@@ -116,7 +122,7 @@ export default function ProfilePage() {
             {profileStatus.text && (
               <p
                 className={`pf-message ${profileStatus.type}`}
-                role={profileStatus.type === 'error' ? 'alert' : 'status'}
+                role={profileStatus.type === "error" ? "alert" : "status"}
               >
                 {profileStatus.text}
               </p>
@@ -129,7 +135,9 @@ export default function ProfilePage() {
                   id="profile-name"
                   type="text"
                   value={profileForm.name}
-                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, name: e.target.value })
+                  }
                   placeholder="Your full name"
                   required
                 />
@@ -141,7 +149,9 @@ export default function ProfilePage() {
                   id="profile-email"
                   type="email"
                   value={profileForm.email}
-                  onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, email: e.target.value })
+                  }
                   placeholder="name@example.com"
                   required
                 />
@@ -164,7 +174,7 @@ export default function ProfilePage() {
                   className="pf-btn pf-btn-save"
                   disabled={isSavingProfile}
                 >
-                  {isSavingProfile ? 'Saving...' : 'Save Changes'}
+                  {isSavingProfile ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>
@@ -179,7 +189,7 @@ export default function ProfilePage() {
             {passwordStatus.text && (
               <p
                 className={`pf-message ${passwordStatus.type}`}
-                role={passwordStatus.type === 'error' ? 'alert' : 'status'}
+                role={passwordStatus.type === "error" ? "alert" : "status"}
               >
                 {passwordStatus.text}
               </p>
@@ -187,14 +197,19 @@ export default function ProfilePage() {
 
             <form className="pf-form" onSubmit={handlePasswordSubmit}>
               <div className="pf-field">
-                <label htmlFor="profile-current-password">Current password</label>
+                <label htmlFor="profile-current-password">
+                  Current password
+                </label>
                 <input
                   id="profile-current-password"
                   type="password"
                   autoComplete="current-password"
                   value={passwordForm.currentPassword}
                   onChange={(e) =>
-                    setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+                    setPasswordForm({
+                      ...passwordForm,
+                      currentPassword: e.target.value,
+                    })
                   }
                   placeholder="Enter current password"
                   required
@@ -211,7 +226,10 @@ export default function ProfilePage() {
                   maxLength={72}
                   value={passwordForm.newPassword}
                   onChange={(e) =>
-                    setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+                    setPasswordForm({
+                      ...passwordForm,
+                      newPassword: e.target.value,
+                    })
                   }
                   placeholder="At least 8 characters"
                   required
@@ -219,7 +237,9 @@ export default function ProfilePage() {
               </div>
 
               <div className="pf-field">
-                <label htmlFor="profile-confirm-password">Confirm new password</label>
+                <label htmlFor="profile-confirm-password">
+                  Confirm new password
+                </label>
                 <input
                   id="profile-confirm-password"
                   type="password"
@@ -228,7 +248,10 @@ export default function ProfilePage() {
                   maxLength={72}
                   value={passwordForm.confirmPassword}
                   onChange={(e) =>
-                    setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+                    setPasswordForm({
+                      ...passwordForm,
+                      confirmPassword: e.target.value,
+                    })
                   }
                   placeholder="Re-enter new password"
                   required
@@ -241,7 +264,7 @@ export default function ProfilePage() {
                   className="pf-btn pf-btn-primary"
                   disabled={isSavingPassword}
                 >
-                  {isSavingPassword ? 'Updating...' : 'Update Password'}
+                  {isSavingPassword ? "Updating..." : "Update Password"}
                 </button>
               </div>
             </form>

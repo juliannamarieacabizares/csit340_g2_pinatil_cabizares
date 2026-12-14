@@ -22,7 +22,8 @@ public interface BookingEquipmentRepository extends JpaRepository<BookingEquipme
 
     // How many pieces of one equipment are already used by active bookings
     // that overlap the given time window (CONFIRMED, or PENDING with a live hold).
-    @Query("""
+    @Query(
+            """
             select coalesce(sum(be.quantity), 0L) from BookingEquipment be
             where be.equipment.equipmentId = :equipmentId
               and be.booking.bookingDate = :date
@@ -32,9 +33,10 @@ public interface BookingEquipmentRepository extends JpaRepository<BookingEquipme
               and coalesce(be.booking.startTime, be.booking.timeSlot.startTime) < :endTime
               and coalesce(be.booking.endTime, be.booking.timeSlot.endTime) > :startTime
             """)
-    Long sumBookedQuantity(@Param("equipmentId") Long equipmentId,
-                           @Param("date") LocalDate date,
-                           @Param("startTime") LocalTime startTime,
-                           @Param("endTime") LocalTime endTime,
-                           @Param("now") LocalDateTime now);
+    Long sumBookedQuantity(
+            @Param("equipmentId") Long equipmentId,
+            @Param("date") LocalDate date,
+            @Param("startTime") LocalTime startTime,
+            @Param("endTime") LocalTime endTime,
+            @Param("now") LocalDateTime now);
 }

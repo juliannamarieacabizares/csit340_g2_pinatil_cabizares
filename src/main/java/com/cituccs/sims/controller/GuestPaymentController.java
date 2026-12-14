@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.controller;
 
 import com.cituccs.sims.service.PlayerPaymentService;
@@ -43,28 +42,20 @@ public class GuestPaymentController {
         String token = extractToken(authorization);
 
         return paymentService.submitGuestReference(
-                bookingId,
-                token,
-                request == null ? null : request.referenceNumber()
-        );
+                bookingId, token, request == null ? null : request.referenceNumber());
     }
 
     private String extractToken(String authorization) {
-        if (authorization == null
-                || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Guest access token is required."
-            );
+                    HttpStatus.UNAUTHORIZED, "Guest access token is required.");
         }
 
         String token = authorization.substring(7).trim();
 
         if (token.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Guest access token is required."
-            );
+                    HttpStatus.UNAUTHORIZED, "Guest access token is required.");
         }
 
         return token;

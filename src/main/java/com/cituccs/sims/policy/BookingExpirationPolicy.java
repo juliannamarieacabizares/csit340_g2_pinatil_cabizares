@@ -21,7 +21,8 @@ public final class BookingExpirationPolicy {
 
     public static long secondsLeft(Booking booking, LocalDateTime now) {
         return "PENDING".equals(booking.getBookingStatus())
-                && booking.getExpiresAt() != null && !isExpired(booking, now)
+                        && booking.getExpiresAt() != null
+                        && !isExpired(booking, now)
                 ? Math.max(0, Duration.between(now, booking.getExpiresAt()).getSeconds())
                 : 0;
     }

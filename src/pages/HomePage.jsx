@@ -1,22 +1,24 @@
-
-import { Link } from 'react-router-dom';
-import './HomePage.css';
+import { Link } from "react-router-dom";
+import "./HomePage.css";
 
 const steps = [
   {
-    number: '01',
-    title: 'Choose your court',
-    description: 'Explore our pickleball courts and check the available playing hours.',
+    number: "01",
+    title: "Choose your court",
+    description:
+      "Explore our pickleball courts and check the available playing hours.",
   },
   {
-    number: '02',
-    title: 'Pick your time',
-    description: 'Select your preferred date, starting time, and playing duration.',
+    number: "02",
+    title: "Pick your time",
+    description:
+      "Select your preferred date, starting time, and playing duration.",
   },
   {
-    number: '03',
-    title: 'Book and play',
-    description: 'Add rental equipment if needed, complete your booking, and get ready to play.',
+    number: "03",
+    title: "Book and play",
+    description:
+      "Add rental equipment if needed, complete your booking, and get ready to play.",
   },
 ];
 
@@ -39,7 +41,8 @@ export default function HomePage() {
 
             <p>
               Your next match is just a few clicks away. Discover available
-              courts, choose your playing time, and reserve your game with CampuDinks.
+              courts, choose your playing time, and reserve your game with
+              CampuDinks.
             </p>
 
             <div className="home-hero-actions">
@@ -56,8 +59,6 @@ export default function HomePage() {
               No account required to make a booking
             </div>
           </div>
-
-
         </div>
 
         <div className="home-hero-bottom">
@@ -85,7 +86,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
     </div>
   );
 }

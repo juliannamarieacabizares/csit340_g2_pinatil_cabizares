@@ -1,10 +1,14 @@
+import { useState } from "react";
+import { login } from "../authApi";
 
-import { useState } from 'react';
-import { login } from '../authApi';
-
-export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, notice }) {
-  const [credentials, setCredentials] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
+export default function Login({
+  onSwitchToRegister,
+  onForgotPassword,
+  onLogin,
+  notice,
+}) {
+  const [credentials, setCredentials] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
@@ -13,7 +17,7 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsSubmitting(true);
 
     try {
@@ -34,12 +38,12 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
           src="/campudinks-logo.webp"
           alt="CampuDinks Pickleball"
           style={{
-            width: '88px',
-            height: '88px',
-            objectFit: 'contain',
-            display: 'block',
-            margin: '0 auto',
-            borderRadius: '16px'
+            width: "88px",
+            height: "88px",
+            objectFit: "contain",
+            display: "block",
+            margin: "0 auto",
+            borderRadius: "16px",
           }}
         />
       </div>
@@ -97,12 +101,12 @@ export default function Login({ onSwitchToRegister, onForgotPassword, onLogin, n
         </button>
 
         <button className="auth-submit" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Signing in...' : 'Sign in'}
+          {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
       <p className="auth-switch-row">
-        Don't have an account?{' '}
+        Don't have an account?{" "}
         <button
           className="auth-switch"
           type="button"

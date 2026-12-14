@@ -51,25 +51,21 @@ public class BookingController {
     }
 
     @GetMapping("/my-bookings")
-    public List<BookingResponse> getMyBookings(
-            HttpServletRequest httpRequest) {
+    public List<BookingResponse> getMyBookings(HttpServletRequest httpRequest) {
 
         Long userId = getAuthenticatedUserId(httpRequest);
 
-        return bookingService.getBookingsByUser(userId)
-                .stream()
+        return bookingService.getBookingsByUser(userId).stream()
                 .map(this::toBookingResponse)
                 .toList();
     }
 
     @GetMapping("/my-cancellations")
-    public List<CancellationResponse> getMyCancellations(
-            HttpServletRequest httpRequest) {
+    public List<CancellationResponse> getMyCancellations(HttpServletRequest httpRequest) {
 
         Long userId = getAuthenticatedUserId(httpRequest);
 
-        return cancellationService.getCancellationsByUser(userId)
-                .stream()
+        return cancellationService.getCancellationsByUser(userId).stream()
                 .map(this::toCancellationResponse)
                 .toList();
     }
@@ -83,27 +79,17 @@ public class BookingController {
         Long userId = getAuthenticatedUserId(httpRequest);
 
         BookingCancellation cancellation =
-                cancellationService.requestCancellation(
-                        userId,
-                        bookingId,
-                        request.reason()
-                );
+                cancellationService.requestCancellation(userId, bookingId, request.reason());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(toCancellationResponse(cancellation));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toCancellationResponse(cancellation));
     }
 
     private Long getAuthenticatedUserId(HttpServletRequest httpRequest) {
 
-        Object userIdAttribute = httpRequest.getAttribute(
-                AuthInterceptor.USER_ID_ATTRIBUTE
-        );
+        Object userIdAttribute = httpRequest.getAttribute(AuthInterceptor.USER_ID_ATTRIBUTE);
 
         if (!(userIdAttribute instanceof Long userId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Please sign in."
-            );
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in.");
         }
 
         return userId;
@@ -114,23 +100,28 @@ public class BookingController {
         // Older rows have no start/end/hours of their own; fall back to
         // their single time slot so every booking (old or new) renders
         // correctly.
-        LocalTime startTime = booking.getStartTime() != null
-                ? booking.getStartTime() : booking.getTimeSlot().getStartTime();
-        LocalTime endTime = booking.getEndTime() != null
-                ? booking.getEndTime() : booking.getTimeSlot().getEndTime();
+        LocalTime startTime =
+                booking.getStartTime() != null
+                        ? booking.getStartTime()
+                        : booking.getTimeSlot().getStartTime();
+        LocalTime endTime =
+                booking.getEndTime() != null
+                        ? booking.getEndTime()
+                        : booking.getTimeSlot().getEndTime();
         int hours = booking.getHours() != null ? booking.getHours() : 1;
 
-        List<GearLine> gear = bookingEquipmentService
-                .getRentalsForBooking(booking.getBookingId())
-                .stream()
-                .map(this::toGearLine)
-                .toList();
+        List<GearLine> gear =
+                bookingEquipmentService.getRentalsForBooking(booking.getBookingId()).stream()
+                        .map(this::toGearLine)
+                        .toList();
 
         Payment latest = paymentService.getLatestPayment(booking.getBookingId());
         String paymentStatus = latest == null ? null : latest.getPaymentStatus();
 
         // expiresAt is saved in Philippine time, so compare it with Philippine time.
-        boolean expired = BookingExpirationPolicy.isExpired(booking, LocalDateTime.now(BookingExpirationPolicy.ZONE));
+        boolean expired =
+                BookingExpirationPolicy.isExpired(
+                        booking, LocalDateTime.now(BookingExpirationPolicy.ZONE));
 
         return new BookingResponse(
                 booking.getBookingId(),
@@ -147,19 +138,15 @@ public class BookingController {
                 booking.getEquipmentAmount(),
                 booking.getTotalAmount(),
                 paymentStatus,
-                booking.getCreatedAt()
-        );
+                booking.getCreatedAt());
     }
 
     private GearLine toGearLine(BookingEquipment bookingEquipment) {
         return new GearLine(
-                bookingEquipment.getEquipment().getEquipmentName(),
-                bookingEquipment.getQuantity()
-        );
+                bookingEquipment.getEquipment().getEquipmentName(), bookingEquipment.getQuantity());
     }
 
-    private CancellationResponse toCancellationResponse(
-            BookingCancellation cancellation) {
+    private CancellationResponse toCancellationResponse(BookingCancellation cancellation) {
 
         return new CancellationResponse(
                 cancellation.getCancellationId(),
@@ -168,20 +155,12 @@ public class BookingController {
                 cancellation.getCancellationStatus(),
                 cancellation.getReason(),
                 cancellation.getRefundAmount(),
-                cancellation.getRequestedAt()
-        );
+                cancellation.getRequestedAt());
     }
 
-    public record CancellationRequest(
-            String reason
-    ) {
-    }
+    public record CancellationRequest(String reason) {}
 
-    public record GearLine(
-            String name,
-            Integer quantity
-    ) {
-    }
+    public record GearLine(String name, Integer quantity) {}
 
     public record BookingResponse(
             Long bookingId,
@@ -198,9 +177,7 @@ public class BookingController {
             BigDecimal equipmentAmount,
             BigDecimal totalAmount,
             String paymentStatus,
-            LocalDateTime createdAt
-    ) {
-    }
+            LocalDateTime createdAt) {}
 
     public record CancellationResponse(
             Long cancellationId,
@@ -209,7 +186,5 @@ public class BookingController {
             String cancellationStatus,
             String reason,
             BigDecimal refundAmount,
-            LocalDateTime requestedAt
-    ) {
-    }
+            LocalDateTime requestedAt) {}
 }

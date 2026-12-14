@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.config;
 
 import com.cituccs.sims.entity.Role;
@@ -25,9 +24,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            Object handler) {
+            HttpServletRequest request, HttpServletResponse response, Object handler) {
 
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
@@ -36,37 +33,32 @@ public class AuthInterceptor implements HandlerInterceptor {
         String path = request.getRequestURI().substring(request.getContextPath().length());
 
         if ("GET".equalsIgnoreCase(request.getMethod())
-                && ("/api/player/courts".equals(path)
-                || "/api/player/schedule-all".equals(path))) {
+                && ("/api/player/courts".equals(path) || "/api/player/schedule-all".equals(path))) {
             return true;
         }
 
         HttpSession session = request.getSession(false);
 
-        if (session == null ||
-                !(session.getAttribute(USER_ID_ATTRIBUTE) instanceof Long userId)) {
+        if (session == null || !(session.getAttribute(USER_ID_ATTRIBUTE) instanceof Long userId)) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Please sign in."
-            );
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in.");
         }
 
         request.setAttribute(USER_ID_ATTRIBUTE, userId);
 
         if (request.getRequestURI().startsWith("/api/admin/")) {
 
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.UNAUTHORIZED,
-                            "Please sign in again."
-                    ));
+            User user =
+                    userRepository
+                            .findById(userId)
+                            .orElseThrow(
+                                    () ->
+                                            new ResponseStatusException(
+                                                    HttpStatus.UNAUTHORIZED,
+                                                    "Please sign in again."));
 
             if (user.getRole() != Role.ADMIN) {
-                throw new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "Admins only."
-                );
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admins only.");
             }
         }
 

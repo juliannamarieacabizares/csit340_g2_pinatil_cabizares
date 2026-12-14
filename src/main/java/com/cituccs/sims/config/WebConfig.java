@@ -1,3 +1,4 @@
+
 package com.cituccs.sims.config;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -21,9 +22,11 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         Set<String> origins = new LinkedHashSet<>();
+
         if (frontendUrl != null && !frontendUrl.isBlank()) {
             origins.add(frontendUrl.trim());
         }
+
         Arrays.stream(configuredOrigins)
                 .map(String::trim)
                 .filter(origin -> !origin.isEmpty())

@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.controller;
 
 import com.cituccs.sims.entity.Court;
@@ -18,8 +17,7 @@ public class AdminCourtController {
 
     private final CourtService courtService;
 
-    private static final Set<String> VALID_STATUSES =
-            Set.of("ACTIVE", "INACTIVE", "MAINTENANCE");
+    private static final Set<String> VALID_STATUSES = Set.of("ACTIVE", "INACTIVE", "MAINTENANCE");
 
     public AdminCourtController(CourtService courtService) {
         this.courtService = courtService;
@@ -51,9 +49,7 @@ public class AdminCourtController {
     }
 
     @PutMapping("/{id}")
-    public Court updateCourt(
-            @PathVariable Long id,
-            @RequestBody CourtRequest request) {
+    public Court updateCourt(@PathVariable Long id, @RequestBody CourtRequest request) {
 
         validateCourt(request);
 
@@ -67,16 +63,10 @@ public class AdminCourtController {
     }
 
     @PatchMapping("/{id}/status")
-    public Court updateCourtStatus(
-            @PathVariable Long id,
-            @RequestBody StatusRequest request) {
+    public Court updateCourtStatus(@PathVariable Long id, @RequestBody StatusRequest request) {
 
-        if (request.status() == null ||
-                !VALID_STATUSES.contains(request.status().toUpperCase())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid court status."
-            );
+        if (request.status() == null || !VALID_STATUSES.contains(request.status().toUpperCase())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid court status.");
         }
 
         Court court = courtService.getCourtById(id);
@@ -86,30 +76,17 @@ public class AdminCourtController {
     }
 
     private void validateCourt(CourtRequest request) {
-        if (request.courtName() == null ||
-                request.courtName().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Court name is required."
-            );
+        if (request.courtName() == null || request.courtName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Court name is required.");
         }
 
-        if (request.hourlyRate() == null ||
-                request.hourlyRate().compareTo(BigDecimal.ZERO) <= 0) {
+        if (request.hourlyRate() == null || request.hourlyRate().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Hourly rate must be greater than zero."
-            );
+                    HttpStatus.BAD_REQUEST, "Hourly rate must be greater than zero.");
         }
     }
 
-    public record CourtRequest(
-            String courtName,
-            String description,
-            BigDecimal hourlyRate
-    ) {
-    }
+    public record CourtRequest(String courtName, String description, BigDecimal hourlyRate) {}
 
-    public record StatusRequest(String status) {
-    }
+    public record StatusRequest(String status) {}
 }

@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { registerAccount } from '../authApi';
+import { useState } from "react";
+import { registerAccount } from "../authApi";
 
 export default function Register({ onSwitchToLogin }) {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
@@ -17,10 +17,10 @@ export default function Register({ onSwitchToLogin }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (formData.password !== formData.confirmPassword) {
-      setError('The passwords do not match.');
+      setError("The passwords do not match.");
       return;
     }
 
@@ -31,7 +31,7 @@ export default function Register({ onSwitchToLogin }) {
         email: formData.email,
         password: formData.password,
       });
-      onSwitchToLogin('Account created. Sign in to continue.');
+      onSwitchToLogin("Account created. Sign in to continue.");
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -45,9 +45,14 @@ export default function Register({ onSwitchToLogin }) {
       <span className="auth-badge">New Player</span>
       <h1 className="auth-heading">Create your account</h1>
       <p className="auth-description">
-        Register to book courts, rent paddles &amp; balls, and track your schedule.
+        Register to book courts, rent paddles &amp; balls, and track your
+        schedule.
       </p>
-      {error && <p className="form-message form-message-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-message form-message-error" role="alert">
+          {error}
+        </p>
+      )}
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="form-field">
           <label htmlFor="register-name">Full name</label>
@@ -106,12 +111,16 @@ export default function Register({ onSwitchToLogin }) {
           />
         </div>
         <button className="auth-submit" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating account...' : 'Create account'}
+          {isSubmitting ? "Creating account..." : "Create account"}
         </button>
       </form>
       <p className="auth-switch-row">
-        Already have an account?{' '}
-        <button className="auth-switch" type="button" onClick={() => onSwitchToLogin()}>
+        Already have an account?{" "}
+        <button
+          className="auth-switch"
+          type="button"
+          onClick={() => onSwitchToLogin()}
+        >
           Sign in
         </button>
       </p>

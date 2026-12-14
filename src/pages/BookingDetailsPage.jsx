@@ -1,49 +1,48 @@
-
-import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   createBooking,
   createGuestBooking,
   getBookingOptions,
   getGuestBookingOptions,
-} from '../playerApi';
-import { useAuth } from '../hooks/useAuth';
-import './BookingDetailsPage.css';
+} from "../playerApi";
+import { useAuth } from "../hooks/useAuth";
+import "./BookingDetailsPage.css";
 
 const MAX_HOURS = 3;
 
 function clock(t) {
-  const [h, m] = t.split(':').map(Number);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const hh = String(h % 12 === 0 ? 12 : h % 12).padStart(2, '0');
-  return `${hh}:${String(m).padStart(2, '0')} ${ampm}`;
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hh = String(h % 12 === 0 ? 12 : h % 12).padStart(2, "0");
+  return `${hh}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
 function longDate(dateStr) {
-  return new Date(`${dateStr}T00:00:00`).toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
+  return new Date(`${dateStr}T00:00:00`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
   });
 }
 
 function peso(n) {
   const value = Number(n);
   const whole = Number.isInteger(value);
-  return `₱${value.toLocaleString('en-PH', {
+  return `₱${value.toLocaleString("en-PH", {
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
 function gearLetter(name) {
-  const short = name.replace(/^pickleball\s+/i, '').trim() || name;
+  const short = name.replace(/^pickleball\s+/i, "").trim() || name;
   return short.charAt(0).toUpperCase();
 }
 
 function pesoFull(n) {
-  return `₱${Number(n).toLocaleString('en-PH', {
+  return `₱${Number(n).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -56,24 +55,24 @@ export default function BookingDetailsPage() {
 
   const isAuthenticated = Boolean(user);
 
-  const courtId = searchParams.get('courtId');
-  const date = searchParams.get('date');
-  const startTime = searchParams.get('startTime');
+  const courtId = searchParams.get("courtId");
+  const date = searchParams.get("date");
+  const startTime = searchParams.get("startTime");
   const startHours = Math.min(
-    Math.max(Number(searchParams.get('hours')) || 1, 1),
-    MAX_HOURS
+    Math.max(Number(searchParams.get("hours")) || 1, 1),
+    MAX_HOURS,
   );
 
   const [hours, setHours] = useState(startHours);
   const [options, setOptions] = useState(null);
   const [qty, setQty] = useState({});
-  const [loadError, setLoadError] = useState('');
-  const [submitError, setSubmitError] = useState('');
+  const [loadError, setLoadError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const [guestName, setGuestName] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
+  const [guestName, setGuestName] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
 
   const requestId = useRef(0);
 
@@ -96,7 +95,7 @@ export default function BookingDetailsPage() {
       .then((data) => {
         if (current !== requestId.current) return;
 
-        setLoadError('');
+        setLoadError("");
         setOptions(data);
 
         if (data.hours !== forHours) {
@@ -109,7 +108,7 @@ export default function BookingDetailsPage() {
           data.equipment.forEach((e) => {
             next[e.equipmentId] = Math.min(
               previous[e.equipmentId] ?? 0,
-              e.available
+              e.available,
             );
           });
 
@@ -126,7 +125,7 @@ export default function BookingDetailsPage() {
     if (authLoading || missingDetails) return;
 
     setOptions(null);
-    setLoadError('');
+    setLoadError("");
     loadOptions(hours);
 
     return () => {
@@ -191,10 +190,7 @@ export default function BookingDetailsPage() {
     };
   });
 
-  const gearSubtotal = gearLines.reduce(
-    (sum, line) => sum + line.subtotal,
-    0
-  );
+  const gearSubtotal = gearLines.reduce((sum, line) => sum + line.subtotal, 0);
 
   const total = Number(options.courtFee) + gearSubtotal;
 
@@ -210,21 +206,23 @@ export default function BookingDetailsPage() {
   }
 
   async function handleConfirm() {
-    setSubmitError('');
+    setSubmitError("");
 
     if (!isAuthenticated) {
       if (!guestName.trim() || !guestEmail.trim() || !guestPhone.trim()) {
-        setSubmitError('Please complete your name, email address, and phone number.');
+        setSubmitError(
+          "Please complete your name, email address, and phone number.",
+        );
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())) {
-        setSubmitError('Please enter a valid email address.');
+        setSubmitError("Please enter a valid email address.");
         return;
       }
 
       if (guestPhone.trim().length > 30) {
-        setSubmitError('Your phone number must not exceed 30 characters.');
+        setSubmitError("Your phone number must not exceed 30 characters.");
         return;
       }
     }
@@ -259,13 +257,13 @@ export default function BookingDetailsPage() {
 
         if (!created.guestAccessToken) {
           throw new Error(
-            'The booking was created, but its secure access code was not returned. Please contact the administrator before trying again.'
+            "The booking was created, but its secure access code was not returned. Please contact the administrator before trying again.",
           );
         }
 
         sessionStorage.setItem(
           `campudinks_guest_token_${created.bookingId}`,
-          created.guestAccessToken
+          created.guestAccessToken,
         );
       }
 
@@ -281,7 +279,7 @@ export default function BookingDetailsPage() {
   }
 
   const courtLabel = `${options.court.courtName}${
-    options.court.description ? ` · ${options.court.description}` : ''
+    options.court.description ? ` · ${options.court.description}` : ""
   }`;
 
   return (
@@ -298,12 +296,7 @@ export default function BookingDetailsPage() {
             viewBox="0 0 400 96"
             aria-hidden="true"
           >
-            <g
-              fill="none"
-              stroke="#002752"
-              strokeOpacity="0.2"
-              strokeWidth="3"
-            >
+            <g fill="none" stroke="#002752" strokeOpacity="0.2" strokeWidth="3">
               <rect x="1.5" y="1.5" width="397" height="93" />
               <line x1="120" y1="0" x2="120" y2="96" />
               <line x1="200" y1="0" x2="200" y2="96" />
@@ -350,16 +343,16 @@ export default function BookingDetailsPage() {
               <button
                 key={h}
                 type="button"
-                className={`bd-pill${options.hours === h ? ' on' : ''}`}
+                className={`bd-pill${options.hours === h ? " on" : ""}`}
                 disabled={h > options.maxHours}
                 title={
                   h > options.maxHours
-                    ? 'The next hour is not available'
+                    ? "The next hour is not available"
                     : undefined
                 }
                 onClick={() => setHours(h)}
               >
-                {h} {h === 1 ? 'hour' : 'hours'}
+                {h} {h === 1 ? "hour" : "hours"}
               </button>
             ))}
 
@@ -386,7 +379,7 @@ export default function BookingDetailsPage() {
             {gearLines.map((line, index) => (
               <div
                 key={line.equipmentId}
-                className={`bd-item${line.quantity > 0 ? ' has-qty' : ''}`}
+                className={`bd-item${line.quantity > 0 ? " has-qty" : ""}`}
               >
                 <span className={`bd-icon c${index % 3}`}>
                   {gearLetter(line.name)}
@@ -398,7 +391,7 @@ export default function BookingDetailsPage() {
                 </div>
 
                 <span className="bd-left">
-                  {line.available > 0 ? `${line.available} left` : 'Sold out'}
+                  {line.available > 0 ? `${line.available} left` : "Sold out"}
                 </span>
 
                 <div className="bd-counter">
@@ -499,8 +492,8 @@ export default function BookingDetailsPage() {
             <ul className="bd-lines">
               <li>
                 <span>
-                  Court fee ({peso(rate)} × {options.hours}{' '}
-                  {options.hours === 1 ? 'hr' : 'hrs'})
+                  Court fee ({peso(rate)} × {options.hours}{" "}
+                  {options.hours === 1 ? "hr" : "hrs"})
                 </span>
                 <b>{peso(options.courtFee)}</b>
               </li>
@@ -537,14 +530,10 @@ export default function BookingDetailsPage() {
               disabled={submitting || authLoading}
               onClick={handleConfirm}
             >
-              {submitting
-                ? 'LOCKING IT IN…'
-                : 'CONFIRM & PROCEED TO PAYMENT'}
+              {submitting ? "LOCKING IT IN…" : "CONFIRM & PROCEED TO PAYMENT"}
             </button>
 
-            <p className="bd-note">
-              The price is checked again by the server.
-            </p>
+            <p className="bd-note">The price is checked again by the server.</p>
           </section>
 
           <section className="bd-hold">

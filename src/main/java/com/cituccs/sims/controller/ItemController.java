@@ -30,7 +30,8 @@ public class ItemController {
     }
 
     @PutMapping("/{id}")
-    public ItemModels.ItemResponse update(@PathVariable("id") Long id, @RequestBody ItemModels.ItemRequest request) {
+    public ItemModels.ItemResponse update(
+            @PathVariable("id") Long id, @RequestBody ItemModels.ItemRequest request) {
         return itemService.update(id, request);
     }
 

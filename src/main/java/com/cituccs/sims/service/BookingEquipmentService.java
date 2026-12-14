@@ -28,7 +28,9 @@ public class BookingEquipmentService {
 
     private final EquipmentRepository equipmentRepository;
 
-    public BookingEquipmentService(BookingEquipmentRepository bookingEquipmentRepository, EquipmentRepository equipmentRepository) {
+    public BookingEquipmentService(
+            BookingEquipmentRepository bookingEquipmentRepository,
+            EquipmentRepository equipmentRepository) {
         this.bookingEquipmentRepository = bookingEquipmentRepository;
         this.equipmentRepository = equipmentRepository;
     }
@@ -38,7 +40,8 @@ public class BookingEquipmentService {
     }
 
     public BookingEquipment getBookingEquipmentById(Long id) {
-        return bookingEquipmentRepository.findById(id)
+        return bookingEquipmentRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Booking equipment not found"));
     }
 
@@ -49,22 +52,25 @@ public class BookingEquipmentService {
     public void deleteBookingEquipment(Long id) {
         bookingEquipmentRepository.deleteById(id);
     }
+
     public boolean hasBookingHistory(Long id) {
         return bookingEquipmentRepository.existsByEquipment_EquipmentId(id);
     }
 
     @Transactional(readOnly = true)
-    public List<EquipmentOption> getOptions(LocalDate date, LocalTime windowStart, LocalTime windowEnd, LocalDateTime now) {
+    public List<EquipmentOption> getOptions(
+            LocalDate date, LocalTime windowStart, LocalTime windowEnd, LocalDateTime now) {
         List<EquipmentOption> options = new ArrayList<>();
 
-        for (Equipment e : equipmentRepository.findByEquipmentStatusOrderByEquipmentIdAsc("ACTIVE")) {
-            options.add(new EquipmentOption(
-                    e.getEquipmentId(),
-                    e.getEquipmentName(),
-                    e.getDescription(),
-                    e.getRentalFee(),
-                    availableQuantity(e, date, windowStart, windowEnd, now)
-            ));
+        for (Equipment e :
+                equipmentRepository.findByEquipmentStatusOrderByEquipmentIdAsc("ACTIVE")) {
+            options.add(
+                    new EquipmentOption(
+                            e.getEquipmentId(),
+                            e.getEquipmentName(),
+                            e.getDescription(),
+                            e.getRentalFee(),
+                            availableQuantity(e, date, windowStart, windowEnd, now)));
         }
 
         return options;
@@ -73,16 +79,20 @@ public class BookingEquipmentService {
     public record Rental(BigDecimal amount, List<BookingEquipment> rows) {}
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Rental prepareRental(Booking booking, List<EquipmentLine> lines, LocalDate date, LocalTime windowStart, LocalTime windowEnd, LocalDateTime now) {
+    public Rental prepareRental(
+            Booking booking,
+            List<EquipmentLine> lines,
+            LocalDate date,
+            LocalTime windowStart,
+            LocalTime windowEnd,
+            LocalDateTime now) {
         // Merge equipment lines and ignore zero quantities.
         Map<Long, Integer> wanted = new LinkedHashMap<>();
 
         if (lines != null) {
             for (EquipmentLine line : lines) {
 
-                if (line == null
-                        || line.equipmentId() == null
-                        || line.quantity() == null) {
+                if (line == null || line.equipmentId() == null || line.quantity() == null) {
 
                     throw bad("Equipment details are not valid.");
                 }
@@ -92,11 +102,7 @@ public class BookingEquipmentService {
                 }
 
                 if (line.quantity() > 0) {
-                    wanted.merge(
-                            line.equipmentId(),
-                            line.quantity(),
-                            Integer::sum
-                    );
+                    wanted.merge(line.equipmentId(), line.quantity(), Integer::sum);
                 }
             }
         }
@@ -107,8 +113,7 @@ public class BookingEquipmentService {
 
         if (!wanted.isEmpty()) {
 
-            List<Equipment> locked =
-                    equipmentRepository.findAllByIdForUpdate(wanted.keySet());
+            List<Equipment> locked = equipmentRepository.findAllByIdForUpdate(wanted.keySet());
 
             if (locked.size() != wanted.size()) {
                 throw bad("One of the equipment items does not exist.");
@@ -122,25 +127,19 @@ public class BookingEquipmentService {
                     throw bad(e.getEquipmentName() + " is not available for rent.");
                 }
 
-                int available = availableQuantity(
-                        e,
-                        date,
-                        windowStart,
-                        windowEnd,
-                        now
-                );
+                int available = availableQuantity(e, date, windowStart, windowEnd, now);
 
                 if (qty > available) {
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
-                            "Only " + available + " " + e.getEquipmentName()
-                                    + " left for your hours."
-                    );
+                            "Only "
+                                    + available
+                                    + " "
+                                    + e.getEquipmentName()
+                                    + " left for your hours.");
                 }
 
-                BigDecimal subtotal = money(
-                        e.getRentalFee().multiply(BigDecimal.valueOf(qty))
-                );
+                BigDecimal subtotal = money(e.getRentalFee().multiply(BigDecimal.valueOf(qty)));
 
                 equipmentAmount = equipmentAmount.add(subtotal);
 
@@ -167,23 +166,13 @@ public class BookingEquipmentService {
 
     // Total pieces - pieces used by active bookings that overlap the window.
     private int availableQuantity(
-            Equipment e,
-            LocalDate date,
-            LocalTime start,
-            LocalTime end,
-            LocalDateTime now) {
+            Equipment e, LocalDate date, LocalTime start, LocalTime end, LocalDateTime now) {
 
-        Long used = bookingEquipmentRepository.sumBookedQuantity(
-                e.getEquipmentId(),
-                date,
-                start,
-                end,
-                now
-        );
+        Long used =
+                bookingEquipmentRepository.sumBookedQuantity(
+                        e.getEquipmentId(), date, start, end, now);
 
-        int total = e.getTotalQuantity() == null
-                ? 0
-                : e.getTotalQuantity();
+        int total = e.getTotalQuantity() == null ? 0 : e.getTotalQuantity();
 
         return Math.max(0, total - (used == null ? 0 : used.intValue()));
     }
@@ -195,6 +184,7 @@ public class BookingEquipmentService {
     private static ResponseStatusException bad(String message) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
+
     public List<BookingEquipment> getRentalsForBooking(Long bookingId) {
         return bookingEquipmentRepository.findByBookingBookingId(bookingId);
     }

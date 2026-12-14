@@ -29,8 +29,7 @@ public class PasswordResetToken {
     @Column(nullable = false)
     private Instant expiresAt;
 
-    public PasswordResetToken() {
-    }
+    public PasswordResetToken() {}
 
     public PasswordResetToken(User user, String tokenHash, Instant expiresAt) {
         this.user = user;

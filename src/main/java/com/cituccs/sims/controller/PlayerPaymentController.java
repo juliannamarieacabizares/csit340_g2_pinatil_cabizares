@@ -37,7 +37,7 @@ public class PlayerPaymentController {
             @SessionAttribute(AuthInterceptor.USER_ID_ATTRIBUTE) Long userId,
             @PathVariable Long bookingId,
             @RequestBody PaymentRequest request) {
-        return paymentService.submitReference(userId, bookingId,
-                request == null ? null : request.referenceNumber());
+        return paymentService.submitReference(
+                userId, bookingId, request == null ? null : request.referenceNumber());
     }
 }

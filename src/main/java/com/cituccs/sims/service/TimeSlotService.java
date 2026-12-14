@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.entity.TimeSlot;
@@ -20,7 +19,8 @@ public class TimeSlotService {
     }
 
     public TimeSlot getTimeSlotById(Long id) {
-        return timeSlotRepository.findById(id)
+        return timeSlotRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Time slot not found"));
     }
 

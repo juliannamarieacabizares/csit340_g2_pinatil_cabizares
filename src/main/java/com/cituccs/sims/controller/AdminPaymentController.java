@@ -26,33 +26,30 @@ public class AdminPaymentController {
 
     @GetMapping("/pending")
     public List<PaymentResponse> getPendingPayments() {
-        return adminPaymentService.getPendingPayments()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return adminPaymentService.getPendingPayments().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/refunds")
     public List<PaymentResponse> getRefunds() {
-        return adminPaymentService.getPendingRefunds()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return adminPaymentService.getPendingRefunds().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/refunds/history")
     public RefundHistoryResponse getRefundHistory(@RequestParam(defaultValue = "0") int page) {
         var result = adminPaymentService.getRefundHistory(page);
-        return new RefundHistoryResponse(result.getContent().stream().map(this::toResponse).toList(),
-                result.getNumber(), result.getTotalPages(), result.getTotalElements());
+        return new RefundHistoryResponse(
+                result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(),
+                result.getTotalPages(),
+                result.getTotalElements());
     }
 
-    public record RefundHistoryResponse(List<PaymentResponse> content, int page, int totalPages, long totalElements) {}
+    public record RefundHistoryResponse(
+            List<PaymentResponse> content, int page, int totalPages, long totalElements) {}
 
     @PutMapping("/{paymentId}/refund")
     public PaymentResponse completeRefund(
-            @PathVariable Long paymentId,
-            HttpServletRequest request) {
+            @PathVariable Long paymentId, HttpServletRequest request) {
 
         Long adminId = getAuthenticatedUserId(request);
         Payment payment = adminPaymentService.completeRefund(paymentId, adminId);
@@ -61,8 +58,7 @@ public class AdminPaymentController {
 
     @PutMapping("/{paymentId}/confirm")
     public PaymentResponse confirmPayment(
-            @PathVariable Long paymentId,
-            HttpServletRequest request) {
+            @PathVariable Long paymentId, HttpServletRequest request) {
 
         Long adminId = getAuthenticatedUserId(request);
         Payment payment = adminPaymentService.confirmPayment(paymentId, adminId);
@@ -70,9 +66,7 @@ public class AdminPaymentController {
     }
 
     @PutMapping("/{paymentId}/reject")
-    public PaymentResponse rejectPayment(
-            @PathVariable Long paymentId,
-            HttpServletRequest request) {
+    public PaymentResponse rejectPayment(@PathVariable Long paymentId, HttpServletRequest request) {
 
         Long adminId = getAuthenticatedUserId(request);
         Payment payment = adminPaymentService.rejectPayment(paymentId, adminId);
@@ -83,8 +77,7 @@ public class AdminPaymentController {
         Object userId = request.getAttribute(AuthInterceptor.USER_ID_ATTRIBUTE);
 
         if (!(userId instanceof Long)) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Please sign in.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in.");
         }
 
         return (Long) userId;
@@ -93,10 +86,14 @@ public class AdminPaymentController {
     private PaymentResponse toResponse(Payment payment) {
         var booking = payment.getBooking();
 
-        LocalTime startTime = booking.getStartTime() != null
-                ? booking.getStartTime() : booking.getTimeSlot().getStartTime();
-        LocalTime endTime = booking.getEndTime() != null
-                ? booking.getEndTime() : booking.getTimeSlot().getEndTime();
+        LocalTime startTime =
+                booking.getStartTime() != null
+                        ? booking.getStartTime()
+                        : booking.getTimeSlot().getStartTime();
+        LocalTime endTime =
+                booking.getEndTime() != null
+                        ? booking.getEndTime()
+                        : booking.getTimeSlot().getEndTime();
 
         return new PaymentResponse(
                 payment.getPaymentId(),
@@ -116,8 +113,7 @@ public class AdminPaymentController {
                 adminPaymentService.getRefundAmountForBooking(booking.getBookingId()),
                 payment.getRefundedAt(),
                 payment.getRefundedBy() == null ? null : payment.getRefundedBy().getName(),
-                payment.getCreatedAt()
-        );
+                payment.getCreatedAt());
     }
 
     public record PaymentResponse(
@@ -138,7 +134,5 @@ public class AdminPaymentController {
             BigDecimal refundAmount,
             LocalDateTime refundedAt,
             String refundedBy,
-            LocalDateTime submittedAt
-    ) {
-    }
+            LocalDateTime submittedAt) {}
 }

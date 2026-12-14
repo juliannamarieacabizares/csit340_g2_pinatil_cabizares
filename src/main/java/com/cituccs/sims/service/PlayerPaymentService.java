@@ -32,8 +32,7 @@ public class PlayerPaymentService {
 
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
 
-    @jakarta.persistence.PersistenceContext
-    private jakarta.persistence.EntityManager entityManager;
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
 
     private final BookingRepository bookingRepository;
     private final BookingEquipmentService bookingEquipmentService;
@@ -42,12 +41,14 @@ public class PlayerPaymentService {
     private final String gcashAccountName;
     private final String gcashNumber;
 
-    public PlayerPaymentService(BookingRepository bookingRepository,
-                                BookingEquipmentService bookingEquipmentService,
-                                PaymentRepository paymentRepository,
-                                PaymentService paymentService,
-                                @Value("${app.gcash.account-name:Smash Point Pickleball Center}") String gcashAccountName,
-                                @Value("${app.gcash.number:0917 123 4567}") String gcashNumber) {
+    public PlayerPaymentService(
+            BookingRepository bookingRepository,
+            BookingEquipmentService bookingEquipmentService,
+            PaymentRepository paymentRepository,
+            PaymentService paymentService,
+            @Value("${app.gcash.account-name:Smash Point Pickleball Center}")
+                    String gcashAccountName,
+            @Value("${app.gcash.number:0917 123 4567}") String gcashNumber) {
         this.bookingRepository = bookingRepository;
         this.bookingEquipmentService = bookingEquipmentService;
         this.paymentRepository = paymentRepository;
@@ -60,8 +61,8 @@ public class PlayerPaymentService {
 
     @Transactional(readOnly = true)
     public BookingDetails getDetails(Long userId, Long bookingId) {
-        Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(PlayerPaymentService::notFound);
+        Booking booking =
+                bookingRepository.findById(bookingId).orElseThrow(PlayerPaymentService::notFound);
 
         requireOwner(booking, userId);
 
@@ -72,8 +73,10 @@ public class PlayerPaymentService {
 
     @Transactional
     public BookingDetails submitReference(Long userId, Long bookingId, String referenceText) {
-        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
-                .orElseThrow(PlayerPaymentService::notFound);
+        Booking booking =
+                bookingRepository
+                        .findByIdForUpdate(bookingId)
+                        .orElseThrow(PlayerPaymentService::notFound);
 
         requireOwner(booking, userId);
 
@@ -84,8 +87,8 @@ public class PlayerPaymentService {
 
     @Transactional(readOnly = true)
     public BookingDetails getGuestDetails(Long bookingId, String guestAccessToken) {
-        Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(PlayerPaymentService::notFound);
+        Booking booking =
+                bookingRepository.findById(bookingId).orElseThrow(PlayerPaymentService::notFound);
 
         requireGuestAccess(booking, guestAccessToken);
 
@@ -95,11 +98,12 @@ public class PlayerPaymentService {
     // Guest payment submission
 
     @Transactional
-    public BookingDetails submitGuestReference(Long bookingId,
-                                               String guestAccessToken,
-                                               String referenceText) {
-        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
-                .orElseThrow(PlayerPaymentService::notFound);
+    public BookingDetails submitGuestReference(
+            Long bookingId, String guestAccessToken, String referenceText) {
+        Booking booking =
+                bookingRepository
+                        .findByIdForUpdate(bookingId)
+                        .orElseThrow(PlayerPaymentService::notFound);
 
         requireGuestAccess(booking, guestAccessToken);
 
@@ -110,32 +114,41 @@ public class PlayerPaymentService {
 
     private BookingDetails processReference(Booking booking, String referenceText) {
         if (!"PENDING".equals(booking.getBookingStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This booking is " + booking.getBookingStatus().toLowerCase()
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This booking is "
+                            + booking.getBookingStatus().toLowerCase()
                             + ", so it cannot take a payment.");
         }
 
         LocalDateTime now = LocalDateTime.now(BookingExpirationPolicy.ZONE);
 
         if (BookingExpirationPolicy.isExpired(booking, now)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "The 30-minute hold ran out. Please book the court again.");
         }
 
         Payment latest = paymentService.getLatestPayment(booking.getBookingId());
 
         if (latest != null && !"REJECTED".equals(latest.getPaymentStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A payment reference was already sent for this booking.");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "A payment reference was already sent for this booking.");
         }
 
         String reference = cleanReference(referenceText);
 
         // Serialize identical references across bookings and application instances.
-        entityManager.createNativeQuery("select 1 from pg_advisory_xact_lock(hashtextextended(cast(:reference as text), 340))")
-                .setParameter("reference", reference).getSingleResult();
-        if (paymentRepository.existsByTransactionReferenceAndPaymentStatusNot(reference, "REJECTED")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+        entityManager
+                .createNativeQuery(
+                        "select 1 from pg_advisory_xact_lock(hashtextextended(cast(:reference as"
+                                + " text), 340))")
+                .setParameter("reference", reference)
+                .getSingleResult();
+        if (paymentRepository.existsByTransactionReferenceAndPaymentStatusNot(
+                reference, "REJECTED")) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "This GCash reference was already used. Please check the number.");
         }
 
@@ -163,13 +176,15 @@ public class PlayerPaymentService {
         boolean expired = BookingExpirationPolicy.isExpired(booking, now);
         long secondsLeft = BookingExpirationPolicy.secondsLeft(booking, now);
 
-        LocalTime start = booking.getStartTime() != null
-                ? booking.getStartTime()
-                : booking.getTimeSlot().getStartTime();
+        LocalTime start =
+                booking.getStartTime() != null
+                        ? booking.getStartTime()
+                        : booking.getTimeSlot().getStartTime();
 
-        LocalTime end = booking.getEndTime() != null
-                ? booking.getEndTime()
-                : booking.getTimeSlot().getEndTime();
+        LocalTime end =
+                booking.getEndTime() != null
+                        ? booking.getEndTime()
+                        : booking.getTimeSlot().getEndTime();
 
         int hours = booking.getHours() != null ? booking.getHours() : 1;
 
@@ -177,21 +192,25 @@ public class PlayerPaymentService {
 
         for (BookingEquipment row :
                 bookingEquipmentService.getRentalsForBooking(booking.getBookingId())) {
-            gear.add(new GearLine(
-                    row.getEquipment().getEquipmentName(),
-                    row.getQuantity(),
-                    row.getSubtotal()
-            ));
+            gear.add(
+                    new GearLine(
+                            row.getEquipment().getEquipmentName(),
+                            row.getQuantity(),
+                            row.getSubtotal()));
         }
 
         Payment latest = paymentService.getLatestPayment(booking.getBookingId());
 
-        PaymentInfo payment = latest == null ? null : new PaymentInfo(
-                latest.getPaymentStatus(),
-                latest.getPaymentMethod(),
-                latest.getTransactionReference(),
-                latest.getCreatedAt() == null ? null : latest.getCreatedAt().toString()
-        );
+        PaymentInfo payment =
+                latest == null
+                        ? null
+                        : new PaymentInfo(
+                                latest.getPaymentStatus(),
+                                latest.getPaymentMethod(),
+                                latest.getTransactionReference(),
+                                latest.getCreatedAt() == null
+                                        ? null
+                                        : latest.getCreatedAt().toString());
 
         return new BookingDetails(
                 booking.getBookingId(),
@@ -210,8 +229,7 @@ public class PlayerPaymentService {
                 booking.getEquipmentAmount(),
                 booking.getTotalAmount(),
                 payment,
-                new GcashInfo(gcashAccountName, gcashNumber)
-        );
+                new GcashInfo(gcashAccountName, gcashNumber));
     }
 
     // Registered-player ownership verification
@@ -236,10 +254,10 @@ public class PlayerPaymentService {
 
         String suppliedHash = hashGuestAccessToken(guestAccessToken);
 
-        boolean matches = MessageDigest.isEqual(
-                booking.getGuestAccessTokenHash().getBytes(StandardCharsets.UTF_8),
-                suppliedHash.getBytes(StandardCharsets.UTF_8)
-        );
+        boolean matches =
+                MessageDigest.isEqual(
+                        booking.getGuestAccessTokenHash().getBytes(StandardCharsets.UTF_8),
+                        suppliedHash.getBytes(StandardCharsets.UTF_8));
 
         if (!matches) {
             throw notFound();
@@ -262,7 +280,8 @@ public class PlayerPaymentService {
         String digits = text == null ? "" : text.replaceAll("[\\s-]", "");
 
         if (!digits.matches("\\d{10,20}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Please enter the GCash reference number (10 to 20 digits).");
         }
 
@@ -270,9 +289,6 @@ public class PlayerPaymentService {
     }
 
     private static ResponseStatusException notFound() {
-        return new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Booking not found."
-        );
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found.");
     }
 }

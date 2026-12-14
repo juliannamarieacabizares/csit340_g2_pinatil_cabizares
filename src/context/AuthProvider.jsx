@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getCurrentUser, logout } from '../authApi';
-import { AuthContext } from './AuthContext';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getCurrentUser, logout } from "../authApi";
+import { AuthContext } from "./AuthContext";
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

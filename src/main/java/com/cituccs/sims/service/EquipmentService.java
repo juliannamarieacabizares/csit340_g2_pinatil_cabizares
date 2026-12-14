@@ -15,7 +15,9 @@ public class EquipmentService {
 
     private final BookingEquipmentService bookingEquipmentService;
 
-    public EquipmentService(EquipmentRepository equipmentRepository, BookingEquipmentService bookingEquipmentService) {
+    public EquipmentService(
+            EquipmentRepository equipmentRepository,
+            BookingEquipmentService bookingEquipmentService) {
         this.equipmentRepository = equipmentRepository;
         this.bookingEquipmentService = bookingEquipmentService;
     }
@@ -25,7 +27,8 @@ public class EquipmentService {
     }
 
     public Equipment getEquipmentById(Long id) {
-        return equipmentRepository.findById(id)
+        return equipmentRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Equipment not found"));
     }
 
@@ -35,11 +38,17 @@ public class EquipmentService {
 
     @Transactional
     public void deleteEquipment(Long id) {
-        equipmentRepository.findAllByIdForUpdate(java.util.Set.of(id)).stream().findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
+        equipmentRepository.findAllByIdForUpdate(java.util.Set.of(id)).stream()
+                .findFirst()
+                .orElseThrow(
+                        () ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Equipment not found"));
         if (bookingEquipmentService.hasBookingHistory(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This equipment has existing bookings and cannot be deleted. Deactivate it instead.");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This equipment has existing bookings and cannot be deleted. Deactivate it"
+                            + " instead.");
         }
         equipmentRepository.deleteById(id);
     }

@@ -25,23 +25,22 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthModels.UserResponse> register(@RequestBody AuthModels.RegisterRequest request) {
+    public ResponseEntity<AuthModels.UserResponse> register(
+            @RequestBody AuthModels.RegisterRequest request) {
         AuthModels.UserResponse user = userService.registerUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
     @PutMapping("/profile")
     public AuthModels.UserResponse updateProfile(
-            @RequestBody AuthModels.UpdateProfileRequest request,
-            HttpServletRequest httpRequest) {
+            @RequestBody AuthModels.UpdateProfileRequest request, HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute(AuthInterceptor.USER_ID_ATTRIBUTE);
         return userService.updateProfile(userId, request);
     }
 
     @PutMapping("/password")
     public Map<String, String> changePassword(
-            @RequestBody AuthModels.ChangePasswordRequest request,
-            HttpServletRequest httpRequest) {
+            @RequestBody AuthModels.ChangePasswordRequest request, HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute(AuthInterceptor.USER_ID_ATTRIBUTE);
         userService.changePassword(userId, request);
         return Map.of("message", "Your password has been updated.");

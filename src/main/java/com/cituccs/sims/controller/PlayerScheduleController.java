@@ -25,8 +25,7 @@ import java.util.*;
 @RequestMapping("/api/player")
 public class PlayerScheduleController {
 
-    @PersistenceContext
-    private EntityManager em;
+    @PersistenceContext private EntityManager em;
 
     private final BookingRepository bookingRepository;
     private final com.cituccs.sims.service.CourtClosureService closureService;
@@ -34,21 +33,25 @@ public class PlayerScheduleController {
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
     private static final ZoneId ZONE = BookingExpirationPolicy.ZONE;
 
-    public PlayerScheduleController(BookingRepository bookingRepository, com.cituccs.sims.service.CourtClosureService closureService) {
+    public PlayerScheduleController(
+            BookingRepository bookingRepository,
+            com.cituccs.sims.service.CourtClosureService closureService) {
         this.closureService = closureService;
         this.bookingRepository = bookingRepository;
     }
 
     // One active booking on a date (a CONFIRMED booking, or a PENDING one with a live hold).
-    private record Window(LocalTime start, LocalTime end, boolean confirmed) {
-    }
+    private record Window(LocalTime start, LocalTime end, boolean confirmed) {}
 
     // 1) List of active courts
     @GetMapping("/courts")
     public List<Map<String, Object>> courts() {
-        List<Court> courts = em.createQuery(
-                "select c from Court c where c.courtStatus = 'ACTIVE' order by c.courtId",
-                Court.class).getResultList();
+        List<Court> courts =
+                em.createQuery(
+                                "select c from Court c where c.courtStatus = 'ACTIVE' order by"
+                                        + " c.courtId",
+                                Court.class)
+                        .getResultList();
 
         List<Map<String, Object>> result = new ArrayList<>();
         for (Court c : courts) {
@@ -67,21 +70,30 @@ public class PlayerScheduleController {
     public Map<String, Object> scheduleAll(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
 
-        List<Court> courts = em.createQuery(
-                "select c from Court c where c.courtStatus = 'ACTIVE' order by c.courtId",
-                Court.class).getResultList();
+        List<Court> courts =
+                em.createQuery(
+                                "select c from Court c where c.courtStatus = 'ACTIVE' order by"
+                                        + " c.courtId",
+                                Court.class)
+                        .getResultList();
 
         // facility hours for this weekday
         String dayPrefix = date.getDayOfWeek().name().substring(0, 3).toLowerCase();
         FacilityHours hours = null;
-        for (FacilityHours f : em.createQuery("select f from FacilityHours f", FacilityHours.class).getResultList()) {
-            if (f.getDayOfWeek() != null && f.getDayOfWeek().trim().toLowerCase().startsWith(dayPrefix)) {
+        for (FacilityHours f :
+                em.createQuery("select f from FacilityHours f", FacilityHours.class)
+                        .getResultList()) {
+            if (f.getDayOfWeek() != null
+                    && f.getDayOfWeek().trim().toLowerCase().startsWith(dayPrefix)) {
                 hours = f;
                 break;
             }
         }
-        boolean dayClosed = hours == null || !hours.isOpen()
-                || hours.getOpeningTime() == null || hours.getClosingTime() == null;
+        boolean dayClosed =
+                hours == null
+                        || !hours.isOpen()
+                        || hours.getOpeningTime() == null
+                        || hours.getClosingTime() == null;
 
         LocalDateTime now = LocalDateTime.now(ZONE);
 
@@ -93,7 +105,9 @@ public class PlayerScheduleController {
             LocalTime start = (LocalTime) row[1];
             LocalTime end = (LocalTime) row[2];
             boolean confirmed = "CONFIRMED".equals(row[3]);
-            windowsByCourt.computeIfAbsent(courtId, k -> new ArrayList<>()).add(new Window(start, end, confirmed));
+            windowsByCourt
+                    .computeIfAbsent(courtId, k -> new ArrayList<>())
+                    .add(new Window(start, end, confirmed));
         }
 
         List<Map<String, Object>> courtList = new ArrayList<>();
@@ -106,17 +120,21 @@ public class PlayerScheduleController {
             courtList.add(m);
         }
 
-        List<TimeSlot> slots = em.createQuery(
-                "select t from TimeSlot t where t.active = true order by t.startTime",
-                TimeSlot.class).getResultList();
+        List<TimeSlot> slots =
+                em.createQuery(
+                                "select t from TimeSlot t where t.active = true order by"
+                                        + " t.startTime",
+                                TimeSlot.class)
+                        .getResultList();
 
         Set<Long> closedCourts = closureService.closedCourts(date);
         List<Map<String, Object>> slotList = new ArrayList<>();
 
         for (TimeSlot t : slots) {
-            boolean outside = dayClosed
-                    || t.getStartTime().isBefore(hours.getOpeningTime())
-                    || t.getEndTime().isAfter(hours.getClosingTime());
+            boolean outside =
+                    dayClosed
+                            || t.getStartTime().isBefore(hours.getOpeningTime())
+                            || t.getEndTime().isAfter(hours.getClosingTime());
             boolean past = date.atTime(t.getStartTime()).isBefore(now);
 
             List<String> statuses = new ArrayList<>();

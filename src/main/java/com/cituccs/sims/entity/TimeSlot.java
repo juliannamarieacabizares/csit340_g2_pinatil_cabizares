@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -25,8 +24,7 @@ public class TimeSlot {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
-    public TimeSlot() {
-    }
+    public TimeSlot() {}
 
     public Long getSlotId() {
         return slotId;

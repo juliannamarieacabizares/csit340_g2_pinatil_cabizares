@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.controller;
 
 import com.cituccs.sims.entity.TimeSlot;
@@ -32,8 +31,7 @@ public class AdminTimeSlotController {
     }
 
     @PostMapping
-    public ResponseEntity<TimeSlot> createTimeSlot(
-            @RequestBody TimeSlotRequest request) {
+    public ResponseEntity<TimeSlot> createTimeSlot(@RequestBody TimeSlotRequest request) {
 
         validateTimeSlot(request);
 
@@ -49,9 +47,7 @@ public class AdminTimeSlotController {
     }
 
     @PutMapping("/{id}")
-    public TimeSlot updateTimeSlot(
-            @PathVariable Long id,
-            @RequestBody TimeSlotRequest request) {
+    public TimeSlot updateTimeSlot(@PathVariable Long id, @RequestBody TimeSlotRequest request) {
 
         validateTimeSlot(request);
 
@@ -65,14 +61,10 @@ public class AdminTimeSlotController {
 
     @PatchMapping("/{id}/status")
     public TimeSlot updateTimeSlotStatus(
-            @PathVariable Long id,
-            @RequestBody StatusRequest request) {
+            @PathVariable Long id, @RequestBody StatusRequest request) {
 
         if (request.active() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Active status is required."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Active status is required.");
         }
 
         TimeSlot timeSlot = timeSlotService.getTimeSlotById(id);
@@ -84,33 +76,21 @@ public class AdminTimeSlotController {
     private void validateTimeSlot(TimeSlotRequest request) {
         if (request.slotName() == null || request.slotName().isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Time slot name is required."
-            );
+                    HttpStatus.BAD_REQUEST, "Time slot name is required.");
         }
 
         if (request.startTime() == null || request.endTime() == null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Start time and end time are required."
-            );
+                    HttpStatus.BAD_REQUEST, "Start time and end time are required.");
         }
 
         if (!request.endTime().isAfter(request.startTime())) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "End time must be later than start time."
-            );
+                    HttpStatus.BAD_REQUEST, "End time must be later than start time.");
         }
     }
 
-    public record TimeSlotRequest(
-            String slotName,
-            LocalTime startTime,
-            LocalTime endTime
-    ) {
-    }
+    public record TimeSlotRequest(String slotName, LocalTime startTime, LocalTime endTime) {}
 
-    public record StatusRequest(Boolean active) {
-    }
+    public record StatusRequest(Boolean active) {}
 }

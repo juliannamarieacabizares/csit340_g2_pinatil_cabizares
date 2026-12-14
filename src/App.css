@@ -1,4 +1,3 @@
-
 /* AUTHENTICATION LAYOUT */
 
 .App,
@@ -42,7 +41,7 @@
 .auth-visual::before {
   position: absolute;
   inset: 0;
-  background: url('/pickleball-paddle.jpg') center 54% / cover no-repeat;
+  background: url("/pickleball-paddle.jpg") center 54% / cover no-repeat;
   content: "";
   opacity: 0.38;
 }
@@ -98,7 +97,7 @@
 .auth-visual-content p {
   max-width: 410px;
   margin: 22px 0 0;
-  color: #C5D2E0;
+  color: #c5d2e0;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.8;
@@ -108,7 +107,7 @@
   position: relative;
   z-index: 1;
   margin: 26px 0 0;
-  color: #AFC0D3;
+  color: #afc0d3;
   font-family: var(--font-head);
   font-size: 10px;
   font-weight: 700;
@@ -131,8 +130,12 @@
   overflow: hidden;
   background:
     radial-gradient(circle at 88% 16%, rgba(0, 62, 147, 0.1), transparent 28%),
-    radial-gradient(circle at 12% 88%, rgba(191, 232, 0, 0.09), transparent 24%),
-    linear-gradient(140deg, #EDF3F8 0%, #E6EEF6 100%);
+    radial-gradient(
+      circle at 12% 88%,
+      rgba(191, 232, 0, 0.09),
+      transparent 24%
+    ),
+    linear-gradient(140deg, #edf3f8 0%, #e6eef6 100%);
 }
 
 .auth-content-inner {
@@ -156,7 +159,7 @@
   z-index: 1;
   margin-top: auto;
   padding-top: 32px;
-  color: #8491A1;
+  color: #8491a1;
   font-size: 11px;
   font-weight: 600;
   text-align: center;
@@ -275,15 +278,17 @@
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 500;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .form-field input::placeholder {
-  color: #94A3B8;
+  color: #94a3b8;
 }
 
 .form-field input:hover {
-  border-color: #94A3B8;
+  border-color: #94a3b8;
 }
 
 .form-field input:focus {
@@ -336,7 +341,9 @@
   text-decoration: none;
   box-sizing: border-box;
   box-shadow: 4px 4px 0 var(--oxford);
-  transition: transform 100ms ease, box-shadow 100ms ease;
+  transition:
+    transform 100ms ease,
+    box-shadow 100ms ease;
 }
 
 .auth-submit:hover:not(:disabled) {
@@ -398,13 +405,13 @@
 }
 
 .form-message-success {
-  background: #DCFCE7;
+  background: #dcfce7;
   color: #166534;
 }
 
 .form-message-error {
-  background: #FEE2E2;
-  color: #991B1B;
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .auth-loading {
