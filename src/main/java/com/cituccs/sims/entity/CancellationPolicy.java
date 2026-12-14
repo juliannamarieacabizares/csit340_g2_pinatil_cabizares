@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -41,8 +40,7 @@ public class CancellationPolicy {
         createdAt = LocalDateTime.now();
     }
 
-    public CancellationPolicy() {
-    }
+    public CancellationPolicy() {}
 
     public Long getPolicyId() {
         return policyId;
@@ -100,4 +98,3 @@ public class CancellationPolicy {
         return createdAt;
     }
 }
-

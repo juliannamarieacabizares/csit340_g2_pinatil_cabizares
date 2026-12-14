@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.entity.CancellationPolicy;
@@ -20,7 +19,8 @@ public class CancellationPolicyService {
     }
 
     public CancellationPolicy getPolicyById(Long id) {
-        return cancellationPolicyRepository.findById(id)
+        return cancellationPolicyRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Cancellation policy not found"));
     }
 

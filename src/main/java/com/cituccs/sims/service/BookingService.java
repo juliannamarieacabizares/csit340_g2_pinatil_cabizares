@@ -31,7 +31,8 @@ public class BookingService {
     }
 
     public Booking getBookingById(Long id) {
-        return bookingRepository.findById(id)
+        return bookingRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
     }
 

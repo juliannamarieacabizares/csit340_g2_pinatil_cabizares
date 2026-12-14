@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -30,8 +29,7 @@ public class BookingEquipment {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 
-    public BookingEquipment() {
-    }
+    public BookingEquipment() {}
 
     public Long getBookingEquipmentId() {
         return bookingEquipmentId;

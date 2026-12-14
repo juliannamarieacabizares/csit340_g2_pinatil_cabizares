@@ -21,15 +21,19 @@ public class ItemService {
         this.itemRepository = itemRepository;
     }
 
-    public ItemModels.PageResponse<ItemModels.ItemResponse> list(String search, int page, int size) {
+    public ItemModels.PageResponse<ItemModels.ItemResponse> list(
+            String search, int page, int size) {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"));
 
         String term = search == null ? "" : search.trim();
-        Page<Item> result = term.isEmpty()
-                ? itemRepository.findAll(pageable)
-                : itemRepository.findByNameContainingIgnoreCaseOrCategoryContainingIgnoreCase(term, term, pageable);
+        Page<Item> result =
+                term.isEmpty()
+                        ? itemRepository.findAll(pageable)
+                        : itemRepository
+                                .findByNameContainingIgnoreCaseOrCategoryContainingIgnoreCase(
+                                        term, term, pageable);
 
         return new ItemModels.PageResponse<>(
                 result.getContent().stream().map(ItemService::toResponse).toList(),
@@ -58,16 +62,22 @@ public class ItemService {
     }
 
     private Item find(Long id) {
-        return itemRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item not found."));
+        return itemRepository
+                .findById(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item not found."));
     }
 
     private void validate(ItemModels.ItemRequest request) {
         if (request == null
-                || request.name() == null || request.name().isBlank() || request.name().trim().length() > 100
+                || request.name() == null
+                || request.name().isBlank()
+                || request.name().trim().length() > 100
                 || (request.category() != null && request.category().trim().length() > 100)
-                || request.quantity() == null || request.quantity() < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                || request.quantity() == null
+                || request.quantity() < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Enter a name (up to 100 characters) and a quantity of 0 or more.");
         }
     }
@@ -79,6 +89,7 @@ public class ItemService {
     }
 
     private static ItemModels.ItemResponse toResponse(Item item) {
-        return new ItemModels.ItemResponse(item.getId(), item.getName(), item.getCategory(), item.getQuantity());
+        return new ItemModels.ItemResponse(
+                item.getId(), item.getName(), item.getCategory(), item.getQuantity());
     }
 }

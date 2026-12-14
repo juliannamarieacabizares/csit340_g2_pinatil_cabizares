@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.controller;
 
 import com.cituccs.sims.config.AuthInterceptor;
@@ -17,96 +16,86 @@ public class AdminCancellationController {
 
     private final BookingCancellationService cancellationService;
 
-    public AdminCancellationController(
-            BookingCancellationService cancellationService) {
+    public AdminCancellationController(BookingCancellationService cancellationService) {
         this.cancellationService = cancellationService;
     }
 
     @GetMapping
     public List<CancellationResponse> getAllCancellations() {
-        return cancellationService.getAllCancellations()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return cancellationService.getAllCancellations().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/pending")
     public List<CancellationResponse> getPendingCancellations() {
-        return cancellationService.getPendingCancellations()
-                .stream()
+        return cancellationService.getPendingCancellations().stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     @PutMapping("/{cancellationId}/approve")
     public CancellationResponse approveCancellation(
-            @PathVariable Long cancellationId,
-            HttpServletRequest request) {
+            @PathVariable Long cancellationId, HttpServletRequest request) {
 
         Long adminId = getAuthenticatedUserId(request);
 
         BookingCancellation cancellation =
-                cancellationService.approveCancellation(
-                        cancellationId,
-                        adminId
-                );
+                cancellationService.approveCancellation(cancellationId, adminId);
 
         return toResponse(cancellation);
     }
 
     @PutMapping("/{cancellationId}/reject")
     public CancellationResponse rejectCancellation(
-            @PathVariable Long cancellationId,
-            HttpServletRequest request) {
+            @PathVariable Long cancellationId, HttpServletRequest request) {
 
         Long adminId = getAuthenticatedUserId(request);
 
         BookingCancellation cancellation =
-                cancellationService.rejectCancellation(
-                        cancellationId,
-                        adminId
-                );
+                cancellationService.rejectCancellation(cancellationId, adminId);
 
         return toResponse(cancellation);
     }
 
+    // DEMO 2: Diri madawat ang booking ID ug reason. I-pass sa cancelByFacility() para ma-process.
     @PostMapping("/booking/{bookingId}")
-    public CancellationResponse cancelBooking(@PathVariable Long bookingId, @RequestBody Reason body, HttpServletRequest request) {
-        return toResponse(cancellationService.cancelByFacility(bookingId, getAuthenticatedUserId(request), body.reason()));
+    public CancellationResponse cancelBooking(
+            @PathVariable Long bookingId, @RequestBody Reason body, HttpServletRequest request) {
+        return toResponse(
+                cancellationService.cancelByFacility(
+                        bookingId, getAuthenticatedUserId(request), body.reason()));
     }
+
     public record Reason(String reason) {}
 
     private Long getAuthenticatedUserId(HttpServletRequest request) {
-        Object userId = request.getAttribute(
-                AuthInterceptor.USER_ID_ATTRIBUTE
-        );
+        Object userId = request.getAttribute(AuthInterceptor.USER_ID_ATTRIBUTE);
 
         if (!(userId instanceof Long)) {
             throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.UNAUTHORIZED,
-                    "Please sign in."
-            );
+                    org.springframework.http.HttpStatus.UNAUTHORIZED, "Please sign in.");
         }
 
         return (Long) userId;
     }
 
-    private CancellationResponse toResponse(
-            BookingCancellation cancellation) {
+    private CancellationResponse toResponse(BookingCancellation cancellation) {
 
         var preview = cancellationService.getRefundPreview(cancellation);
         return new CancellationResponse(
                 cancellation.getCancellationId(),
                 cancellation.getBooking().getBookingId(),
                 cancellation.getBooking().getBookingReference(),
-                cancellation.getRequestedBy() == null ? cancellation.getBooking().getGuestName() : cancellation.getRequestedBy().getName(),
-                cancellation.getFacilityReason() == null ? cancellation.getReason() : cancellation.getFacilityReason(),
+                cancellation.getRequestedBy() == null
+                        ? cancellation.getBooking().getGuestName()
+                        : cancellation.getRequestedBy().getName(),
+                cancellation.getFacilityReason() == null
+                        ? cancellation.getReason()
+                        : cancellation.getFacilityReason(),
                 cancellation.getCancellationStatus(),
                 preview.amount(),
                 preview.paymentVerificationPending(),
                 cancellation.getRequestedAt(),
-                cancellation.getProcessedAt()
-        );
+                cancellation.getProcessedAt());
     }
 
     public record CancellationResponse(
@@ -119,7 +108,5 @@ public class AdminCancellationController {
             BigDecimal refundAmount,
             boolean paymentVerificationPending,
             LocalDateTime requestedAt,
-            LocalDateTime processedAt
-    ) {
-    }
+            LocalDateTime processedAt) {}
 }

@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -88,8 +87,7 @@ public class Booking {
         createdAt = LocalDateTime.now();
     }
 
-    public Booking() {
-    }
+    public Booking() {}
 
     public Long getBookingId() {
         return bookingId;

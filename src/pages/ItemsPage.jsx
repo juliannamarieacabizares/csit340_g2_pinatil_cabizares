@@ -1,21 +1,21 @@
-import { useEffect, useState } from 'react';
-import { deleteItem, listItems } from '../itemApi';
-import ItemForm from '../components/ItemForm';
-import Modal from '../components/Modal';
-import './ItemsPage.css';
+import { useEffect, useState } from "react";
+import { deleteItem, listItems } from "../itemApi";
+import ItemForm from "../components/ItemForm";
+import Modal from "../components/Modal";
+import "./ItemsPage.css";
 
 const PAGE_SIZE = 5;
 
 export default function ItemsPage() {
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [reloadToken, setReloadToken] = useState(0);
-  const [result, setResult] = useState({ key: '', data: null, error: '' });
+  const [result, setResult] = useState({ key: "", data: null, error: "" });
   const [modal, setModal] = useState(null); // { type: 'form' | 'delete', item }
-  const [deleteError, setDeleteError] = useState('');
+  const [deleteError, setDeleteError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState("");
 
   // Wait a little after typing, then search from the first page.
   useEffect(() => {
@@ -32,10 +32,15 @@ export default function ItemsPage() {
     let active = true;
     listItems({ search: query, page, size: PAGE_SIZE })
       .then((data) => {
-        if (active) setResult({ key: requestKey, data, error: '' });
+        if (active) setResult({ key: requestKey, data, error: "" });
       })
       .catch((requestError) => {
-        if (active) setResult({ key: requestKey, data: null, error: requestError.message });
+        if (active)
+          setResult({
+            key: requestKey,
+            data: null,
+            error: requestError.message,
+          });
       });
     return () => {
       active = false;
@@ -45,7 +50,7 @@ export default function ItemsPage() {
   // Hide the green message after 3 seconds.
   useEffect(() => {
     if (!notice) return undefined;
-    const timer = setTimeout(() => setNotice(''), 3000);
+    const timer = setTimeout(() => setNotice(""), 3000);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -57,7 +62,7 @@ export default function ItemsPage() {
   const reload = () => setReloadToken((token) => token + 1);
   const closeModal = () => {
     setModal(null);
-    setDeleteError('');
+    setDeleteError("");
   };
 
   const handleSaved = (message) => {
@@ -67,14 +72,14 @@ export default function ItemsPage() {
   };
 
   const handleDelete = async () => {
-    setDeleteError('');
+    setDeleteError("");
     setIsDeleting(true);
     try {
       await deleteItem(modal.item.id);
       // If we removed the last row of this page, go back one page.
       if (items.length === 1 && page > 0) setPage(page - 1);
       closeModal();
-      setNotice('Item deleted.');
+      setNotice("Item deleted.");
       reload();
     } catch (requestError) {
       setDeleteError(requestError.message);
@@ -87,7 +92,11 @@ export default function ItemsPage() {
     <>
       <div className="crud-header">
         <h1>Items</h1>
-        <button type="button" className="crud-btn crud-btn-primary" onClick={() => setModal({ type: 'form', item: null })}>
+        <button
+          type="button"
+          className="crud-btn crud-btn-primary"
+          onClick={() => setModal({ type: "form", item: null })}
+        >
           + Add item
         </button>
       </div>
@@ -101,8 +110,16 @@ export default function ItemsPage() {
         onChange={(event) => setSearch(event.target.value)}
       />
 
-      {notice && <p className="crud-notice" role="status">{notice}</p>}
-      {result.error && <p className="crud-error" role="alert">{result.error}</p>}
+      {notice && (
+        <p className="crud-notice" role="status">
+          {notice}
+        </p>
+      )}
+      {result.error && (
+        <p className="crud-error" role="alert">
+          {result.error}
+        </p>
+      )}
 
       <div className="crud-table-wrap">
         <table className="crud-table">
@@ -116,10 +133,18 @@ export default function ItemsPage() {
           </thead>
           <tbody>
             {isLoading && items.length === 0 && (
-              <tr><td colSpan="4" className="crud-empty">Loading...</td></tr>
+              <tr>
+                <td colSpan="4" className="crud-empty">
+                  Loading...
+                </td>
+              </tr>
             )}
             {!isLoading && !result.error && items.length === 0 && (
-              <tr><td colSpan="4" className="crud-empty">No items found.</td></tr>
+              <tr>
+                <td colSpan="4" className="crud-empty">
+                  No items found.
+                </td>
+              </tr>
             )}
             {items.map((item) => (
               <tr key={item.id}>
@@ -127,8 +152,20 @@ export default function ItemsPage() {
                 <td>{item.category}</td>
                 <td className="crud-number">{item.quantity}</td>
                 <td className="crud-number">
-                  <button type="button" className="crud-btn" onClick={() => setModal({ type: 'form', item })}>Edit</button>{' '}
-                  <button type="button" className="crud-btn crud-btn-danger" onClick={() => setModal({ type: 'delete', item })}>Delete</button>
+                  <button
+                    type="button"
+                    className="crud-btn"
+                    onClick={() => setModal({ type: "form", item })}
+                  >
+                    Edit
+                  </button>{" "}
+                  <button
+                    type="button"
+                    className="crud-btn crud-btn-danger"
+                    onClick={() => setModal({ type: "delete", item })}
+                  >
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))}
@@ -137,28 +174,66 @@ export default function ItemsPage() {
       </div>
 
       <div className="crud-pagination">
-        <span>{totalElements} item{totalElements === 1 ? '' : 's'}</span>
+        <span>
+          {totalElements} item{totalElements === 1 ? "" : "s"}
+        </span>
         <div>
-          <button type="button" className="crud-btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-          <span className="crud-page-label">Page {totalPages === 0 ? 0 : page + 1} of {totalPages}</span>
-          <button type="button" className="crud-btn" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</button>
+          <button
+            type="button"
+            className="crud-btn"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            Previous
+          </button>
+          <span className="crud-page-label">
+            Page {totalPages === 0 ? 0 : page + 1} of {totalPages}
+          </span>
+          <button
+            type="button"
+            className="crud-btn"
+            disabled={page + 1 >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
         </div>
       </div>
 
-      {modal?.type === 'form' && (
-        <Modal title={modal.item ? 'Edit item' : 'Add item'} onClose={closeModal}>
-          <ItemForm item={modal.item} onSaved={handleSaved} onCancel={closeModal} />
+      {modal?.type === "form" && (
+        <Modal
+          title={modal.item ? "Edit item" : "Add item"}
+          onClose={closeModal}
+        >
+          <ItemForm
+            item={modal.item}
+            onSaved={handleSaved}
+            onCancel={closeModal}
+          />
         </Modal>
       )}
 
-      {modal?.type === 'delete' && (
+      {modal?.type === "delete" && (
         <Modal title="Delete item" onClose={closeModal}>
-          <p>Delete <strong>{modal.item.name}</strong>? This cannot be undone.</p>
-          {deleteError && <p className="crud-error" role="alert">{deleteError}</p>}
+          <p>
+            Delete <strong>{modal.item.name}</strong>? This cannot be undone.
+          </p>
+          {deleteError && (
+            <p className="crud-error" role="alert">
+              {deleteError}
+            </p>
+          )}
           <div className="crud-actions">
-            <button type="button" className="crud-btn" onClick={closeModal}>Cancel</button>
-            <button type="button" className="crud-btn crud-btn-danger" disabled={isDeleting} onClick={handleDelete}>
-              {isDeleting ? 'Deleting...' : 'Delete'}
+            <button type="button" className="crud-btn" onClick={closeModal}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="crud-btn crud-btn-danger"
+              disabled={isDeleting}
+              onClick={handleDelete}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
             </button>
           </div>
         </Modal>

@@ -19,7 +19,8 @@ public class PaymentService {
     }
 
     public Payment getPaymentById(Long id) {
-        return paymentRepository.findById(id)
+        return paymentRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Payment not found"));
     }
 
@@ -30,8 +31,10 @@ public class PaymentService {
     public void deletePayment(Long id) {
         paymentRepository.deleteById(id);
     }
+
     public Payment getLatestPayment(Long bookingId) {
-        List<Payment> payments = paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(bookingId);
+        List<Payment> payments =
+                paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(bookingId);
         return payments.isEmpty() ? null : payments.get(0);
     }
 }

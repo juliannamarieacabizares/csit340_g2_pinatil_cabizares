@@ -1,22 +1,19 @@
-
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  getPublicCourts,
-  getPublicScheduleAll,
-} from '../playerApi';
-import './CourtSchedulePage.css';
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getPublicCourts, getPublicScheduleAll } from "../playerApi";
+import "./CourtSchedulePage.css";
 
 const MAX_HOURS = 3;
 
 function availabilityError(error) {
-  if (error.status === 401 || error.status === 403) return "Court availability is temporarily unavailable. Please try again later.";
+  if (error.status === 401 || error.status === 403)
+    return "Court availability is temporarily unavailable. Please try again later.";
   return "Unable to load court availability. Please try again later.";
 }
 
 function toDateString(d) {
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
@@ -27,20 +24,20 @@ function addDays(dateStr, n) {
 }
 
 function label(t) {
-  const [h, m] = t.split(':').map(Number);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${ampm}`;
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
 function slotRange(startTime, endTime) {
   const parse = (t) => {
-    const [h, m] = t.split(':').map(Number);
-    return { h, m, ampm: h % 24 >= 12 ? 'PM' : 'AM' };
+    const [h, m] = t.split(":").map(Number);
+    return { h, m, ampm: h % 24 >= 12 ? "PM" : "AM" };
   };
 
   const clock = ({ h, m }) => {
     const h12 = h % 12 === 0 ? 12 : h % 12;
-    return m ? `${h12}:${String(m).padStart(2, '0')}` : `${h12}`;
+    return m ? `${h12}:${String(m).padStart(2, "0")}` : `${h12}`;
   };
 
   const a = parse(startTime);
@@ -52,38 +49,38 @@ function slotRange(startTime, endTime) {
 }
 
 function fullDate(dateStr) {
-  return new Date(`${dateStr}T00:00:00`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
+  return new Date(`${dateStr}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   });
 }
 
 function shortDate(dateStr) {
-  return new Date(`${dateStr}T00:00:00`).toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
+  return new Date(`${dateStr}T00:00:00`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
   });
 }
 
 function peso(n) {
-  return `₱${Number(n).toLocaleString('en-PH', {
+  return `₱${Number(n).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
 function rate(n) {
-  return `${peso(n).replace('.00', '')}/hr`;
+  return `${peso(n).replace(".00", "")}/hr`;
 }
 
 const STATUS_TEXT = {
-  AVAILABLE: 'Available',
-  PENDING_HOLD: 'Pending',
-  RESERVED: 'Reserved',
-  PAST: 'Unavailable',
-  CLOSED: 'Unavailable',
+  AVAILABLE: "Available",
+  PENDING_HOLD: "Pending",
+  RESERVED: "Reserved",
+  PAST: "Unavailable",
+  CLOSED: "Unavailable",
 };
 
 export default function CourtSchedulePage() {
@@ -95,16 +92,16 @@ export default function CourtSchedulePage() {
 
   const [courtsList, setCourtsList] = useState([]);
   const [courtsLoading, setCourtsLoading] = useState(true);
-  const [courtsError, setCourtsError] = useState('');
+  const [courtsError, setCourtsError] = useState("");
 
   const [selectedCourtId, setSelectedCourtId] = useState(null);
 
   const [date, setDate] = useState(today);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [hidePast, setHidePast] = useState(true);
-  const [scheduleView, setScheduleView] = useState('single');
+  const [scheduleView, setScheduleView] = useState("single");
 
   const [pick, setPick] = useState(null);
   const [hours, setHours] = useState(1);
@@ -114,7 +111,7 @@ export default function CourtSchedulePage() {
     let active = true;
 
     setCourtsLoading(true);
-    setCourtsError('');
+    setCourtsError("");
 
     const loadCourts = getPublicCourts;
 
@@ -139,7 +136,7 @@ export default function CourtSchedulePage() {
     let active = true;
 
     setLoading(true);
-    setError('');
+    setError("");
 
     const loadSchedule = () => getPublicScheduleAll(date);
 
@@ -163,8 +160,8 @@ export default function CourtSchedulePage() {
   useEffect(() => {
     if (selectedCourtId && availabilityRef.current) {
       availabilityRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
+        behavior: "smooth",
+        block: "nearest",
       });
     }
   }, [selectedCourtId]);
@@ -174,14 +171,14 @@ export default function CourtSchedulePage() {
 
     setPick(null);
     setHours(1);
-    setError('');
+    setError("");
     setLoading(true);
     setDate(newDate);
   }
 
   function selectCourt(courtId) {
     setSelectedCourtId(courtId);
-    setScheduleView('single');
+    setScheduleView("single");
     setPick(null);
     setHours(1);
   }
@@ -197,48 +194,35 @@ export default function CourtSchedulePage() {
 
   const allClosed =
     slots.length > 0 &&
-    slots.every((s) =>
-      s.statuses.every((st) => st === 'CLOSED')
-    );
+    slots.every((s) => s.statuses.every((st) => st === "CLOSED"));
 
   const rows = slots
     .map((slot, idx) => ({ slot, idx }))
-    .filter(
-      ({ slot }) =>
-        !hidePast || slot.statuses[0] !== 'PAST'
-    );
+    .filter(({ slot }) => !hidePast || slot.statuses[0] !== "PAST");
 
   const selectedCourtIndex = courts.findIndex(
-    (c) => c.courtId === selectedCourtId
+    (c) => c.courtId === selectedCourtId,
   );
 
   const selectedCourt =
-    selectedCourtIndex >= 0
-      ? courts[selectedCourtIndex]
-      : null;
+    selectedCourtIndex >= 0 ? courts[selectedCourtIndex] : null;
 
   const selectedInfo =
-    courtsList.find(
-      (c) => c.courtId === selectedCourtId
-    ) ?? selectedCourt;
+    courtsList.find((c) => c.courtId === selectedCourtId) ?? selectedCourt;
 
-  let availabilityTitle = 'Availability';
-  let availabilitySub = 'Compare every court for this day.';
+  let availabilityTitle = "Availability";
+  let availabilitySub = "Compare every court for this day.";
 
-  if (scheduleView === 'all') {
-    availabilityTitle = 'All courts — Availability';
+  if (scheduleView === "all") {
+    availabilityTitle = "All courts — Availability";
   } else if (selectedInfo) {
-    availabilityTitle =
-      `${selectedInfo.courtName} — Availability`;
+    availabilityTitle = `${selectedInfo.courtName} — Availability`;
 
-    availabilitySub = [
-      selectedInfo.description,
-      rate(selectedInfo.hourlyRate),
-    ]
+    availabilitySub = [selectedInfo.description, rate(selectedInfo.hourlyRate)]
       .filter(Boolean)
-      .join(' · ');
+      .join(" · ");
   } else {
-    availabilitySub = 'Loading…';
+    availabilitySub = "Loading…";
   }
 
   // Determine consecutive available hours.
@@ -248,10 +232,7 @@ export default function CourtSchedulePage() {
     for (let i = 0; i < MAX_HOURS; i += 1) {
       const s = slots[pick.slotIndex + i];
 
-      if (
-        s &&
-        s.statuses[pick.courtIndex] === 'AVAILABLE'
-      ) {
+      if (s && s.statuses[pick.courtIndex] === "AVAILABLE") {
         maxHours += 1;
       } else {
         break;
@@ -259,17 +240,14 @@ export default function CourtSchedulePage() {
     }
   }
 
-  const effectiveHours = Math.min(
-    hours,
-    maxHours || 1
-  );
+  const effectiveHours = Math.min(hours, maxHours || 1);
 
   function isPicked(courtIndex, slotIndex) {
     return Boolean(
       pick &&
         pick.courtIndex === courtIndex &&
         slotIndex >= pick.slotIndex &&
-        slotIndex < pick.slotIndex + effectiveHours
+        slotIndex < pick.slotIndex + effectiveHours,
     );
   }
 
@@ -289,10 +267,7 @@ export default function CourtSchedulePage() {
 
     const clickedCourt = courts[courtIndex];
 
-    if (
-      clickedCourt &&
-      clickedCourt.courtId !== selectedCourtId
-    ) {
+    if (clickedCourt && clickedCourt.courtId !== selectedCourtId) {
       setSelectedCourtId(clickedCourt.courtId);
     }
   }
@@ -324,26 +299,15 @@ export default function CourtSchedulePage() {
     navigate(`/booking?${params}`);
   }
 
-  const pickedCourt = pick
-    ? courts[pick.courtIndex]
-    : null;
+  const pickedCourt = pick ? courts[pick.courtIndex] : null;
 
-  const startSlot = pick
-    ? slots[pick.slotIndex]
-    : null;
+  const startSlot = pick ? slots[pick.slotIndex] : null;
 
-  const endSlot = pick
-    ? slots[pick.slotIndex + effectiveHours - 1]
-    : null;
+  const endSlot = pick ? slots[pick.slotIndex + effectiveHours - 1] : null;
 
-  const fee = pickedCourt
-    ? effectiveHours * Number(pickedCourt.hourlyRate)
-    : 0;
+  const fee = pickedCourt ? effectiveHours * Number(pickedCourt.hourlyRate) : 0;
 
-  const hasCourts =
-    !courtsLoading &&
-    !courtsError &&
-    courtsList.length > 0;
+  const hasCourts = !courtsLoading && !courtsError && courtsList.length > 0;
 
   return (
     <>
@@ -354,12 +318,7 @@ export default function CourtSchedulePage() {
             viewBox="0 0 400 96"
             aria-hidden="true"
           >
-            <g
-              fill="none"
-              stroke="#002752"
-              strokeOpacity="0.2"
-              strokeWidth="3"
-            >
+            <g fill="none" stroke="#002752" strokeOpacity="0.2" strokeWidth="3">
               <rect x="1.5" y="1.5" width="397" height="93" />
               <line x1="120" y1="0" x2="120" y2="96" />
               <line x1="200" y1="0" x2="200" y2="96" />
@@ -376,20 +335,13 @@ export default function CourtSchedulePage() {
         </div>
       </section>
 
-      <div
-        className={`pl-container cs-page${pick ? ' has-bar' : ''}`}
-      >
-        <section
-          className="cs-showcase"
-          aria-label="Explore courts"
-        >
+      <div className={`pl-container cs-page${pick ? " has-bar" : ""}`}>
+        <section className="cs-showcase" aria-label="Explore courts">
           <div className="cs-showcase-head">
             <h2>Explore courts</h2>
           </div>
 
-          {courtsLoading && (
-            <p className="cs-empty">Loading courts…</p>
-          )}
+          {courtsLoading && <p className="cs-empty">Loading courts…</p>}
 
           {courtsError && (
             <p className="cs-error" role="alert">
@@ -397,24 +349,19 @@ export default function CourtSchedulePage() {
             </p>
           )}
 
-          {!courtsLoading &&
-            !courtsError &&
-            courtsList.length === 0 && (
-              <p className="cs-empty">
-                No courts are available right now.
-              </p>
-            )}
+          {!courtsLoading && !courtsError && courtsList.length === 0 && (
+            <p className="cs-empty">No courts are available right now.</p>
+          )}
 
           {hasCourts && (
             <div className="cs-gallery">
               {courtsList.map((c) => {
-                const isSelected =
-                  selectedCourtId === c.courtId;
+                const isSelected = selectedCourtId === c.courtId;
 
                 return (
                   <article
                     key={c.courtId}
-                    className={`cs-card${isSelected ? ' picked' : ''}`}
+                    className={`cs-card${isSelected ? " picked" : ""}`}
                   >
                     <img
                       src="/pickleball-court.jpg"
@@ -426,9 +373,7 @@ export default function CourtSchedulePage() {
                     <div className="cs-card-row">
                       <h3>{c.courtName}</h3>
 
-                      <span className="rate">
-                        {rate(c.hourlyRate)}
-                      </span>
+                      <span className="rate">{rate(c.hourlyRate)}</span>
                     </div>
 
                     <button
@@ -437,7 +382,7 @@ export default function CourtSchedulePage() {
                       aria-pressed={isSelected}
                       onClick={() => selectCourt(c.courtId)}
                     >
-                      {isSelected ? 'Selected ✓' : 'View availability'}
+                      {isSelected ? "Selected ✓" : "View availability"}
                     </button>
                   </article>
                 );
@@ -501,9 +446,7 @@ export default function CourtSchedulePage() {
                   aria-hidden="true"
                   value={date}
                   min={today}
-                  onChange={(e) =>
-                    e.target.value && changeDate(e.target.value)
-                  }
+                  onChange={(e) => e.target.value && changeDate(e.target.value)}
                 />
 
                 <button
@@ -532,18 +475,18 @@ export default function CourtSchedulePage() {
               >
                 <button
                   type="button"
-                  className={scheduleView === 'single' ? 'on' : ''}
-                  aria-pressed={scheduleView === 'single'}
-                  onClick={() => setScheduleView('single')}
+                  className={scheduleView === "single" ? "on" : ""}
+                  aria-pressed={scheduleView === "single"}
+                  onClick={() => setScheduleView("single")}
                 >
                   This court
                 </button>
 
                 <button
                   type="button"
-                  className={scheduleView === 'all' ? 'on' : ''}
-                  aria-pressed={scheduleView === 'all'}
-                  onClick={() => setScheduleView('all')}
+                  className={scheduleView === "all" ? "on" : ""}
+                  aria-pressed={scheduleView === "all"}
+                  onClick={() => setScheduleView("all")}
                 >
                   All courts
                 </button>
@@ -551,11 +494,26 @@ export default function CourtSchedulePage() {
             </div>
 
             <ul className="cs-legend" aria-label="Legend">
-              <li><span className="sw available" />Available</li>
-              <li><span className="sw pending" />Pending</li>
-              <li><span className="sw reserved" />Reserved</li>
-              <li><span className="sw unavailable" />Unavailable</li>
-              <li><span className="sw selected" />Selected</li>
+              <li>
+                <span className="sw available" />
+                Available
+              </li>
+              <li>
+                <span className="sw pending" />
+                Pending
+              </li>
+              <li>
+                <span className="sw reserved" />
+                Reserved
+              </li>
+              <li>
+                <span className="sw unavailable" />
+                Unavailable
+              </li>
+              <li>
+                <span className="sw selected" />
+                Selected
+              </li>
             </ul>
 
             {error && (
@@ -565,24 +523,18 @@ export default function CourtSchedulePage() {
             )}
 
             {allClosed && (
-              <p className="cs-notice">
-                The facility is closed on this day.
-              </p>
+              <p className="cs-notice">The facility is closed on this day.</p>
             )}
 
-            {scheduleView === 'single' ? (
+            {scheduleView === "single" ? (
               <section
                 className="cs-board cs-single"
                 aria-label="Selected court schedule"
               >
-                {loading && (
-                  <p className="cs-empty">Loading schedule…</p>
-                )}
+                {loading && <p className="cs-empty">Loading schedule…</p>}
 
                 {!loading && rows.length === 0 && !error && (
-                  <p className="cs-empty">
-                    No hours to show for this day.
-                  </p>
+                  <p className="cs-empty">No hours to show for this day.</p>
                 )}
 
                 {!loading && rows.length > 0 && selectedCourtIndex >= 0 && (
@@ -599,7 +551,9 @@ export default function CourtSchedulePage() {
                             type="button"
                             className="cs-slot selected"
                             aria-pressed="true"
-                            onClick={() => handleCellClick(selectedCourtIndex, si)}
+                            onClick={() =>
+                              handleCellClick(selectedCourtIndex, si)
+                            }
                           >
                             {text}
                             <span className="cs-sr">, selected</span>
@@ -607,14 +561,16 @@ export default function CourtSchedulePage() {
                         );
                       }
 
-                      if (st === 'AVAILABLE') {
+                      if (st === "AVAILABLE") {
                         return (
                           <button
                             key={s.slotId}
                             type="button"
                             className="cs-slot available"
                             aria-pressed="false"
-                            onClick={() => handleCellClick(selectedCourtIndex, si)}
+                            onClick={() =>
+                              handleCellClick(selectedCourtIndex, si)
+                            }
                           >
                             {text}
                             <span className="cs-sr">, available</span>
@@ -623,25 +579,25 @@ export default function CourtSchedulePage() {
                       }
 
                       const cls =
-                        st === 'PENDING_HOLD'
-                          ? 'pending'
-                          : st === 'RESERVED'
-                            ? 'reserved'
-                            : 'unavailable';
+                        st === "PENDING_HOLD"
+                          ? "pending"
+                          : st === "RESERVED"
+                            ? "reserved"
+                            : "unavailable";
 
                       return (
                         <div
                           key={s.slotId}
                           className={`cs-slot ${cls}`}
                           title={
-                            st === 'PENDING_HOLD'
-                              ? 'Held while payment is pending'
+                            st === "PENDING_HOLD"
+                              ? "Held while payment is pending"
                               : undefined
                           }
                         >
                           {text}
                           <span className="cs-sr">
-                            , {(STATUS_TEXT[st] ?? 'Unavailable').toLowerCase()}
+                            , {(STATUS_TEXT[st] ?? "Unavailable").toLowerCase()}
                           </span>
                         </div>
                       );
@@ -651,20 +607,16 @@ export default function CourtSchedulePage() {
               </section>
             ) : (
               <section className="cs-board" aria-label="Court schedule">
-                {loading && (
-                  <p className="cs-empty">Loading schedule…</p>
-                )}
+                {loading && <p className="cs-empty">Loading schedule…</p>}
 
                 {!loading && courts.length === 0 && !error && (
-                  <p className="cs-empty">
-                    No courts are available right now.
-                  </p>
+                  <p className="cs-empty">No courts are available right now.</p>
                 )}
 
                 {!loading && courts.length > 0 && (
                   <div
                     className="cs-grid"
-                    style={{ '--courts': courts.length }}
+                    style={{ "--courts": courts.length }}
                   >
                     <div className="cs-row cs-head">
                       <div className="cs-timehead">Time</div>
@@ -692,8 +644,7 @@ export default function CourtSchedulePage() {
                           const joinUp = picked && isPicked(ci, si - 1);
                           const joinDown = picked && isPicked(ci, si + 1);
 
-                          const wrapClass =
-                            `cs-cell-wrap${joinUp ? ' join-up' : ''}${joinDown ? ' join-down' : ''}`;
+                          const wrapClass = `cs-cell-wrap${joinUp ? " join-up" : ""}${joinDown ? " join-down" : ""}`;
 
                           if (picked) {
                             return (
@@ -710,7 +661,7 @@ export default function CourtSchedulePage() {
                             );
                           }
 
-                          if (st === 'AVAILABLE') {
+                          if (st === "AVAILABLE") {
                             return (
                               <div key={c.courtId} className={wrapClass}>
                                 <button
@@ -726,21 +677,21 @@ export default function CourtSchedulePage() {
                           }
 
                           const cls =
-                            st === 'PENDING_HOLD'
-                              ? 'pending'
-                              : st === 'RESERVED'
-                                ? 'reserved'
-                                : 'unavailable';
+                            st === "PENDING_HOLD"
+                              ? "pending"
+                              : st === "RESERVED"
+                                ? "reserved"
+                                : "unavailable";
 
                           const tip =
-                            st === 'PENDING_HOLD'
-                              ? 'Held while payment is pending'
+                            st === "PENDING_HOLD"
+                              ? "Held while payment is pending"
                               : undefined;
 
                           return (
                             <div key={c.courtId} className={wrapClass}>
                               <div className={`cs-cell ${cls}`} title={tip}>
-                                {STATUS_TEXT[st] ?? 'Unavailable'}
+                                {STATUS_TEXT[st] ?? "Unavailable"}
                               </div>
                             </div>
                           );
@@ -761,7 +712,8 @@ export default function CourtSchedulePage() {
             <div className="cs-bar-info">
               <strong>{pickedCourt.courtName}</strong>
               <span>
-                {shortDate(date)} · {label(startSlot.startTime)} – {label(endSlot.endTime)}
+                {shortDate(date)} · {label(startSlot.startTime)} –{" "}
+                {label(endSlot.endTime)}
               </span>
             </div>
 
@@ -771,11 +723,13 @@ export default function CourtSchedulePage() {
                   key={h}
                   type="button"
                   disabled={h > maxHours}
-                  className={effectiveHours === h ? 'on' : ''}
-                  title={h > maxHours ? 'The next hour is not available' : undefined}
+                  className={effectiveHours === h ? "on" : ""}
+                  title={
+                    h > maxHours ? "The next hour is not available" : undefined
+                  }
                   onClick={() => setHours(h)}
                 >
-                  {h} {h === 1 ? 'hr' : 'hrs'}
+                  {h} {h === 1 ? "hr" : "hrs"}
                 </button>
               ))}
             </div>
@@ -786,11 +740,7 @@ export default function CourtSchedulePage() {
             </div>
 
             <div className="cs-bar-actions">
-              <button
-                type="button"
-                className="cs-clear"
-                onClick={clearPick}
-              >
+              <button type="button" className="cs-clear" onClick={clearPick}>
                 Clear
               </button>
 

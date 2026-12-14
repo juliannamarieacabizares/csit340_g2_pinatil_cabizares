@@ -53,9 +53,7 @@ public class AdminPaymentService {
     public List<Payment> getPendingPayments() {
         // Skip payments whose booking was already cancelled: they can no
         // longer be confirmed, so they would stay in the list forever.
-        return paymentRepository
-                .findByPaymentStatusOrderByCreatedAtAsc("SUBMITTED")
-                .stream()
+        return paymentRepository.findByPaymentStatusOrderByCreatedAtAsc("SUBMITTED").stream()
                 .filter(payment -> "PENDING".equals(payment.getBooking().getBookingStatus()))
                 .toList();
     }
@@ -105,7 +103,8 @@ public class AdminPaymentService {
         if (page < 0 || page > 100000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page.");
         }
-        return paymentRepository.findRefundHistory(org.springframework.data.domain.PageRequest.of(page, 10));
+        return paymentRepository.findRefundHistory(
+                org.springframework.data.domain.PageRequest.of(page, 10));
     }
 
     public List<Payment> getPendingRefunds() {
@@ -118,7 +117,8 @@ public class AdminPaymentService {
     // this is always the one tied to this payment's booking, or zero if
     // none exists yet.
     public BigDecimal getRefundAmountForBooking(Long bookingId) {
-        return bookingCancellationRepository.findByBooking_BookingId(bookingId)
+        return bookingCancellationRepository
+                .findByBooking_BookingId(bookingId)
                 .map(BookingCancellation::getRefundAmount)
                 .orElse(BigDecimal.ZERO);
     }
@@ -127,22 +127,32 @@ public class AdminPaymentService {
     public Payment completeRefund(Long paymentId, Long adminId) {
         User admin = getAdmin(adminId);
 
-        Long bookingId = paymentRepository.findBookingId(paymentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Payment not found."));
+        Long bookingId =
+                paymentRepository
+                        .findBookingId(paymentId)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Payment not found."));
 
-        bookingRepository.findByIdForUpdate(bookingId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Booking not found."));
+        bookingRepository
+                .findByIdForUpdate(bookingId)
+                .orElseThrow(
+                        () ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Booking not found."));
 
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Payment not found."));
+        Payment payment =
+                paymentRepository
+                        .findById(paymentId)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Payment not found."));
 
         if (!"REFUND_NEEDED".equals(payment.getPaymentStatus())
                 || !"CANCELLED".equals(payment.getBooking().getBookingStatus())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Refund is not pending.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Refund is not pending.");
         }
 
         payment.setPaymentStatus("REFUNDED");
@@ -152,19 +162,31 @@ public class AdminPaymentService {
     }
 
     private Payment getSubmittedPayment(Long paymentId) {
-        Long bookingId = paymentRepository.findBookingId(paymentId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found."));
-        bookingRepository.findByIdForUpdate(bookingId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Payment not found."));
+        Long bookingId =
+                paymentRepository
+                        .findBookingId(paymentId)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Payment not found."));
+        bookingRepository
+                .findByIdForUpdate(bookingId)
+                .orElseThrow(
+                        () ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Booking not found."));
+        Payment payment =
+                paymentRepository
+                        .findById(paymentId)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Payment not found."));
 
         if (!"SUBMITTED".equals(payment.getPaymentStatus())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "This payment was already " + payment.getPaymentStatus().toLowerCase() + "."
-            );
+                    "This payment was already " + payment.getPaymentStatus().toLowerCase() + ".");
         }
 
         return payment;
@@ -176,17 +198,20 @@ public class AdminPaymentService {
         if (!"PENDING".equals(booking.getBookingStatus())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "This booking is " + booking.getBookingStatus().toLowerCase()
-                            + ", so its payment can no longer be verified."
-            );
+                    "This booking is "
+                            + booking.getBookingStatus().toLowerCase()
+                            + ", so its payment can no longer be verified.");
         }
 
         return booking;
     }
 
     private User getAdmin(Long adminId) {
-        return userRepository.findById(adminId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Admin account not found."));
+        return userRepository
+                .findById(adminId)
+                .orElseThrow(
+                        () ->
+                                new ResponseStatusException(
+                                        HttpStatus.UNAUTHORIZED, "Admin account not found."));
     }
 }

@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.controller;
 
 import com.cituccs.sims.entity.FacilityHours;
@@ -18,10 +17,8 @@ public class AdminFacilityHoursController {
 
     private final FacilityHoursService facilityHoursService;
 
-    private static final Set<String> VALID_DAYS = Set.of(
-            "MONDAY", "TUESDAY", "WEDNESDAY",
-            "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
-    );
+    private static final Set<String> VALID_DAYS =
+            Set.of("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY");
 
     public AdminFacilityHoursController(FacilityHoursService facilityHoursService) {
         this.facilityHoursService = facilityHoursService;
@@ -54,8 +51,7 @@ public class AdminFacilityHoursController {
 
     @PutMapping("/{id}")
     public FacilityHours updateFacilityHours(
-            @PathVariable Long id,
-            @RequestBody FacilityHoursRequest request) {
+            @PathVariable Long id, @RequestBody FacilityHoursRequest request) {
 
         validateFacilityHours(request);
 
@@ -75,36 +71,23 @@ public class AdminFacilityHoursController {
     }
 
     private void validateFacilityHours(FacilityHoursRequest request) {
-        if (request.dayOfWeek() == null ||
-                !VALID_DAYS.contains(request.dayOfWeek().toUpperCase())) {
+        if (request.dayOfWeek() == null
+                || !VALID_DAYS.contains(request.dayOfWeek().toUpperCase())) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "A valid day of the week is required."
-            );
+                    HttpStatus.BAD_REQUEST, "A valid day of the week is required.");
         }
 
-        if (request.open() &&
-                (request.openingTime() == null || request.closingTime() == null)) {
+        if (request.open() && (request.openingTime() == null || request.closingTime() == null)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Opening and closing times are required."
-            );
+                    HttpStatus.BAD_REQUEST, "Opening and closing times are required.");
         }
 
-        if (request.open() &&
-                !request.closingTime().isAfter(request.openingTime())) {
+        if (request.open() && !request.closingTime().isAfter(request.openingTime())) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Closing time must be later than opening time."
-            );
+                    HttpStatus.BAD_REQUEST, "Closing time must be later than opening time.");
         }
     }
 
     public record FacilityHoursRequest(
-            String dayOfWeek,
-            LocalTime openingTime,
-            LocalTime closingTime,
-            boolean open
-    ) {
-    }
+            String dayOfWeek, LocalTime openingTime, LocalTime closingTime, boolean open) {}
 }

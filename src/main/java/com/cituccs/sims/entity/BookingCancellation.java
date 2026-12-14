@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -25,8 +24,13 @@ public class BookingCancellation {
     @Column(name = "facility_reason", columnDefinition = "TEXT")
     private String facilityReason;
 
-    public String getFacilityReason() { return facilityReason; }
-    public void setFacilityReason(String value) { facilityReason = value; }
+    public String getFacilityReason() {
+        return facilityReason;
+    }
+
+    public void setFacilityReason(String value) {
+        facilityReason = value;
+    }
 
     @Column(columnDefinition = "TEXT")
     private String reason;
@@ -52,8 +56,7 @@ public class BookingCancellation {
         requestedAt = LocalDateTime.now();
     }
 
-    public BookingCancellation() {
-    }
+    public BookingCancellation() {}
 
     public Long getCancellationId() {
         return cancellationId;

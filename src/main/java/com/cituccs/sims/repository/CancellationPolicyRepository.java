@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.repository;
 
 import com.cituccs.sims.entity.CancellationPolicy;
@@ -10,7 +9,7 @@ import java.util.Optional;
 @Repository
 public interface CancellationPolicyRepository extends JpaRepository<CancellationPolicy, Long> {
 
-    Optional<CancellationPolicy> findFirstByActiveTrueAndHoursBeforeBookingLessThanEqualOrderByHoursBeforeBookingDesc(
-            Integer hoursBeforeBooking
-    );
+    Optional<CancellationPolicy>
+            findFirstByActiveTrueAndHoursBeforeBookingLessThanEqualOrderByHoursBeforeBookingDesc(
+                    Integer hoursBeforeBooking);
 }

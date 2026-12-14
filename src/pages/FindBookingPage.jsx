@@ -1,30 +1,29 @@
-
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { getGuestBooking } from '../playerApi';
-import './FindBookingPage.css';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { getGuestBooking } from "../playerApi";
+import "./FindBookingPage.css";
 
 export default function FindBookingPage() {
   const navigate = useNavigate();
-  const [bookingId, setBookingId] = useState('');
-  const [accessToken, setAccessToken] = useState('');
-  const [error, setError] = useState('');
+  const [bookingId, setBookingId] = useState("");
+  const [accessToken, setAccessToken] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
+    setError("");
 
     const id = bookingId.trim();
     const token = accessToken.trim();
 
     if (!/^\d+$/.test(id)) {
-      setError('Please enter a valid booking ID.');
+      setError("Please enter a valid booking ID.");
       return;
     }
 
     if (!token) {
-      setError('Please enter your guest access code.');
+      setError("Please enter your guest access code.");
       return;
     }
 
@@ -38,7 +37,7 @@ export default function FindBookingPage() {
       navigate(`/payment/${id}`);
     } catch (requestError) {
       setError(
-        'We could not find your booking using those details. Please check your booking ID and access code.'
+        "We could not find your booking using those details. Please check your booking ID and access code.",
       );
     } finally {
       setLoading(false);
@@ -95,7 +94,7 @@ export default function FindBookingPage() {
           )}
 
           <button className="fb-submit" type="submit" disabled={loading}>
-            {loading ? 'CHECKING BOOKING...' : 'FIND MY BOOKING'}
+            {loading ? "CHECKING BOOKING..." : "FIND MY BOOKING"}
           </button>
 
           <p className="fb-security">

@@ -24,18 +24,19 @@ public class DataSeeder implements CommandLineRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(DataSeeder.class);
 
-    private static final int OPENING_HOUR = 6;   // 06:00
-    private static final int CLOSING_HOUR = 22;  // 22:00
-    private static final List<String> DAYS = List.of(
-            "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY");
+    private static final int OPENING_HOUR = 6; // 06:00
+    private static final int CLOSING_HOUR = 22; // 22:00
+    private static final List<String> DAYS =
+            List.of("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY");
 
     private final TimeSlotRepository timeSlotRepository;
     private final FacilityHoursRepository facilityHoursRepository;
     private final CancellationPolicyRepository policyRepository;
 
-    public DataSeeder(TimeSlotRepository timeSlotRepository,
-                      FacilityHoursRepository facilityHoursRepository,
-                      CancellationPolicyRepository policyRepository) {
+    public DataSeeder(
+            TimeSlotRepository timeSlotRepository,
+            FacilityHoursRepository facilityHoursRepository,
+            CancellationPolicyRepository policyRepository) {
         this.timeSlotRepository = timeSlotRepository;
         this.facilityHoursRepository = facilityHoursRepository;
         this.policyRepository = policyRepository;
@@ -73,7 +74,8 @@ public class DataSeeder implements CommandLineRunner {
             policy.setPolicyName("24-hour cancellation");
             policy.setHoursBeforeBooking(24);
             policy.setRefundPercentage(new BigDecimal("100.00"));
-            policy.setPolicyDescription("Full refund when cancelled at least 24 hours before the start time.");
+            policy.setPolicyDescription(
+                    "Full refund when cancelled at least 24 hours before the start time.");
             policy.setActive(true);
             policyRepository.save(policy);
             logger.info("Seeded the default cancellation policy.");

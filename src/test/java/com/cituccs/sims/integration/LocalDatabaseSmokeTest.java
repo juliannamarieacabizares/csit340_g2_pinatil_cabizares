@@ -18,17 +18,24 @@ import static org.junit.jupiter.api.Assertions.*;
 class LocalDatabaseSmokeTest {
     @TestConfiguration(proxyBeanMethods = false)
     static class LocalOnlyDataSource {
-        @Bean @Primary
+        @Bean
+        @Primary
         DataSource dataSource() throws Exception {
             DriverManagerDataSource ds = new DriverManagerDataSource();
             ds.setDriverClassName("org.postgresql.Driver");
             ds.setUrl("jdbc:postgresql://127.0.0.1:5432/campudinks_test");
             ds.setUsername("campudinks_test_user");
             ds.setPassword(System.getenv("CAMPUDINKS_TEST_PASSWORD"));
-            try (Connection c = ds.getConnection(); var st = c.createStatement();
-                 var rs = st.executeQuery("SELECT current_database(), current_user, host(inet_server_addr())")) {
-                if (!rs.next() || !"campudinks_test".equals(rs.getString(1)) ||
-                    !"campudinks_test_user".equals(rs.getString(2)) || !"127.0.0.1".equals(rs.getString(3))) {
+            try (Connection c = ds.getConnection();
+                    var st = c.createStatement();
+                    var rs =
+                            st.executeQuery(
+                                    "SELECT current_database(), current_user,"
+                                            + " host(inet_server_addr())")) {
+                if (!rs.next()
+                        || !"campudinks_test".equals(rs.getString(1))
+                        || !"campudinks_test_user".equals(rs.getString(2))
+                        || !"127.0.0.1".equals(rs.getString(3))) {
                     throw new IllegalStateException("Refusing non-test database");
                 }
             }
@@ -38,14 +45,23 @@ class LocalDatabaseSmokeTest {
 
     @Test
     void localSchemaAndSpringContextStart() throws Exception {
-        try (ConfigurableApplicationContext ctx = new SpringApplicationBuilder(AppApplication.class, LocalOnlyDataSource.class)
-                .web(WebApplicationType.SERVLET)
-                .run("--spring.config.location=classpath:campudinks-integration.properties",
-                     "--server.port=0", "--spring.jpa.hibernate.ddl-auto=validate",
-                     "--spring.sql.init.mode=never", "--spring.mail.host=127.0.0.1",
-                     "--spring.mail.port=1", "--spring.mail.test-connection=false")) {
-            try (Connection c = ctx.getBean(DataSource.class).getConnection(); var st = c.createStatement();
-                 var rs = st.executeQuery("SELECT count(*) FROM public.courts WHERE court_name LIKE 'TEST %'")) {
+        try (ConfigurableApplicationContext ctx =
+                new SpringApplicationBuilder(AppApplication.class, LocalOnlyDataSource.class)
+                        .web(WebApplicationType.SERVLET)
+                        .run(
+                                "--spring.config.location=classpath:campudinks-integration.properties",
+                                "--server.port=0",
+                                "--spring.jpa.hibernate.ddl-auto=validate",
+                                "--spring.sql.init.mode=never",
+                                "--spring.mail.host=127.0.0.1",
+                                "--spring.mail.port=1",
+                                "--spring.mail.test-connection=false")) {
+            try (Connection c = ctx.getBean(DataSource.class).getConnection();
+                    var st = c.createStatement();
+                    var rs =
+                            st.executeQuery(
+                                    "SELECT count(*) FROM public.courts WHERE court_name LIKE 'TEST"
+                                            + " %'")) {
                 assertTrue(rs.next());
                 assertEquals(2, rs.getInt(1));
             }

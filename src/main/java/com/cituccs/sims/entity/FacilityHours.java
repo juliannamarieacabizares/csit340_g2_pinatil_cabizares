@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -25,8 +24,7 @@ public class FacilityHours {
     @Column(name = "is_open", nullable = false)
     private boolean open = true;
 
-    public FacilityHours() {
-    }
+    public FacilityHours() {}
 
     public Long getFacilityHoursId() {
         return facilityHoursId;

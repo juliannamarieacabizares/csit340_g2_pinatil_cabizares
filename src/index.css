@@ -1,5 +1,5 @@
 :root {
-  font-family: 'Aptos', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
   color: #172321;
   background: #f4f7f6;
   font-synthesis: none;
@@ -13,16 +13,16 @@
 
 :root {
   --oxford: #002752;
-  --marian: #003E93;
-  --pear: #BFE800;
-  --coral: #FF8D6D;
-  --gray-300: #CBD5E1;
+  --marian: #003e93;
+  --pear: #bfe800;
+  --coral: #ff8d6d;
+  --gray-300: #cbd5e1;
   --gray-600: #475569;
-  --canvas: #EDF3F8;
-  --card: #FFFFFF;
-  --border: #D7E1EB;
-  --font-head: 'Sora', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --canvas: #edf3f8;
+  --card: #ffffff;
+  --border: #d7e1eb;
+  --font-head: "Sora", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
 }
 
 body {

@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.entity.Court;
@@ -20,7 +19,8 @@ public class CourtService {
     }
 
     public Court getCourtById(Long id) {
-        return courtRepository.findById(id)
+        return courtRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Court not found"));
     }
 

@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -24,8 +23,7 @@ public class User {
     @Column(nullable = false, length = 20)
     private Role role = Role.USER;
 
-    public User() {
-    }
+    public User() {}
 
     public User(String name, String email, String password) {
         this.name = name;

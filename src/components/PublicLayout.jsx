@@ -1,6 +1,5 @@
-
-import { Outlet } from 'react-router-dom';
-import CampuDinksLogo from './CampuDinksLogo';
+import { Outlet } from "react-router-dom";
+import CampuDinksLogo from "./CampuDinksLogo";
 
 export default function PublicLayout() {
   return (
@@ -26,8 +25,8 @@ export default function PublicLayout() {
           </h1>
 
           <p>
-            Find available courts, reserve your playing time,
-            and enjoy every match with CampuDinks.
+            Find available courts, reserve your playing time, and enjoy every
+            match with CampuDinks.
           </p>
         </div>
 

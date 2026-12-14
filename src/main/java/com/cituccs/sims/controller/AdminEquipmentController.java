@@ -17,11 +17,9 @@ public class AdminEquipmentController {
 
     private final EquipmentService equipmentService;
 
-    private static final Set<String> VALID_STATUSES =
-            Set.of("ACTIVE", "INACTIVE", "MAINTENANCE");
+    private static final Set<String> VALID_STATUSES = Set.of("ACTIVE", "INACTIVE", "MAINTENANCE");
 
-    public AdminEquipmentController(
-            EquipmentService equipmentService) {
+    public AdminEquipmentController(EquipmentService equipmentService) {
 
         this.equipmentService = equipmentService;
     }
@@ -37,8 +35,7 @@ public class AdminEquipmentController {
     }
 
     @PostMapping
-    public ResponseEntity<Equipment> createEquipment(
-            @RequestBody EquipmentRequest request) {
+    public ResponseEntity<Equipment> createEquipment(@RequestBody EquipmentRequest request) {
 
         validateEquipment(request);
 
@@ -55,9 +52,7 @@ public class AdminEquipmentController {
     }
 
     @PutMapping("/{id}")
-    public Equipment updateEquipment(
-            @PathVariable Long id,
-            @RequestBody EquipmentRequest request) {
+    public Equipment updateEquipment(@PathVariable Long id, @RequestBody EquipmentRequest request) {
 
         validateEquipment(request);
 
@@ -73,15 +68,10 @@ public class AdminEquipmentController {
 
     @PatchMapping("/{id}/status")
     public Equipment updateEquipmentStatus(
-            @PathVariable Long id,
-            @RequestBody StatusRequest request) {
+            @PathVariable Long id, @RequestBody StatusRequest request) {
 
-        if (request.status() == null ||
-                !VALID_STATUSES.contains(request.status().toUpperCase())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid equipment status."
-            );
+        if (request.status() == null || !VALID_STATUSES.contains(request.status().toUpperCase())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid equipment status.");
         }
 
         Equipment equipment = equipmentService.getEquipmentById(id);
@@ -98,28 +88,19 @@ public class AdminEquipmentController {
     }
 
     private void validateEquipment(EquipmentRequest request) {
-        if (request.equipmentName() == null ||
-                request.equipmentName().isBlank()) {
+        if (request.equipmentName() == null || request.equipmentName().isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Equipment name is required."
-            );
+                    HttpStatus.BAD_REQUEST, "Equipment name is required.");
         }
 
-        if (request.totalQuantity() == null ||
-                request.totalQuantity() < 0) {
+        if (request.totalQuantity() == null || request.totalQuantity() < 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Quantity cannot be negative."
-            );
+                    HttpStatus.BAD_REQUEST, "Quantity cannot be negative.");
         }
 
-        if (request.rentalFee() == null ||
-                request.rentalFee().compareTo(BigDecimal.ZERO) < 0) {
+        if (request.rentalFee() == null || request.rentalFee().compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Rental fee cannot be negative."
-            );
+                    HttpStatus.BAD_REQUEST, "Rental fee cannot be negative.");
         }
     }
 
@@ -127,10 +108,7 @@ public class AdminEquipmentController {
             String equipmentName,
             String description,
             Integer totalQuantity,
-            BigDecimal rentalFee
-    ) {
-    }
+            BigDecimal rentalFee) {}
 
-    public record StatusRequest(String status) {
-    }
+    public record StatusRequest(String status) {}
 }

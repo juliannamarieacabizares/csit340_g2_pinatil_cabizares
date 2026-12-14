@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.entity;
 
 import jakarta.persistence.*;
@@ -47,11 +46,21 @@ public class Payment {
     @JoinColumn(name = "refunded_by")
     private User refundedBy;
 
-    public User getRefundedBy() { return refundedBy; }
-    public void setRefundedBy(User value) { refundedBy = value; }
+    public User getRefundedBy() {
+        return refundedBy;
+    }
 
-    public LocalDateTime getRefundedAt() { return refundedAt; }
-    public void setRefundedAt(LocalDateTime value) { refundedAt = value; }
+    public void setRefundedBy(User value) {
+        refundedBy = value;
+    }
+
+    public LocalDateTime getRefundedAt() {
+        return refundedAt;
+    }
+
+    public void setRefundedAt(LocalDateTime value) {
+        refundedAt = value;
+    }
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -61,8 +70,7 @@ public class Payment {
         createdAt = LocalDateTime.now();
     }
 
-    public Payment() {
-    }
+    public Payment() {}
 
     public Long getPaymentId() {
         return paymentId;

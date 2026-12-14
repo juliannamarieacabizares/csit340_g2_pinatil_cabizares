@@ -1,4 +1,3 @@
-
 .home-page {
   overflow: hidden;
   background: #edf3f8;
@@ -14,7 +13,7 @@
       rgba(0, 62, 147, 0.52) 72%,
       rgba(0, 62, 147, 0.18) 100%
     ),
-    url('/campudinks-hero-court.webp') center 52% / cover no-repeat;
+    url("/campudinks-hero-court.webp") center 52% / cover no-repeat;
 }
 
 .home-hero-inner {
@@ -216,7 +215,10 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition: background .15s, border-color .15s, transform .15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
 }
 
 .home-btn-primary {
@@ -292,8 +294,7 @@
   margin: 0;
   padding: 92px max(40px, calc((100% - 1200px) / 2)) 104px;
   background:
-    linear-gradient(135deg, rgba(0, 62, 147, 0.04), transparent 42%),
-    #edf3f8;
+    linear-gradient(135deg, rgba(0, 62, 147, 0.04), transparent 42%), #edf3f8;
 }
 
 .home-section-heading {
@@ -310,7 +311,7 @@
   font-size: clamp(25px, 3vw, 34px);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -.8px;
+  letter-spacing: -0.8px;
 }
 
 .home-section-heading p,
@@ -334,7 +335,10 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.78);
   box-shadow: 0 10px 30px rgba(0, 39, 82, 0.035);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 .home-step:hover {
@@ -390,7 +394,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, .3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   color: var(--pear);
   font-family: var(--font-head);
@@ -410,7 +414,7 @@
 .home-about-copy p {
   max-width: 650px;
   margin: 14px 0 22px;
-  color: rgba(255, 255, 255, .75);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -439,7 +443,11 @@
   justify-content: space-between;
   gap: 28px;
   background:
-    radial-gradient(circle at 85% 50%, rgba(191, 232, 0, 0.12), transparent 24%),
+    radial-gradient(
+      circle at 85% 50%,
+      rgba(191, 232, 0, 0.12),
+      transparent 24%
+    ),
     var(--marian);
   color: #fff;
 }
@@ -566,4 +574,6 @@
 }
 
 /* One primary action; keep the original photographic hero. */
-.home-page .home-hero-inner { grid-template-columns: minmax(0, 1fr); }
+.home-page .home-hero-inner {
+  grid-template-columns: minmax(0, 1fr);
+}

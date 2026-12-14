@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.repository;
 
 import com.cituccs.sims.entity.BookingCancellation;
@@ -21,10 +20,7 @@ public interface BookingCancellationRepository extends JpaRepository<BookingCanc
     boolean existsByBooking_BookingId(Long bookingId);
 
     List<BookingCancellation> findByCancellationStatusOrderByRequestedAtAsc(
-            String cancellationStatus
-    );
+            String cancellationStatus);
 
-    List<BookingCancellation> findByBooking_User_IdOrderByRequestedAtDesc(
-            Long userId
-    );
+    List<BookingCancellation> findByBooking_User_IdOrderByRequestedAtDesc(Long userId);
 }

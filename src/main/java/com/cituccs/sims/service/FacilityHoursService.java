@@ -1,4 +1,3 @@
-
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.entity.FacilityHours;
@@ -20,7 +19,8 @@ public class FacilityHoursService {
     }
 
     public FacilityHours getFacilityHoursById(Long id) {
-        return facilityHoursRepository.findById(id)
+        return facilityHoursRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Facility hours not found"));
     }
 

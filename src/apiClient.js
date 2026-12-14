@@ -6,23 +6,23 @@ const apiBaseUrl =
 export async function request(path, options = {}) {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
-    credentials: 'include',
+    credentials: "include",
     headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
   });
 
-  const contentType = response.headers.get('content-type');
-  const data = contentType?.includes('application/json')
+  const contentType = response.headers.get("content-type");
+  const data = contentType?.includes("application/json")
     ? await response.json()
     : await response.text();
 
   if (!response.ok) {
     const error = new Error(
-      typeof data === 'string'
-        ? data || 'Request failed.'
-        : data.detail || data.message || data.error || 'Request failed.'
+      typeof data === "string"
+        ? data || "Request failed."
+        : data.detail || data.message || data.error || "Request failed.",
     );
     error.status = response.status;
     throw error;

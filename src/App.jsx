@@ -1,35 +1,40 @@
-
-import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
-import AdminLayout from './components/AdminLayout';
-import AppLayout from './components/AppLayout';
-import ProtectedRoute from './components/ProtectedRoute';
-import PublicLayout from './components/PublicLayout';
-import PublicOnlyRoute from './components/PublicOnlyRoute';
-import SiteLayout from './components/SiteLayout';
-import AdminCourtsPage from './pages/AdminCourtsPage';
-import AdminEquipmentPage from './pages/AdminEquipmentPage';
-import AdminPage from './pages/AdminPage';
-import WeeklyReportsPage from './pages/WeeklyReportsPage';
-import BookingDetailsPage from './pages/BookingDetailsPage';
-import CourtSchedulePage from './pages/CourtSchedulePage';
-import DashboardPage from './pages/DashboardPage';
-import FindBookingPage from './pages/FindBookingPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import ItemsPage from './pages/ItemsPage';
-import LoginPage from './pages/LoginPage';
-import MyBookings from './pages/MyBookings';
-import NotFoundPage from './pages/NotFoundPage';
-import PaymentPage from './pages/PaymentPage';
-import ProfilePage from './pages/ProfilePage';
-import RegisterPage from './pages/RegisterPage';
-import './App.css';
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from "react-router-dom";
+import AdminLayout from "./components/AdminLayout";
+import AppLayout from "./components/AppLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import PublicLayout from "./components/PublicLayout";
+import PublicOnlyRoute from "./components/PublicOnlyRoute";
+import SiteLayout from "./components/SiteLayout";
+import AdminCourtsPage from "./pages/AdminCourtsPage";
+import AdminEquipmentPage from "./pages/AdminEquipmentPage";
+import AdminPage from "./pages/AdminPage";
+import WeeklyReportsPage from "./pages/WeeklyReportsPage";
+import BookingDetailsPage from "./pages/BookingDetailsPage";
+import CourtSchedulePage from "./pages/CourtSchedulePage";
+import DashboardPage from "./pages/DashboardPage";
+import FindBookingPage from "./pages/FindBookingPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import HomePage from "./pages/HomePage";
+import AboutPage from "./pages/AboutPage";
+import ItemsPage from "./pages/ItemsPage";
+import LoginPage from "./pages/LoginPage";
+import MyBookings from "./pages/MyBookings";
+import NotFoundPage from "./pages/NotFoundPage";
+import PaymentPage from "./pages/PaymentPage";
+import ProfilePage from "./pages/ProfilePage";
+import RegisterPage from "./pages/RegisterPage";
+import "./App.css";
 
 function RootRedirect() {
   const [searchParams] = useSearchParams();
   const { hash } = useLocation();
-  const token = searchParams.get('resetToken');
+  const token = searchParams.get("resetToken");
 
   if (token) {
     return (
@@ -50,7 +55,10 @@ function App() {
       <Route element={<SiteLayout />}>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/book-court" element={<Navigate to="/schedule" replace />} />
+        <Route
+          path="/book-court"
+          element={<Navigate to="/schedule" replace />}
+        />
         <Route path="/schedule" element={<CourtSchedulePage />} />
         <Route path="/booking" element={<BookingDetailsPage />} />
         <Route path="/payment/:bookingId" element={<PaymentPage />} />
@@ -77,11 +85,9 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/items" element={<ItemsPage />} />
-
-
         </Route>
 
-        <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+        <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
           <Route element={<AdminLayout />}>
             <Route
               path="/admin"
@@ -94,7 +100,6 @@ function App() {
             <Route path="/admin/profile" element={<ProfilePage />} />
           </Route>
         </Route>
-
       </Route>
 
       <Route element={<PublicLayout />}>

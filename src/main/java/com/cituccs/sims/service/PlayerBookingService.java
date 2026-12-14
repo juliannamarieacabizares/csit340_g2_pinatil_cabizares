@@ -59,12 +59,14 @@ public class PlayerBookingService {
     private final CourtClosureService closureService;
     private final SecureRandom random = new SecureRandom();
 
-    public PlayerBookingService(CourtRepository courtRepository,
-                                TimeSlotRepository timeSlotRepository,
-                                FacilityHoursRepository facilityHoursRepository,
-                                BookingRepository bookingRepository,
-                                BookingEquipmentService bookingEquipmentService,
-                                UserRepository userRepository, CourtClosureService closureService) {
+    public PlayerBookingService(
+            CourtRepository courtRepository,
+            TimeSlotRepository timeSlotRepository,
+            FacilityHoursRepository facilityHoursRepository,
+            BookingRepository bookingRepository,
+            BookingEquipmentService bookingEquipmentService,
+            UserRepository userRepository,
+            CourtClosureService closureService) {
         this.closureService = closureService;
         this.courtRepository = courtRepository;
         this.timeSlotRepository = timeSlotRepository;
@@ -79,13 +81,18 @@ public class PlayerBookingService {
     // ------------------------------------------------------------------
 
     @Transactional(readOnly = true)
-    public BookingOptions getOptions(Long courtId, String dateText, String startText, int requestedHours) {
+    public BookingOptions getOptions(
+            Long courtId, String dateText, String startText, int requestedHours) {
         LocalDate date = parseDate(dateText);
         LocalTime start = parseTime(startText);
 
-        Court court = courtRepository.findById(courtId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Court not found."));
+        Court court =
+                courtRepository
+                        .findById(courtId)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Court not found."));
 
         requireActiveCourt(court);
 
@@ -97,23 +104,22 @@ public class PlayerBookingService {
         LocalTime windowStart = chosen.get(0).getStartTime();
         LocalTime windowEnd = chosen.get(hours - 1).getEndTime();
 
-        List<EquipmentOption> options = bookingEquipmentService.getOptions(date, windowStart, windowEnd, now);
+        List<EquipmentOption> options =
+                bookingEquipmentService.getOptions(date, windowStart, windowEnd, now);
 
         return new BookingOptions(
                 new CourtInfo(
                         court.getCourtId(),
                         court.getCourtName(),
                         court.getDescription(),
-                        court.getHourlyRate()
-                ),
+                        court.getHourlyRate()),
                 date.toString(),
                 windowStart.format(HHMM),
                 windowEnd.format(HHMM),
                 hours,
                 usable.size(),
                 money(court.getHourlyRate().multiply(BigDecimal.valueOf(hours))),
-                options
-        );
+                options);
     }
 
     // ------------------------------------------------------------------
@@ -125,20 +131,15 @@ public class PlayerBookingService {
 
         validateBookingRequest(request);
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Please sign in again."
-                ));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED, "Please sign in again."));
 
-        return createBookingRecord(
-                request,
-                user,
-                null,
-                null,
-                null,
-                null
-        );
+        return createBookingRecord(request, user, null, null, null, null);
     }
 
     // ------------------------------------------------------------------
@@ -152,53 +153,39 @@ public class PlayerBookingService {
             throw bad("Booking details are required.");
         }
 
-        String name = request.guestName() == null
-                ? ""
-                : request.guestName().trim();
+        String name = request.guestName() == null ? "" : request.guestName().trim();
 
-        String email = request.guestEmail() == null
-                ? ""
-                : request.guestEmail().trim();
+        String email = request.guestEmail() == null ? "" : request.guestEmail().trim();
 
-        String phone = request.guestPhone() == null
-                ? ""
-                : request.guestPhone().trim();
+        String phone = request.guestPhone() == null ? "" : request.guestPhone().trim();
 
         if (name.isBlank() || name.length() > 255) {
             throw bad("Please enter a valid name.");
         }
 
-        if (email.length() > 255
-                || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        if (email.length() > 255 || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             throw bad("Please enter a valid email address.");
         }
 
-        if (phone.length() > 30
-                || !phone.matches("^[0-9+()\\-\\s]{7,30}$")) {
+        if (phone.length() > 30 || !phone.matches("^[0-9+()\\-\\s]{7,30}$")) {
             throw bad("Please enter a valid contact number.");
         }
 
-        BookingRequest bookingRequest = new BookingRequest(
-                request.courtId(),
-                request.date(),
-                request.startTime(),
-                request.hours(),
-                request.equipment()
-        );
+        BookingRequest bookingRequest =
+                new BookingRequest(
+                        request.courtId(),
+                        request.date(),
+                        request.startTime(),
+                        request.hours(),
+                        request.equipment());
 
         validateBookingRequest(bookingRequest);
 
         String accessToken = newGuestAccessToken();
         String tokenHash = hashGuestAccessToken(accessToken);
 
-        BookingCreated created = createBookingRecord(
-                bookingRequest,
-                null,
-                name,
-                email,
-                phone,
-                tokenHash
-        );
+        BookingCreated created =
+                createBookingRecord(bookingRequest, null, name, email, phone, tokenHash);
 
         return new GuestBookingCreated(
                 created.bookingId(),
@@ -212,8 +199,7 @@ public class PlayerBookingService {
                 created.courtAmount(),
                 created.equipmentAmount(),
                 created.totalAmount(),
-                accessToken
-        );
+                accessToken);
     }
 
     // ------------------------------------------------------------------
@@ -254,11 +240,13 @@ public class PlayerBookingService {
         LocalTime start = parseTime(request.startTime());
 
         // Lock the court row first, so the overlap check below is safe.
-        Court court = courtRepository.findByIdForUpdate(request.courtId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Court not found."
-                ));
+        Court court =
+                courtRepository
+                        .findByIdForUpdate(request.courtId())
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Court not found."));
 
         requireActiveCourt(court);
 
@@ -269,8 +257,7 @@ public class PlayerBookingService {
         if (usable.size() < hours) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Those hours are no longer all available. Please pick another time."
-            );
+                    "Those hours are no longer all available. Please pick another time.");
         }
 
         List<TimeSlot> chosen = usable.subList(0, hours);
@@ -279,12 +266,12 @@ public class PlayerBookingService {
         LocalTime windowEnd = chosen.get(hours - 1).getEndTime();
 
         Booking booking = new Booking();
-        var rental = bookingEquipmentService.prepareRental(booking, request.equipment(), date, windowStart, windowEnd, now);
+        var rental =
+                bookingEquipmentService.prepareRental(
+                        booking, request.equipment(), date, windowStart, windowEnd, now);
         BigDecimal equipmentAmount = rental.amount();
 
-        BigDecimal courtAmount = money(
-                court.getHourlyRate().multiply(BigDecimal.valueOf(hours))
-        );
+        BigDecimal courtAmount = money(court.getHourlyRate().multiply(BigDecimal.valueOf(hours)));
 
         BigDecimal total = courtAmount.add(equipmentAmount);
 
@@ -308,9 +295,7 @@ public class PlayerBookingService {
         booking.setEquipmentAmount(equipmentAmount);
         booking.setTotalAmount(total);
 
-        booking.setCancellationDeadline(
-                date.atTime(windowStart).minusHours(CANCEL_CUTOFF_HOURS)
-        );
+        booking.setCancellationDeadline(date.atTime(windowStart).minusHours(CANCEL_CUTOFF_HOURS));
 
         Booking saved = bookingRepository.save(booking);
 
@@ -327,8 +312,7 @@ public class PlayerBookingService {
                 hours,
                 courtAmount,
                 equipmentAmount,
-                total
-        );
+                total);
     }
 
     // ------------------------------------------------------------------
@@ -341,9 +325,7 @@ public class PlayerBookingService {
 
         random.nextBytes(tokenBytes);
 
-        return Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(tokenBytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
     }
 
     private String hashGuestAccessToken(String token) {
@@ -351,17 +333,12 @@ public class PlayerBookingService {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
-            byte[] hash = digest.digest(
-                    token.getBytes(StandardCharsets.UTF_8)
-            );
+            byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));
 
             return HexFormat.of().formatHex(hash);
 
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(
-                    "Could not secure guest access token.",
-                    e
-            );
+            throw new IllegalStateException("Could not secure guest access token.", e);
         }
     }
 
@@ -374,14 +351,10 @@ public class PlayerBookingService {
     // follows the previous slot with no gap, and has no active booking on it.
 
     private List<TimeSlot> findUsableSlots(
-            Court court,
-            LocalDate date,
-            LocalTime start,
-            LocalDateTime now) {
+            Court court, LocalDate date, LocalTime start, LocalDateTime now) {
 
         closureService.requireOpen(court.getCourtId(), date);
-        List<TimeSlot> slots =
-                timeSlotRepository.findByActiveTrueOrderByStartTimeAsc();
+        List<TimeSlot> slots = timeSlotRepository.findByActiveTrueOrderByStartTimeAsc();
 
         int index = -1;
 
@@ -404,9 +377,7 @@ public class PlayerBookingService {
                 || open.getClosingTime() == null) {
 
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "The facility is closed on that day."
-            );
+                    HttpStatus.CONFLICT, "The facility is closed on that day.");
         }
 
         List<TimeSlot> usable = new ArrayList<>();
@@ -415,8 +386,7 @@ public class PlayerBookingService {
 
             TimeSlot slot = slots.get(index + i);
 
-            if (i > 0
-                    && !slot.getStartTime().equals(usable.get(i - 1).getEndTime())) {
+            if (i > 0 && !slot.getStartTime().equals(usable.get(i - 1).getEndTime())) {
                 break;
             }
 
@@ -430,12 +400,8 @@ public class PlayerBookingService {
             }
 
             if (bookingRepository.countActiveOverlapping(
-                    court.getCourtId(),
-                    date,
-                    slot.getStartTime(),
-                    slot.getEndTime(),
-                    now
-            ) > 0) {
+                            court.getCourtId(), date, slot.getStartTime(), slot.getEndTime(), now)
+                    > 0) {
                 break;
             }
 
@@ -445,8 +411,7 @@ public class PlayerBookingService {
         if (usable.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "That hour is no longer available. Please pick another time."
-            );
+                    "That hour is no longer available. Please pick another time.");
         }
 
         return usable;
@@ -454,10 +419,7 @@ public class PlayerBookingService {
 
     private FacilityHours facilityHoursFor(LocalDate date) {
 
-        String prefix = date.getDayOfWeek()
-                .name()
-                .substring(0, 3)
-                .toLowerCase();
+        String prefix = date.getDayOfWeek().name().substring(0, 3).toLowerCase();
 
         for (FacilityHours f : facilityHoursRepository.findAll()) {
 
@@ -473,10 +435,7 @@ public class PlayerBookingService {
     private void requireActiveCourt(Court court) {
 
         if (!"ACTIVE".equals(court.getCourtStatus())) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Court not found."
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Court not found.");
         }
     }
 
@@ -486,19 +445,14 @@ public class PlayerBookingService {
 
     private String newReference() {
 
-        String day = LocalDate.now(ZONE)
-                .format(DateTimeFormatter.BASIC_ISO_DATE);
+        String day = LocalDate.now(ZONE).format(DateTimeFormatter.BASIC_ISO_DATE);
 
         for (int attempt = 0; attempt < 10; attempt++) {
 
             StringBuilder code = new StringBuilder();
 
             for (int i = 0; i < 5; i++) {
-                code.append(
-                        REFERENCE_CHARS.charAt(
-                                random.nextInt(REFERENCE_CHARS.length())
-                        )
-                );
+                code.append(REFERENCE_CHARS.charAt(random.nextInt(REFERENCE_CHARS.length())));
             }
 
             String reference = "PB-" + day + "-" + code;
@@ -509,9 +463,7 @@ public class PlayerBookingService {
         }
 
         throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "Could not create a booking reference."
-        );
+                HttpStatus.INTERNAL_SERVER_ERROR, "Could not create a booking reference.");
     }
 
     private LocalDate parseDate(String text) {
